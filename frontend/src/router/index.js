@@ -1,0 +1,135 @@
+// Vue Router 路由配置文件
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+// 路由配置数组
+const routes = [
+  // 登录页 - 不需要认证
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { requiresAuth: false }
+  },
+  // 主布局页 - 需要认证
+  {
+    path: '/',
+    component: () => import('@/views/layout/index.vue'),
+    redirect: '/dashboard',
+    meta: { requiresAuth: true },
+    children: [
+      // 工作台
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('@/views/dashboard/index.vue'),
+        meta: { title: 'menu.dashboard' }
+      },
+      // 合同模块路由
+      {
+        path: 'contracts',
+        name: 'ContractList',
+        component: () => import('@/modules/contract/views/list.vue'),
+        meta: { title: 'menu.contracts' }
+      },
+      {
+        path: 'contracts/create',
+        name: 'ContractCreate',
+        component: () => import('@/modules/contract/views/edit.vue'),
+        meta: { title: 'contract.create' }
+      },
+      {
+        path: 'contracts/:id',
+        name: 'ContractDetail',
+        component: () => import('@/modules/contract/views/detail.vue'),
+        meta: { title: 'contract.detail' }
+      },
+      {
+        path: 'contracts/:id/edit',
+        name: 'ContractEdit',
+        component: () => import('@/modules/contract/views/edit.vue'),
+        meta: { title: 'contract.edit' }
+      },
+      // 审批模块路由
+      {
+        path: 'approval/todo',
+        name: 'ApprovalTodo',
+        component: () => import('@/modules/approval/views/todo.vue'),
+        meta: { title: 'approval.todo' }
+      },
+      {
+        path: 'approval/done',
+        name: 'ApprovalDone',
+        component: () => import('@/modules/approval/views/done.vue'),
+        meta: { title: 'approval.done' }
+      },
+      // AI助手模块路由
+      {
+        path: 'ai/review',
+        name: 'AIReview',
+        component: () => import('@/modules/ai-assistant/views/review.vue'),
+        meta: { title: 'ai.review' }
+      },
+      {
+        path: 'ai/history',
+        name: 'AIHistory',
+        component: () => import('@/modules/ai-assistant/views/history.vue'),
+        meta: { title: 'ai.history' }
+      },
+      // 系统管理模块路由
+      {
+        path: 'system/users',
+        name: 'SystemUsers',
+        component: () => import('@/modules/system/views/users.vue'),
+        meta: { title: 'system.user' }
+      },
+      {
+        path: 'system/roles',
+        name: 'SystemRoles',
+        component: () => import('@/modules/system/views/roles.vue'),
+        meta: { title: 'system.role' }
+      },
+      {
+        path: 'system/departments',
+        name: 'SystemDepartments',
+        component: () => import('@/modules/system/views/departments.vue'),
+        meta: { title: 'system.department' }
+      },
+      {
+        path: 'system/config',
+        name: 'SystemConfig',
+        component: () => import('@/modules/system/views/config.vue'),
+        meta: { title: 'system.config' }
+      },
+      {
+        path: 'system/logs',
+        name: 'SystemLogs',
+        component: () => import('@/modules/system/views/logs.vue'),
+        meta: { title: 'system.logs' }
+      }
+    ]
+  }
+]
+
+// 创建路由实例
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+// 路由守卫 - 权限控制
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+
+  // 需要认证但未登录，跳转到登录页
+  if (to.meta.requiresAuth && !authStore.isLoggedIn) {
+    next('/login')
+  } else if (to.path === '/login' && authStore.isLoggedIn) {
+    // 已登录但访问登录页，跳转到首页
+    next('/')
+  } else {
+    next()
+  }
+})
+
+export default router

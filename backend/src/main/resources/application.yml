@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: contract-management
+  datasource:
+    # PostgreSQL数据库配置 - 请根据实际情况修改连接信息
+    url: jdbc:postgresql://localhost:5432/contract_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update  # 自动更新表结构
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+flowable:
+  async-executor-activate: true  # 启用异步执行器
+  database-schema-update: true    # 自动更新流程引擎表
+
+jwt:
+  # JWT密钥 - 生产环境请使用更复杂的密钥
+  secret: your-256-bit-secret-key-for-jwt-token-signing
+  # Token过期时间（毫秒）- 24小时
+  expiration: 86400000

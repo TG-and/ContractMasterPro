@@ -1,0 +1,194 @@
+<template>
+  <div class="sidebar">
+    <!-- Logo区域 -->
+    <div class="sidebar-logo">
+      <div class="logo-content">
+        <svg viewBox="0 0 40 40" class="logo-icon">
+          <rect x="4" y="8" width="32" height="24" rx="2" fill="#409EFF"/>
+          <path d="M12 16h16M12 20h10M12 24h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">CMS</span>
+      </div>
+    </div>
+
+    <!-- 导航菜单 -->
+    <el-menu
+      :default-active="activeMenu"
+      :router="true"
+      class="sidebar-menu"
+      :collapse="isCollapse"
+      background-color="#1e293b"
+      text-color="#94a3b8"
+      active-text-color="#409EFF"
+    >
+      <!-- 工作台 -->
+      <el-menu-item index="/dashboard">
+        <el-icon><Odometer /></el-icon>
+        <template #title>{{ $t('menu.dashboard') }}</template>
+      </el-menu-item>
+
+      <!-- 合同库 -->
+      <el-menu-item index="/contracts">
+        <el-icon><Document /></el-icon>
+        <template #title>{{ $t('menu.contracts') }}</template>
+      </el-menu-item>
+
+      <!-- 审批中心 -->
+      <el-sub-menu index="approval">
+        <template #title>
+          <el-icon><Check /></el-icon>
+          <span>{{ $t('menu.approval') }}</span>
+        </template>
+        <el-menu-item index="/approval/todo">{{ $t('approval.todo') }}</el-menu-item>
+        <el-menu-item index="/approval/done">{{ $t('approval.done') }}</el-menu-item>
+      </el-sub-menu>
+
+      <!-- AI助手 -->
+      <el-sub-menu index="ai">
+        <template #title>
+          <el-icon><MagicStick /></el-icon>
+          <span>{{ $t('menu.aiAssistant') }}</span>
+        </template>
+        <el-menu-item index="/ai/review">{{ $t('ai.review') }}</el-menu-item>
+        <el-menu-item index="/ai/history">审核历史</el-menu-item>
+      </el-sub-menu>
+
+      <!-- 系统管理 -->
+      <el-sub-menu index="system">
+        <template #title>
+          <el-icon><Setting /></el-icon>
+          <span>{{ $t('menu.system') }}</span>
+        </template>
+        <el-menu-item index="/system/users">{{ $t('system.user') }}</el-menu-item>
+        <el-menu-item index="/system/roles">{{ $t('system.role') }}</el-menu-item>
+        <el-menu-item index="/system/departments">{{ $t('system.department') }}</el-menu-item>
+        <el-menu-item index="/system/config">{{ $t('system.config') }}</el-menu-item>
+        <el-menu-item index="/system/logs">{{ $t('system.logs') }}</el-menu-item>
+      </el-sub-menu>
+    </el-menu>
+
+    <!-- 折叠按钮 -->
+    <div class="sidebar-collapse" @click="toggleCollapse">
+      <el-icon>
+        <DArrowLeft v-if="!isCollapse" />
+        <DArrowRight v-else />
+      </el-icon>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+import {
+  Odometer,
+  Document,
+  Check,
+  MagicStick,
+  Setting,
+  DArrowLeft,
+  DArrowRight
+} from '@element-plus/icons-vue'
+
+const route = useRoute()
+const isCollapse = ref(false)
+
+// 当前激活的菜单项
+const activeMenu = computed(() => route.path)
+
+// 切换折叠状态
+function toggleCollapse() {
+  isCollapse.value = !isCollapse.value
+}
+</script>
+
+<style scoped>
+/* 侧边栏容器 */
+.sidebar {
+  width: 240px;
+  background: #1e293b;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s;
+  position: relative;
+}
+
+/* Logo区域 */
+.sidebar-logo {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 2px;
+}
+
+/* 菜单样式 */
+.sidebar-menu {
+  flex: 1;
+  border-right: none;
+}
+
+.sidebar-menu :deep(.el-menu-item),
+.sidebar-menu :deep(.el-sub-menu__title) {
+  height: 48px;
+  line-height: 48px;
+}
+
+.sidebar-menu :deep(.el-menu-item:hover),
+.sidebar-menu :deep(.el-sub-menu__title:hover) {
+  background: rgba(64, 158, 255, 0.1) !important;
+}
+
+.sidebar-menu :deep(.el-menu-item.is-active) {
+  background: rgba(64, 158, 255, 0.15) !important;
+  color: #409EFF !important;
+}
+
+.sidebar-menu :deep(.el-menu-item.is-active)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: #409EFF;
+}
+
+/* 折叠按钮 */
+.sidebar-collapse {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sidebar-collapse:hover {
+  background: rgba(64, 158, 255, 0.1);
+  color: #409EFF;
+}
+</style>

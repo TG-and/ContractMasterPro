@@ -1,0 +1,84 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "reset": "Reset",
+    "submit": "Submit",
+    "back": "Back",
+    "loading": "Loading...",
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "noData": "No Data"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "contracts": "Contracts",
+    "approval": "Approval Center",
+    "aiAssistant": "AI Assistant",
+    "system": "System"
+  },
+  "contract": {
+    "title": "Contract Title",
+    "no": "Contract No.",
+    "type": "Contract Type",
+    "status": "Status",
+    "partyA": "Party A",
+    "partyB": "Party B",
+    "amount": "Amount",
+    "currency": "Currency",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "content": "Content",
+    "draft": "Draft",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "approval": {
+    "todo": "To Do",
+    "done": "Done",
+    "initiate": "Initiate",
+    "approve": "Approve",
+    "reject": "Reject",
+    "transfer": "Transfer",
+    "delegate": "Delegate",
+    "opinion": "Opinion"
+  },
+  "ai": {
+    "review": "AI Review",
+    "riskAnalysis": "Risk Analysis",
+    "complianceCheck": "Compliance Check",
+    "suggestions": "Suggestions",
+    "riskLevel": "Risk Level",
+    "high": "High Risk",
+    "medium": "Medium Risk",
+    "low": "Low Risk"
+  },
+  "system": {
+    "user": "User Management",
+    "role": "Role Management",
+    "department": "Department",
+    "config": "System Config",
+    "logs": "Operation Logs",
+    "theme": "Theme"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "username": "Username",
+    "password": "Password",
+    "rememberMe": "Remember Me"
+  },
+  "date": {
+    "format": "YYYY-MM-DD",
+    "timeFormat": "YYYY-MM-DD HH:mm:ss"
+  }
+}

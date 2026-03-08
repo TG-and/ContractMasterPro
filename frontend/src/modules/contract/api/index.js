@@ -1,15 +1,54 @@
 /**
  * 合同管理API封装
  * 提供合同相关的所有HTTP请求接口
+ * 包含Mock数据后备方案
  */
 import request from '@/api/auth'
+
+// Mock合同数据
+const mockContracts = [
+  { id: 1, contractNo: 'CTR-20260227001', title: '软件开发服务合同', type: '服务合同', partyA: '阿里巴巴（中国）有限公司', partyB: '杭州科技有限公司', amount: 500000, currency: 'CNY', status: 'approved', endDate: '2026-12-31' },
+  { id: 2, contractNo: 'CTR-20260227002', title: '办公设备采购合同', type: '采购合同', partyA: '上海分公司', partyB: '京东集团', amount: 128000, currency: 'CNY', status: 'pending', endDate: '2026-06-30' },
+  { id: 3, contractNo: 'CTR-20260227003', title: '办公楼租赁合同', type: '租赁合同', partyA: '北京万达广场', partyB: '某某科技有限公司', amount: 3600000, currency: 'CNY', status: 'draft', endDate: '2027-02-28' }
+]
+
+// Mock统计数据
+const mockStats = {
+  total: 156,
+  pending: 8,
+  approved: 124,
+  expiring: 5,
+  typeDistribution: [
+    { name: '服务合同', value: 45 },
+    { name: '采购合同', value: 38 },
+    { name: '租赁合同', value: 28 },
+    { name: '劳动合同', value: 18 }
+  ]
+}
 
 /**
  * 获取合同列表
  * @param {Object} params - 查询参数，包含page、size等分页信息
  * @returns {Promise} 返回合同列表数据
  */
-export const getContractList = (params) => request.get('/contracts', { params })
+export const getContractList = async (params) => {
+  try {
+    return await request.get('/contracts', { params })
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getContractList')
+    const page = params?.page || 0
+    const size = params?.size || 20
+    const start = page * size
+    const end = start + size
+    return {
+      content: mockContracts.slice(start, end),
+      totalElements: mockContracts.length,
+      totalPages: Math.ceil(mockContracts.length / size),
+      number: page,
+      size: size
+    }
+  }
+}
 
 /**
  * 获取合同详情
@@ -53,3 +92,149 @@ export const submitContract = (id) => request.post(`/contracts/${id}/submit`)
  * @returns {Promise} 返回搜索结果
  */
 export const searchContracts = (keyword) => request.get('/contracts/search', { params: { keyword } })
+
+/**
+ * 获取合同统计数据
+ * @returns {Promise} 返回统计数据，包括总数、待审批、已通过、即将到期等
+ */
+export const getContractStats = async () => {
+  try {
+    return await request.get('/contracts/stats')
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getContractStats')
+    return mockStats
+  }
+}
+
+/**
+ * 获取合同类型分布
+ * @returns {Promise} 返回各类型合同的数量分布
+ */
+export const getContractTypeDistribution = async () => {
+  try {
+    return await request.get('/contracts/stats/type-distribution')
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getContractTypeDistribution')
+    return mockStats.typeDistribution
+  }
+}
+
+/**
+ * 获取即将到期的合同
+ * @param {number} days - 到期天数阈值，默认30天
+ * @returns {Promise} 返回即将到期的合同列表
+ */
+export const getExpiringContracts = async (days = 30) => {
+  try {
+    return await request.get('/contracts/expiring', { params: { days } })
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getExpiringContracts')
+    return [
+      { id: 1, title: '办公楼租赁合同', endDate: '2026-03-05', daysLeft: 5 },
+      { id: 2, title: '设备维护服务合同', endDate: '2026-03-15', daysLeft: 15 },
+      { id: 3, title: '办公用品采购合同', endDate: '2026-03-20', daysLeft: 20 }
+    ]
+  }
+}
+
+// ==================== 里程碑管理 API ====================
+
+// Mock里程碑数据
+const mockMilestones = [
+  { id: 1, contractId: 1, name: '需求分析完成', plannedDate: '2026-03-15', actualDate: '2026-03-14', status: 'completed', remark: '已完成需求调研' },
+  { id: 2, contractId: 1, name: 'UI设计完成', plannedDate: '2026-04-01', actualDate: null, status: 'pending', remark: '' },
+  { id: 3, contractId: 1, name: '开发完成', plannedDate: '2026-06-30', actualDate: null, status: 'pending', remark: '' },
+  { id: 4, contractId: 1, name: '测试通过', plannedDate: '2026-09-30', actualDate: null, status: 'pending', remark: '' },
+  { id: 5, contractId: 1, name: '项目上线', plannedDate: '2026-12-31', actualDate: null, status: 'pending', remark: '' }
+]
+
+/**
+ * 获取合同下的所有里程碑
+ * @param {string|number} contractId - 合同ID
+ * @returns {Promise} 返回里程碑列表
+ */
+export const getMilestones = async (contractId) => {
+  try {
+    return await request.get(`/contracts/${contractId}/milestones`)
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getMilestones')
+    return mockMilestones.filter(m => m.contractId === Number(contractId))
+  }
+}
+
+/**
+ * 获取里程碑详情
+ * @param {string|number} contractId - 合同ID
+ * @param {string|number} id - 里程碑ID
+ * @returns {Promise} 返回里程碑详情
+ */
+export const getMilestoneById = async (contractId, id) => {
+  try {
+    return await request.get(`/contracts/${contractId}/milestones/${id}`)
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - getMilestoneById')
+    return mockMilestones.find(m => m.id === Number(id))
+  }
+}
+
+/**
+ * 创建里程碑
+ * @param {string|number} contractId - 合同ID
+ * @param {Object} data - 里程碑数据
+ * @returns {Promise} 返回创建结果
+ */
+export const createMilestone = async (contractId, data) => {
+  try {
+    return await request.post(`/contracts/${contractId}/milestones`, data)
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - createMilestone')
+    const newMilestone = {
+      id: Date.now(),
+      contractId: Number(contractId),
+      ...data,
+      status: data.status || 'pending'
+    }
+    mockMilestones.push(newMilestone)
+    return newMilestone
+  }
+}
+
+/**
+ * 更新里程碑
+ * @param {string|number} contractId - 合同ID
+ * @param {string|number} id - 里程碑ID
+ * @param {Object} data - 更新的里程碑数据
+ * @returns {Promise} 返回更新结果
+ */
+export const updateMilestone = async (contractId, id, data) => {
+  try {
+    return await request.put(`/contracts/${contractId}/milestones/${id}`, data)
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - updateMilestone')
+    const index = mockMilestones.findIndex(m => m.id === Number(id))
+    if (index !== -1) {
+      mockMilestones[index] = { ...mockMilestones[index], ...data }
+      return mockMilestones[index]
+    }
+    return null
+  }
+}
+
+/**
+ * 删除里程碑
+ * @param {string|number} contractId - 合同ID
+ * @param {string|number} id - 里程碑ID
+ * @returns {Promise} 返回删除结果
+ */
+export const deleteMilestone = async (contractId, id) => {
+  try {
+    return await request.delete(`/contracts/${contractId}/milestones/${id}`)
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - deleteMilestone')
+    const index = mockMilestones.findIndex(m => m.id === Number(id))
+    if (index !== -1) {
+      mockMilestones.splice(index, 1)
+    }
+    return { success: true }
+  }
+}

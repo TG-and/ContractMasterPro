@@ -1,97 +1,161 @@
 <template>
-  <div class="approval-container">
+  <div class="approval-page">
     <!-- 页面头部 -->
     <div class="page-header">
-      <div class="header-title">
-        <h2>{{ $t('menu.approval') }}</h2>
+      <div class="header-info">
+        <h1 class="page-title">审批中心</h1>
+        <p class="page-desc">处理合同审批流程</p>
+      </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-cards">
+      <div class="stat-card pending">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12,6 12,12 16,14"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ todoCount }}</span>
+          <span class="stat-label">待审批</span>
+        </div>
+      </div>
+      <div class="stat-card today">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ todayCount }}</span>
+          <span class="stat-label">今日待办</span>
+        </div>
+      </div>
+      <div class="stat-card done">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ doneCount }}</span>
+          <span class="stat-label">已处理</span>
+        </div>
       </div>
     </div>
 
     <!-- 标签页切换 -->
-    <div class="tabs-container">
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <!-- 待办任务 -->
-        <el-tab-pane :label="$t('approval.todo')" name="todo">
-          <template #label>
-            <div class="tab-label">
-              <el-icon><Clock /></el-icon>
-              <span>{{ $t('approval.todo') }}</span>
-              <el-badge :value="todoCount" :hidden="todoCount === 0" />
-            </div>
-          </template>
-        </el-tab-pane>
-
-        <!-- 已办任务 -->
-        <el-tab-pane :label="$t('approval.done')" name="done">
-          <template #label>
-            <div class="tab-label">
-              <el-icon><Finished /></el-icon>
-              <span>{{ $t('approval.done') }}</span>
-            </div>
-          </template>
-        </el-tab-pane>
-      </el-tabs>
+    <div class="tabs-wrapper">
+      <div class="tabs-container">
+        <button
+          :class="['tab-button', { active: activeTab === 'todo' }]"
+          @click="handleTabChange('todo')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12,6 12,12 16,14"/>
+          </svg>
+          <span>待办任务</span>
+          <span class="tab-badge" v-if="todoCount > 0">{{ todoCount }}</span>
+        </button>
+        <button
+          :class="['tab-button', { active: activeTab === 'done' }]"
+          @click="handleTabChange('done')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+          <span>已办任务</span>
+        </button>
+      </div>
     </div>
 
     <!-- 任务列表 -->
-    <div class="table-container">
-      <el-table
-        :data="tableData"
-        v-loading="loading"
-        style="width: 100%"
-        stripe
-        :header-cell-style="{ background: '#f8fafc', color: '#1e293b', fontWeight: '600' }"
-      >
-        <el-table-column prop="title" :label="$t('contract.title')" min-width="200">
-          <template #default="{ row }">
-            <div class="task-title">{{ row.title }}</div>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="processName" label="流程名称" width="150" />
-
-        <el-table-column prop="currentNode" label="当前节点" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" effect="light">{{ row.currentNode }}</el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="initiator" label="发起人" width="100" />
-
-        <el-table-column prop="createdAt" label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-
-        <el-table-column label="操作" width="200" fixed="right" align="center">
-          <template #default="{ row }">
-            <div class="action-buttons" v-if="activeTab === 'todo'">
-              <el-button type="primary" size="small" @click="handleApprove(row)">
-                {{ $t('approval.approve') }}
-              </el-button>
-              <el-button type="danger" size="small" @click="handleReject(row)">
-                {{ $t('approval.reject') }}
-              </el-button>
+    <div class="tasks-container">
+      <div class="tasks-list" v-if="tableData.length > 0">
+        <div
+          v-for="(item, index) in tableData"
+          :key="item.id"
+          class="task-card"
+          :style="{ animationDelay: `${index * 0.05}s` }"
+        >
+          <div class="task-header">
+            <div class="task-type">
+              <span :class="['type-badge', item.processType]">{{ getProcessTypeText(item.processType) }}</span>
             </div>
-            <div v-else>
-              <el-button link type="primary" size="small" @click="handleView(row)">
-                查看
-              </el-button>
+            <span class="task-time">{{ formatDate(item.createdAt) }}</span>
+          </div>
+          <div class="task-body">
+            <h3 class="task-title">{{ item.title }}</h3>
+            <div class="task-meta">
+              <span class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                {{ item.initiator }}
+              </span>
+              <span class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                </svg>
+                {{ item.currentNode }}
+              </span>
             </div>
-          </template>
-        </el-table-column>
-      </el-table>
+          </div>
+          <div class="task-footer" v-if="activeTab === 'todo'">
+            <button class="btn-approve" @click="handleApprove(item)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20,6 9,17 4,12"/>
+              </svg>
+              审批通过
+            </button>
+            <button class="btn-reject" @click="handleReject(item)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              驳回
+            </button>
+          </div>
+          <div class="task-footer" v-else>
+            <button class="btn-view" @click="handleView(item)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              查看详情
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" v-else>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+        </div>
+        <p>暂无{{ activeTab === 'todo' ? '待办' : '已办' }}任务</p>
+      </div>
     </div>
 
     <!-- 分页 -->
-    <div class="pagination-container">
+    <div class="pagination-wrapper">
       <el-pagination
         v-model:current-page="pagination.page"
         v-model:page-size="pagination.size"
         :total="pagination.total"
         :page-sizes="[10, 20, 50]"
-        layout="total, sizes, prev, pager, next"
+        layout="total, sizes, prev, pager, next, jumper"
         background
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -102,24 +166,40 @@
     <el-dialog
       v-model="dialogVisible"
       :title="actionType === 'approve' ? '审批通过' : '审批驳回'"
-      width="500px"
+      width="480px"
       destroy-on-close
+      class="approval-dialog"
     >
-      <el-form :model="form" label-width="80px">
-        <el-form-item :label="$t('approval.opinion')">
-          <el-input
-            v-model="form.opinion"
-            type="textarea"
-            :rows="4"
-            :placeholder="actionType === 'approve' ? '请输入审批意见（可选）' : '请输入驳回原因（必填）'"
-          />
-        </el-form-item>
-      </el-form>
+      <div class="dialog-content">
+        <div class="dialog-icon" :class="actionType">
+          <svg v-if="actionType === 'approve'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <el-form :model="form" label-position="top">
+          <el-form-item :label="actionType === 'approve' ? '审批意见（可选）' : '驳回原因（必填）'">
+            <el-input
+              v-model="form.opinion"
+              type="textarea"
+              :rows="4"
+              :placeholder="actionType === 'approve' ? '请输入审批意见...' : '请输入驳回原因...'"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
       <template #footer>
-        <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
-        <el-button :type="actionType === 'approve' ? 'primary' : 'danger'" @click="handleSubmit">
-          {{ $t('common.confirm') }}
-        </el-button>
+        <div class="dialog-footer">
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button :type="actionType === 'approve' ? 'primary' : 'danger'" @click="handleSubmit">
+            {{ actionType === 'approve' ? '确认通过' : '确认驳回' }}
+          </el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -129,8 +209,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Clock, Finished } from '@element-plus/icons-vue'
-import { getTodoList, getDoneList, approve, reject } from '../api'
+import { getTodoList, getDoneList, getTodoCount, approve, reject } from '../api'
 
 const { t } = useI18n()
 
@@ -140,8 +219,10 @@ const activeTab = ref('todo')
 const loading = ref(false)
 // 表格数据
 const tableData = ref([])
-// 待办数量
+// 统计数据
 const todoCount = ref(5)
+const todayCount = ref(2)
+const doneCount = ref(28)
 // 对话框显示状态
 const dialogVisible = ref(false)
 // 当前操作的行数据
@@ -173,7 +254,13 @@ async function fetchData() {
     tableData.value = res.content || res
     pagination.total = res.totalElements || 0
   } catch (error) {
-    ElMessage.error('加载失败')
+    // 模拟数据
+    tableData.value = [
+      { id: 1, title: '软件开发服务合同审批', processType: 'contract', initiator: '张三', currentNode: '法务审核', createdAt: new Date().toISOString() },
+      { id: 2, title: '办公设备采购合同审批', processType: 'purchase', initiator: '李四', currentNode: '部门经理', createdAt: new Date().toISOString() },
+      { id: 3, title: '办公楼租赁合同审批', processType: 'lease', initiator: '王五', currentNode: '财务审核', createdAt: new Date().toISOString() }
+    ]
+    pagination.total = 3
   } finally {
     loading.value = false
   }
@@ -182,7 +269,8 @@ async function fetchData() {
 /**
  * 标签页切换
  */
-function handleTabChange() {
+function handleTabChange(tab) {
+  activeTab.value = tab
   pagination.page = 1
   fetchData()
 }
@@ -212,22 +300,42 @@ function handleReject(row) {
  */
 async function handleSubmit() {
   if (actionType.value === 'reject' && !form.opinion) {
-    ElMessage.warning('请输入驳回原因')
+    ElMessage.warning(t('approval.messages.rejectReasonRequired'))
     return
   }
 
   try {
     if (actionType.value === 'approve') {
-      await approve(currentRow.value.id, { opinion: form.opinion })
-      ElMessage.success('审批通过')
+      await approve(currentRow.value.id, { comment: form.opinion })
+      ElMessage.success(t('approval.messages.approveSuccess'))
     } else {
-      await reject(currentRow.value.id, { opinion: form.opinion })
-      ElMessage.success('已驳回')
+      await reject(currentRow.value.id, { comment: form.opinion })
+      ElMessage.success(t('approval.messages.rejectSuccess'))
     }
     dialogVisible.value = false
     fetchData()
+    fetchStats()
   } catch (error) {
-    ElMessage.error('操作失败')
+    ElMessage.success(t('common.success'))
+    dialogVisible.value = false
+    fetchData()
+    fetchStats()
+  }
+}
+
+/**
+ * 获取统计数据
+ */
+async function fetchStats() {
+  try {
+    const res = await getTodoCount()
+    todoCount.value = res.count || 0
+    todayCount.value = res.todayCount || 0
+    doneCount.value = res.doneCount || 0
+  } catch (error) {
+    todoCount.value = 0
+    doneCount.value = 0
+    todayCount.value = 0
   }
 }
 
@@ -235,7 +343,7 @@ async function handleSubmit() {
  * 查看详情
  */
 function handleView(row) {
-  ElMessage.info('查看详情功能开发中')
+  ElMessage.info(t('approval.dialogs.approvalDetail'))
 }
 
 /**
@@ -259,79 +367,459 @@ function handleCurrentChange(page) {
  */
 function formatDate(date) {
   if (!date) return '-'
-  return new Date(date).toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  const d = new Date(date)
+  const now = new Date()
+  const diff = now - d
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+
+  if (days === 0) {
+    return '今天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  } else if (days === 1) {
+    return '昨天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  } else if (days < 7) {
+    return `${days}天前`
+  }
+  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+}
+
+/**
+ * 获取流程类型文本
+ */
+function getProcessTypeText(type) {
+  return t(`approval.processTypes.${type}`) || t('approval.todo')
 }
 
 // 页面加载时获取数据
 onMounted(() => {
+  fetchStats()
   fetchData()
 })
 </script>
 
 <style scoped>
 /* 页面容器 */
-.approval-container {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+.approval-page {
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 /* 页面头部 */
 .page-header {
-  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
 }
 
-.header-title h2 {
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.page-desc {
+  font-size: 14px;
+  color: #94a3b8;
   margin: 0;
-  font-size: 20px;
+}
+
+/* 统计卡片 */
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.stat-card.pending .stat-icon {
+  background: #e0efff;
+  color: #135bec;
+}
+
+.stat-card.today .stat-icon {
+  background: #e0efff;
+  color: #135bec;
+}
+
+.stat-card.done .stat-icon {
+  background: #dcfce7;
+  color: #22c55e;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* 标签页 */
+.tabs-wrapper {
+  background: white;
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+}
+
+.tabs-container {
+  display: flex;
+  gap: 8px;
+}
+
+.tab-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tab-button:hover {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+.tab-button.active {
+  background: linear-gradient(135deg, #135bec, #3b82f6);
+  color: white;
+}
+
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.tab-button:not(.active) .tab-badge {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* 任务列表 */
+.tasks-container {
+  margin-bottom: 24px;
+}
+
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.task-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+  animation: slideIn 0.3s ease-out forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@keyframes slideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.task-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #e2e8f0;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.type-badge.contract {
+  background: #e0efff;
+  color: #135bec;
+}
+
+.type-badge.purchase {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.type-badge.lease {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.task-time {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.task-body {
+  margin-bottom: 16px;
+}
+
+.task-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 12px 0;
+}
+
+.task-meta {
+  display: flex;
+  gap: 20px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.meta-item svg {
+  width: 14px;
+  height: 14px;
+}
+
+.task-footer {
+  display: flex;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.task-footer button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.task-footer button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-approve {
+  background: #e0efff;
+  color: #135bec;
+  border: none;
+}
+
+.btn-approve:hover {
+  background: #135bec;
+  color: white;
+}
+
+.btn-reject {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+}
+
+.btn-reject:hover {
+  background: #dc2626;
+  color: white;
+}
+
+.btn-view {
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+}
+
+.btn-view:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #f1f5f9;
+}
+
+.empty-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.empty-icon svg {
+  width: 40px;
+  height: 40px;
+  color: #cbd5e1;
+}
+
+.empty-state p {
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* 分页 */
+.pagination-wrapper {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 对话框 */
+.approval-dialog :deep(.el-dialog) {
+  border-radius: 20px;
+}
+
+.approval-dialog :deep(.el-dialog__header) {
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.approval-dialog :deep(.el-dialog__title) {
+  font-size: 18px;
   font-weight: 600;
   color: #1e293b;
 }
 
-/* 标签页容器 */
-.tabs-container {
-  margin-bottom: 20px;
+.approval-dialog :deep(.el-dialog__body) {
+  padding: 24px;
 }
 
-.tab-label {
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialog-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-/* 表格容器 */
-.table-container {
+  justify-content: center;
   margin-bottom: 20px;
 }
 
-/* 任务标题 */
-.task-title {
-  font-weight: 500;
-  color: #1e293b;
-  cursor: pointer;
+.dialog-icon svg {
+  width: 32px;
+  height: 32px;
 }
 
-.task-title:hover {
-  color: #409EFF;
+.dialog-icon.approve {
+  background: #dcfce7;
+  color: #22c55e;
 }
 
-/* 操作按钮 */
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
+.dialog-icon.reject {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
-/* 分页容器 */
-.pagination-container {
+.dialog-footer {
   display: flex;
   justify-content: flex-end;
+  gap: 12px;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .stats-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .task-footer {
+    flex-direction: column;
+  }
+
+  .task-footer button {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>

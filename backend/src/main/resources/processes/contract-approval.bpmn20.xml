@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef">
+
+    <!-- 合同审批流程 -->
+    <process id="contractApproval" name="合同审批流程" isExecutable="true">
+
+        <!-- 开始事件 -->
+        <startEvent id="startEvent" name="开始"/>
+
+        <!-- 顺序流：开始 -> 部门经理审批 -->
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="deptManagerApproval"/>
+
+        <!-- 用户任务：部门经理审批 -->
+        <userTask id="deptManagerApproval" name="部门经理审批"
+                  flowable:candidateGroups="dept_manager">
+            <documentation>部门经理审批合同内容</documentation>
+        </userTask>
+
+        <!-- 排他网关：部门经理审批结果 -->
+        <exclusiveGateway id="deptDecision" name="部门经理审批结果"/>
+
+        <!-- 顺序流：部门经理审批 -> 网关 -->
+        <sequenceFlow id="flow2" sourceRef="deptManagerApproval" targetRef="deptDecision">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 顺序流：部门经理驳回 -> 结束 -->
+        <sequenceFlow id="flow3" sourceRef="deptDecision" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 用户任务：财务审批 -->
+        <userTask id="financeApproval" name="财务审批"
+                  flowable:candidateGroups="finance">
+            <documentation>财务审核合同金额和条款</documentation>
+        </userTask>
+
+        <!-- 顺序流：部门经理通过 -> 财务审批 -->
+        <sequenceFlow id="flow4" sourceRef="deptDecision" targetRef="financeApproval">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 排他网关：财务审批结果 -->
+        <exclusiveGateway id="financeDecision" name="财务审批结果"/>
+
+        <!-- 顺序流：财务审批 -> 网关 -->
+        <sequenceFlow id="flow5" sourceRef="financeApproval" targetRef="financeDecision">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 顺序流：财务驳回 -> 结束 -->
+        <sequenceFlow id="flow6" sourceRef="financeDecision" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 用户任务：总经理审批 -->
+        <userTask id="generalManagerApproval" name="总经理审批"
+                  flowable:candidateGroups="general_manager">
+            <documentation>总经理最终审批</documentation>
+        </userTask>
+
+        <!-- 顺序流：财务通过 -> 总经理审批 -->
+        <sequenceFlow id="flow7" sourceRef="financeDecision" targetRef="generalManagerApproval">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 排他网关：总经理审批结果 -->
+        <exclusiveGateway id="gmDecision" name="总经理审批结果"/>
+
+        <!-- 顺序流：总经理审批 -> 网关 -->
+        <sequenceFlow id="flow8" sourceRef="generalManagerApproval" targetRef="gmDecision">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 顺序流：总经理驳回 -> 结束 -->
+        <sequenceFlow id="flow9" sourceRef="gmDecision" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 结束事件：审批通过 -->
+        <endEvent id="endEventApprove" name="审批通过"/>
+
+        <!-- 顺序流：总经理通过 -> 结束 -->
+        <sequenceFlow id="flow10" sourceRef="gmDecision" targetRef="endEventApprove">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 结束事件：审批拒绝 -->
+        <endEvent id="endEventReject" name="审批拒绝"/>
+
+    </process>
+
+    <!-- BPMN图形信息 -->
+    <bpmndi:BPMNDiagram id="BPMNDiagram_contractApproval">
+        <bpmndi:BPMNPlane id="BPMNPlane_contractApproval" bpmnElement="contractApproval">
+            <!-- 图形定义省略，实际使用时由Flowable自动生成 -->
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+
+</definitions>

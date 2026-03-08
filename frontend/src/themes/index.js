@@ -1,25 +1,20 @@
-// 主题加载插件 - 动态加载Element Plus或Ant Design Vue
-import { create } from 'pinia'
+// 主题加载插件 - Element Plus + Arco Design
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
-import Antd from 'ant-design-vue'
-import 'ant-design-vue/dist/reset.css'
+import ArcoVue from '@arco-design/web-vue'
+import '@arco-design/web-vue/dist/arco.css'
+
+// Arco Design 配置
+const arcoDesignConfig = {
+  colorPrimary: '#135bec',
+}
 
 export default {
   // Vue插件安装方法
   install(app) {
-    // 创建Pinia实例
-    const pinia = create()
-    app.use(pinia)
-
-    // 从localStorage获取保存的主题设置
-    const savedTheme = localStorage.getItem('theme') || 'element-plus'
-
-    // 根据主题设置加载对应的UI库
-    if (savedTheme === 'element-plus') {
-      app.use(ElementPlus)
-    } else {
-      app.use(Antd)
-    }
+    // 加载Element Plus（用于ElMessage等组件）
+    app.use(ElementPlus)
+    // 加载Arco Design（用于主界面）
+    app.use(ArcoVue, arcoDesignConfig)
   }
 }

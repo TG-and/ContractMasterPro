@@ -15,4 +15,9 @@ public interface UserRepository extends JpaRepository<SysUser, Long> {
      * 根据用户名查询用户
      */
     Optional<SysUser> findByUsername(String username);
+
+    /**
+     * 统计启用用户数量
+     */
+    long countByStatus(Integer status);
 }

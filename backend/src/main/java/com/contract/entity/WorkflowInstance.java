@@ -1,0 +1,45 @@
+package com.contract.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+/**
+ * 流程实例实体类
+ */
+@Data
+@Entity
+@Table(name = "workflow_instance")
+public class WorkflowInstance {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "workflow_id", nullable = false)
+    private Long workflowId;
+
+    @Column(name = "contract_id", nullable = false)
+    private Long contractId;
+
+    @Column(nullable = false, length = 20)
+    private String status = "running"; // running: 运行中, completed: 已完成, rejected: 已拒绝
+
+    @Column(name = "current_node_id", length = 100)
+    private String currentNodeId;
+
+    @Column(name = "start_user_id")
+    private Long startUserId;
+
+    @Column(name = "start_time")
+    private LocalDateTime startTime;
+
+    @Column(name = "end_time")
+    private LocalDateTime endTime;
+
+    @PrePersist
+    public void prePersist() {
+        if (startTime == null) {
+            startTime = LocalDateTime.now();
+        }
+    }
+}

@@ -33,6 +33,9 @@ public class SysUser {
     @Column(name = "dept_id")
     private Long deptId;
 
+    @Column(name = "role_id")
+    private Long roleId;
+
     private Integer status = 1;
 
     @Column(name = "created_at")

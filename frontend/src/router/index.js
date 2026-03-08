@@ -25,6 +25,13 @@ const routes = [
         component: () => import('@/views/dashboard/index.vue'),
         meta: { title: 'menu.dashboard' }
       },
+      // 个人中心
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/index.vue'),
+        meta: { title: '个人中心' }
+      },
       // 合同模块路由
       {
         path: 'contracts',
@@ -50,6 +57,31 @@ const routes = [
         component: () => import('@/modules/contract/views/edit.vue'),
         meta: { title: 'contract.edit' }
       },
+      // 合同模板路由
+      {
+        path: 'templates',
+        name: 'TemplateList',
+        component: () => import('@/modules/template/views/list.vue'),
+        meta: { title: 'menu.templates' }
+      },
+      {
+        path: 'templates/create',
+        name: 'TemplateCreate',
+        component: () => import('@/modules/template/views/edit.vue'),
+        meta: { title: 'template.create' }
+      },
+      {
+        path: 'templates/:id',
+        name: 'TemplateDetail',
+        component: () => import('@/modules/template/views/detail.vue'),
+        meta: { title: 'template.detail' }
+      },
+      {
+        path: 'templates/:id/edit',
+        name: 'TemplateEdit',
+        component: () => import('@/modules/template/views/edit.vue'),
+        meta: { title: 'template.edit' }
+      },
       // 审批模块路由
       {
         path: 'approval/todo',
@@ -63,6 +95,12 @@ const routes = [
         component: () => import('@/modules/approval/views/done.vue'),
         meta: { title: 'approval.done' }
       },
+      {
+        path: 'approval/tasks',
+        name: 'ApprovalTasks',
+        component: () => import('@/modules/approval/views/tasks.vue'),
+        meta: { title: 'approval.tasks' }
+      },
       // AI助手模块路由
       {
         path: 'ai/review',
@@ -75,6 +113,13 @@ const routes = [
         name: 'AIHistory',
         component: () => import('@/modules/ai-assistant/views/history.vue'),
         meta: { title: 'ai.history' }
+      },
+      // 报表模块路由
+      {
+        path: 'reports',
+        name: 'ReportDashboard',
+        component: () => import('@/modules/report/views/dashboard.vue'),
+        meta: { title: 'menu.reports' }
       },
       // 系统管理模块路由
       {
@@ -106,6 +151,24 @@ const routes = [
         name: 'SystemLogs',
         component: () => import('@/modules/system/views/logs.vue'),
         meta: { title: 'system.logs' }
+      },
+      {
+        path: 'system/menus',
+        name: 'SystemMenus',
+        component: () => import('@/modules/system/views/menus.vue'),
+        meta: { title: 'system.menu', permission: 'system:menu' }
+      },
+      {
+        path: 'workflow/designer',
+        name: 'WorkflowDesigner',
+        component: () => import('@/modules/workflow/views/designer.vue'),
+        meta: { title: 'workflow.designer', permission: 'workflow:design' }
+      },
+      {
+        path: 'workflow/permissions',
+        name: 'WorkflowPermissions',
+        component: () => import('@/modules/workflow/views/permissions.vue'),
+        meta: { title: 'workflow.permissions', permission: 'workflow:design' }
       }
     ]
   }

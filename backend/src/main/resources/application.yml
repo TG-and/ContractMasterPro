@@ -5,11 +5,14 @@ spring:
   application:
     name: contract-management
   datasource:
-    # PostgreSQL数据库配置 - 请根据实际情况修改连接信息
-    url: jdbc:postgresql://localhost:5432/contract_db
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
+    # H2内存数据库 - 开发测试用
+    url: jdbc:h2:mem:contract_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true  # 启用H2控制台，可通过 http://localhost:8080/h2-console 访问
   jpa:
     hibernate:
       ddl-auto: update  # 自动更新表结构

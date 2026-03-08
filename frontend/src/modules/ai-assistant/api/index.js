@@ -24,3 +24,19 @@ export const getReviewResult = (contractId) => request.get(`/ai/review/${contrac
  * @returns {Promise} 返回审核历史记录列表
  */
 export const getReviewHistory = (params) => request.get('/ai/history', { params })
+
+/**
+ * 获取合同审核历史
+ * @param {string|number} contractId - 合同ID
+ * @param {Object} params - 查询参数，包含page、size等分页信息
+ * @returns {Promise} 返回指定合同的审核历史记录
+ */
+export const getContractReviewHistory = (contractId, params) =>
+  request.get(`/ai/contract/${contractId}/history`, { params })
+
+/**
+ * 获取审核详情
+ * @param {string|number} id - 审核记录ID
+ * @returns {Promise} 返回审核详情
+ */
+export const getReviewDetail = (id) => request.get(`/ai/history/${id}`)

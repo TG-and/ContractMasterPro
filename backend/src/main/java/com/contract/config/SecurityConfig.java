@@ -1,12 +1,11 @@
 package com.contract.config;
 
-import lombok.RequiredArgsConstructor;
+import com.contract.interceptor.PermissionInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -14,17 +13,14 @@ import org.springframework.security.web.SecurityFilterChain;
  */
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final PermissionInterceptor permissionInterceptor;
 
-    /**
-     * 密码加密器
-     */
-    @Bean
-    public BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public SecurityConfig(JwtTokenProvider jwtTokenProvider, PermissionInterceptor permissionInterceptor) {
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.permissionInterceptor = permissionInterceptor;
     }
 
     /**
@@ -35,6 +31,8 @@ public class SecurityConfig {
         http
             // 禁用CSRF
             .csrf(csrf -> csrf.disable())
+            // 启用CORS
+            .cors(cors -> {})
             // 使用无状态会话
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // 配置请求授权规则

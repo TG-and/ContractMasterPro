@@ -7,13 +7,14 @@
           <rect x="4" y="8" width="32" height="24" rx="2" fill="#409EFF"/>
           <path d="M12 16h16M12 20h10M12 24h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        <span class="logo-text">CMS</span>
+        <span class="logo-text">合同管理</span>
       </div>
     </div>
 
     <!-- 导航菜单 -->
     <el-menu
       :default-active="activeMenu"
+      :default-openeds="defaultOpeneds"
       :router="true"
       class="sidebar-menu"
       :collapse="isCollapse"
@@ -31,6 +32,12 @@
       <el-menu-item index="/contracts">
         <el-icon><Document /></el-icon>
         <template #title>{{ $t('menu.contracts') }}</template>
+      </el-menu-item>
+
+      <!-- 合同模板 -->
+      <el-menu-item index="/templates">
+        <el-icon><DocumentCopy /></el-icon>
+        <template #title>合同模板</template>
       </el-menu-item>
 
       <!-- 审批中心 -->
@@ -53,6 +60,12 @@
         <el-menu-item index="/ai/history">审核历史</el-menu-item>
       </el-sub-menu>
 
+      <!-- 报表中心 -->
+      <el-menu-item index="/reports">
+        <el-icon><DataAnalysis /></el-icon>
+        <span>合同报表</span>
+      </el-menu-item>
+
       <!-- 系统管理 -->
       <el-sub-menu index="system">
         <template #title>
@@ -61,9 +74,20 @@
         </template>
         <el-menu-item index="/system/users">{{ $t('system.user') }}</el-menu-item>
         <el-menu-item index="/system/roles">{{ $t('system.role') }}</el-menu-item>
+        <el-menu-item index="/system/menus">菜单管理</el-menu-item>
         <el-menu-item index="/system/departments">{{ $t('system.department') }}</el-menu-item>
         <el-menu-item index="/system/config">{{ $t('system.config') }}</el-menu-item>
         <el-menu-item index="/system/logs">{{ $t('system.logs') }}</el-menu-item>
+      </el-sub-menu>
+
+      <!-- 流程管理 -->
+      <el-sub-menu index="workflow">
+        <template #title>
+          <el-icon><Operation /></el-icon>
+          <span>流程管理</span>
+        </template>
+        <el-menu-item index="/workflow/designer">流程设计器</el-menu-item>
+        <el-menu-item index="/workflow/permissions">操作级权限设计</el-menu-item>
       </el-sub-menu>
     </el-menu>
 
@@ -83,15 +107,21 @@ import { useRoute } from 'vue-router'
 import {
   Odometer,
   Document,
+  DocumentCopy,
   Check,
   MagicStick,
   Setting,
   DArrowLeft,
-  DArrowRight
+  DArrowRight,
+  DataAnalysis,
+  Operation
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const isCollapse = ref(false)
+
+// 默认展开的菜单
+const defaultOpeneds = ref(['approval', 'ai', 'system', 'workflow'])
 
 // 当前激活的菜单项
 const activeMenu = computed(() => route.path)

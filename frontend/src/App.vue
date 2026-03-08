@@ -24,7 +24,7 @@ body {
 }
 
 .element-plus {
-  --el-color-primary: #409eff;
+  --el-color-primary: #135bec;
 }
 
 .ant-design-vue {

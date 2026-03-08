@@ -29,7 +29,10 @@
       <!-- 用户下拉菜单 -->
       <el-dropdown @command="handleCommand" trigger="click">
         <div class="user-info">
-          <el-avatar :size="36" class="user-avatar">
+          <el-avatar v-if="hasAvatar" :size="36" class="user-avatar-img">
+            <img :src="userAvatarUrl" alt="头像" />
+          </el-avatar>
+          <el-avatar v-else :size="36" class="user-avatar">
             {{ userAvatarText }}
           </el-avatar>
           <span class="user-name">{{ userInfo.realName || userInfo.username }}</span>
@@ -81,11 +84,19 @@ const themeStore = useThemeStore()
 // 用户信息
 const userInfo = computed(() => authStore.userInfo)
 
-// 用户头像文字
+// 用户头像URL
+const userAvatarUrl = computed(() => {
+  return userInfo.value.avatar || ''
+})
+
+// 用户头像文字（当没有头像URL时显示）
 const userAvatarText = computed(() => {
   const name = userInfo.value.realName || userInfo.value.username || 'U'
   return name.charAt(0).toUpperCase()
 })
+
+// 是否有头像
+const hasAvatar = computed(() => !!userAvatarUrl.value)
 
 // 当前模块
 const currentModule = computed(() => {
@@ -124,7 +135,7 @@ async function handleCommand(command) {
     ElMessage.success('主题切换成功，页面将刷新')
     setTimeout(() => location.reload(), 500)
   } else if (command === 'profile') {
-    ElMessage.info('个人中心开发中')
+    router.push('/profile')
   }
 }
 
@@ -206,6 +217,18 @@ function toggleFullscreen() {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   font-weight: 600;
+}
+
+.user-avatar-img {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.user-avatar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .user-name {

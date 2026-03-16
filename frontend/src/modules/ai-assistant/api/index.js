@@ -2,7 +2,7 @@
  * AI助手API封装
  * 提供AI智能审核相关的所有HTTP请求接口
  */
-import request from '@/api/auth'
+import request from '@/utils/request'
 
 /**
  * 提交合同AI审核

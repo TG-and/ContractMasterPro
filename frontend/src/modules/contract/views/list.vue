@@ -6,13 +6,6 @@
         <h1 class="page-title">{{ t('contract.listTitle') }}</h1>
         <p class="page-desc">{{ t('contract.listDesc') }}</p>
       </div>
-      <el-button type="primary" class="create-btn" @click="handleCreate">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        {{ t('contract.createNew') }}
-      </el-button>
     </div>
 
     <!-- 统计卡片 -->
@@ -133,11 +126,17 @@
 
         <!-- 筛选按钮 -->
         <div class="filter-buttons">
-          <button class="filter-btn" @click="handleSearch">
+          <button class="filter-btn primary" @click="handleSearch">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="4" y1="6" x2="20" y2="6"/>
-              <line x1="4" y1="12" x2="20" y2="12"/>
-              <line x1="4" y1="18" x2="20" y2="18"/>
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            搜索
+          </button>
+          <button class="filter-btn" @click="handleReset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
             </svg>
             Filter
           </button>
@@ -233,11 +232,20 @@
 
       <!-- 分页 -->
       <div class="pagination">
-        <div class="pagination-info">
-          Showing <span class="font-semibold">{{ (pagination.page - 1) * pagination.size + 1 }}</span> to <span class="font-semibold">{{ Math.min(pagination.page * pagination.size, pagination.total) }}</span> of <span class="font-semibold">{{ pagination.total }}</span> results
+        <div class="pagination-left">
+          <span class="pagination-info">
+            显示 <span class="font-semibold">{{ (pagination.page - 1) * pagination.size + 1 }}</span> 到 <span class="font-semibold">{{ Math.min(pagination.page * pagination.size, pagination.total) }}</span> 条，共 <span class="font-semibold">{{ pagination.total }}</span> 条
+          </span>
+          <div class="page-size-selector">
+            <span class="page-size-label">每页</span>
+            <select v-model.number="pagination.size" class="page-size-select" @change="handleSizeChange">
+              <option v-for="size in pageSizeOptions" :key="size" :value="size">{{ size }}</option>
+            </select>
+            <span class="page-size-label">条</span>
+          </div>
         </div>
         <div class="pagination-buttons">
-          <button class="page-btn" :disabled="pagination.page <= 1" @click="handlePrevPage">Previous</button>
+          <button class="page-btn" :disabled="pagination.page <= 1" @click="handlePrevPage">上一页</button>
           <button
             v-for="p in visiblePages"
             :key="p"
@@ -248,7 +256,7 @@
           </button>
           <span v-if="showDots" class="page-dots">...</span>
           <button v-if="pagination.page < totalPages - 2" class="page-btn page-num" @click="goToPage(totalPages)">{{ totalPages }}</button>
-          <button class="page-btn" :disabled="pagination.page >= totalPages" @click="handleNextPage">Next</button>
+          <button class="page-btn" :disabled="pagination.page >= totalPages" @click="handleNextPage">下一页</button>
         </div>
       </div>
     </div>
@@ -260,7 +268,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { getContractList, searchContracts, deleteContract } from '../api'
+import { getContractList, advancedSearch, deleteContract } from '../api'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -273,6 +281,11 @@ const searchKeyword = ref('')
 const filterStatus = ref('')
 const filterType = ref('')
 const dateRange = ref('')
+// 高级筛选条件
+const filterPartyA = ref('')
+const filterPartyB = ref('')
+const filterMinAmount = ref('')
+const filterMaxAmount = ref('')
 // 表格数据
 const tableData = ref([])
 
@@ -282,6 +295,9 @@ const pagination = reactive({
   size: 10,
   total: 0
 })
+
+// 每页条数选项
+const pageSizeOptions = [10, 20, 50, 100]
 
 // 统计数据
 const stats = reactive({
@@ -318,30 +334,43 @@ const showDots = computed(() => totalPages.value > 6 && pagination.page < totalP
 async function fetchData() {
   loading.value = true
   try {
+    // 构建搜索参数
     const params = {
       page: pagination.page - 1,
-      size: pagination.size
+      size: pagination.size,
+      sortBy: 'createdAt',
+      sortDir: 'desc'
     }
 
-    let res
-    if (searchKeyword.value || filterStatus.value || filterType.value) {
-      res = await searchContracts(searchKeyword.value)
-      // 客户端筛选
-      let filtered = res.content || res || []
-      if (filterStatus.value) {
-        filtered = filtered.filter(c => c.status === filterStatus.value)
+    // 如果有搜索条件，使用高级搜索
+    if (searchKeyword.value || filterStatus.value || filterType.value ||
+        filterPartyA.value || filterPartyB.value ||
+        filterMinAmount.value || filterMaxAmount.value) {
+      params.keyword = searchKeyword.value || undefined
+      params.status = filterStatus.value || undefined
+      params.type = filterType.value || undefined
+      params.partyA = filterPartyA.value || undefined
+      params.partyB = filterPartyB.value || undefined
+      params.minAmount = filterMinAmount.value ? Number(filterMinAmount.value) : undefined
+      params.maxAmount = filterMaxAmount.value ? Number(filterMaxAmount.value) : undefined
+
+      // 解析日期范围
+      if (dateRange.value && dateRange.value.length === 2) {
+        params.startDateFrom = dateRange.value[0] || undefined
+        params.startDateTo = dateRange.value[1] || undefined
       }
-      if (filterType.value) {
-        filtered = filtered.filter(c => c.type === filterType.value)
-      }
-      tableData.value = filtered
-      pagination.total = filtered.length
+
+      const res = await advancedSearch(params)
+      tableData.value = res.content || []
+      pagination.total = res.totalElements || 0
     } else {
-      res = await getContractList(params)
+      // 无搜索条件，使用普通列表
+      const res = await getContractList(params)
       tableData.value = res.content || res
       pagination.total = res.totalElements || 0
     }
   } catch (error) {
+    console.error('获取合同列表失败:', error)
     // 模拟数据
     tableData.value = [
       { id: 1, contractNo: '#CT-8921-A', title: 'Cloud Infrastructure Agreement', type: '服务合同', partyA: 'Company Inc.', partyB: 'Skyline Systems Inc.', amount: 145000, currency: 'USD', status: 'approved', startDate: 'Oct 12, 2023' },
@@ -448,6 +477,31 @@ function handleNextPage() {
  */
 function goToPage(page) {
   pagination.page = page
+  fetchData()
+}
+
+/**
+ * 每页条数变化
+ */
+function handleSizeChange() {
+  pagination.page = 1 // 重置到第一页
+  fetchData()
+}
+
+/**
+ * 重置搜索条件
+ */
+function handleReset() {
+  searchKeyword.value = ''
+  filterStatus.value = ''
+  filterType.value = ''
+  filterPartyA.value = ''
+  filterPartyB.value = ''
+  filterMinAmount.value = ''
+  filterMaxAmount.value = ''
+  dateRange.value = ''
+  pagination.page = 1
+  pagination.size = 10
   fetchData()
 }
 
@@ -987,6 +1041,12 @@ onMounted(() => {
   border-top: 1px solid var(--border-color);
 }
 
+.pagination-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .pagination-info {
   font-size: 14px;
   color: var(--text-muted);
@@ -1021,6 +1081,39 @@ onMounted(() => {
 .page-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* 每页条数选择器 */
+.page-size-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-size-label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.page-size-select {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: white;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.page-size-select:hover {
+  border-color: var(--primary);
+}
+
+.page-size-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
 }
 
 .page-btn.active {

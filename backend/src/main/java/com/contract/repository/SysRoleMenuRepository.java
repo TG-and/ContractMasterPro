@@ -37,4 +37,9 @@ public interface SysRoleMenuRepository extends JpaRepository<SysRoleMenu, Long> 
     @Modifying
     @Query("DELETE FROM SysRoleMenu rm WHERE rm.menuId = :menuId")
     void deleteByMenuId(Long menuId);
+
+    /**
+     * 统计角色菜单关联数量
+     */
+    long count();
 }

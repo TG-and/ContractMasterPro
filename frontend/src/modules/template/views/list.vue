@@ -6,13 +6,6 @@
         <h1 class="page-title">{{ t('template.listTitle') }}</h1>
         <p class="page-desc">{{ t('template.listDesc') }}</p>
       </div>
-      <button class="btn-add" @click="handleCreate">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        {{ t('template.createNew') }}
-      </button>
     </div>
 
     <!-- 筛选栏 -->

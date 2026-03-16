@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,11 +26,13 @@ public class FlowableController {
     // ==================== 流程定义管理 ====================
 
     /**
-     * 获取所有流程定义
+     * 获取所有流程定义（支持分页）
      */
     @GetMapping("/process-definitions")
-    public ResponseEntity<List<Map<String, Object>>> getAllProcessDefinitions() {
-        return ResponseEntity.ok(flowableWorkflowService.getAllProcessDefinitions());
+    public ResponseEntity<Map<String, Object>> getAllProcessDefinitions(
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "20") Integer size) {
+        return ResponseEntity.ok(flowableWorkflowService.getAllProcessDefinitions(page, size));
     }
 
     /**
@@ -135,12 +138,14 @@ public class FlowableController {
     }
 
     /**
-     * 获取所有运行中的流程实例
+     * 获取所有运行中的流程实例（支持分页）
      */
     @GetMapping("/instances")
-    public ResponseEntity<List<Map<String, Object>>> getRunningProcessInstances(
-            @RequestParam(value = "processDefinitionKey", required = false) String processDefinitionKey) {
-        return ResponseEntity.ok(flowableWorkflowService.getRunningProcessInstances(processDefinitionKey));
+    public ResponseEntity<Map<String, Object>> getRunningProcessInstances(
+            @RequestParam(value = "processDefinitionKey", required = false) String processDefinitionKey,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "20") Integer size) {
+        return ResponseEntity.ok(flowableWorkflowService.getRunningProcessInstances(processDefinitionKey, page, size));
     }
 
     /**
@@ -198,9 +203,12 @@ public class FlowableController {
     /**
      * 获取历史流程实例
      */
-    @GetMapping("/instances/history/{businessKey}")
-    public ResponseEntity<List<Map<String, Object>>> getHistoricProcessInstances(@PathVariable String businessKey) {
-        return ResponseEntity.ok(flowableWorkflowService.getHistoricProcessInstances(businessKey));
+    @GetMapping("/instances/history")
+    public ResponseEntity<Map<String, Object>> getHistoricProcessInstances(
+            @RequestParam(value = "businessKey", required = false) String businessKey,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "20") Integer size) {
+        return ResponseEntity.ok(flowableWorkflowService.getHistoricProcessInstances(businessKey, page, size));
     }
 
     // ==================== 任务管理 ====================
@@ -211,9 +219,17 @@ public class FlowableController {
     @GetMapping("/tasks")
     public ResponseEntity<List<Map<String, Object>>> getTasks(
             @RequestParam(value = "assignee", required = false) String assignee,
-            @RequestParam(value = "candidateUser", required = false) String candidateUser) {
+            @RequestParam(value = "candidateUser", required = false) String candidateUser,
+            @RequestParam(value = "userId", required = false) String userId,
+            @RequestParam(value = "groupId", required = false) String groupId) {
         List<Map<String, Object>> tasks;
-        if (assignee != null && !assignee.isEmpty()) {
+        if (userId != null && !userId.isEmpty()) {
+            // 获取用户作为候选人或被分配人的所有任务
+            tasks = flowableWorkflowService.getUserTasks(userId);
+        } else if (groupId != null && !groupId.isEmpty()) {
+            // 获取角色组的任务
+            tasks = flowableWorkflowService.getGroupTasks(groupId);
+        } else if (assignee != null && !assignee.isEmpty()) {
             tasks = flowableWorkflowService.getTasks(assignee);
         } else if (candidateUser != null && !candidateUser.isEmpty()) {
             tasks = flowableWorkflowService.getCandidateTasks(candidateUser);
@@ -403,5 +419,121 @@ public class FlowableController {
     public static class ApprovalRequest {
         private String userId;
         private String comment;
+    }
+
+    // ==================== 流程设计器相关 ====================
+
+    /**
+     * 获取流程定义的BPMN XML
+     */
+    @GetMapping("/process-definitions/{processDefinitionId}/bpmn-xml")
+    public ResponseEntity<Map<String, Object>> getProcessDefinitionBpmnXml(@PathVariable String processDefinitionId) {
+        String bpmnXml = flowableWorkflowService.getProcessDefinitionBpmnXml(processDefinitionId);
+        if (bpmnXml == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(Map.of("bpmnXml", bpmnXml));
+    }
+
+    /**
+     * 获取流程定义的BPMN XML（通过Key）
+     */
+    @GetMapping("/process-definitions/key/{processDefinitionKey}/bpmn-xml")
+    public ResponseEntity<Map<String, Object>> getProcessDefinitionBpmnXmlByKey(@PathVariable String processDefinitionKey) {
+        String bpmnXml = flowableWorkflowService.getProcessDefinitionBpmnXmlByKey(processDefinitionKey);
+        if (bpmnXml == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(Map.of("bpmnXml", bpmnXml));
+    }
+
+    /**
+     * 转换Vue Flow设计为BPMN XML并部署
+     */
+    @PostMapping("/process-definitions/convert-and-deploy")
+    public ResponseEntity<Map<String, Object>> convertAndDeploy(@RequestBody ConvertAndDeployRequest request) {
+        String bpmnXml = flowableWorkflowService.convertVueFlowToBpmnXml(
+                request.getProcessKey(),
+                request.getProcessName(),
+                request.getNodes(),
+                request.getEdges()
+        );
+
+        // 部署流程
+        Deployment deployment = flowableWorkflowService.deployProcess(
+                request.getProcessName(),
+                request.getProcessKey(),
+                bpmnXml
+        );
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("deploymentId", deployment.getId());
+        result.put("name", deployment.getName());
+        result.put("key", deployment.getKey());
+        result.put("deploymentTime", deployment.getDeploymentTime());
+        result.put("bpmnXml", bpmnXml);
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * 获取流程版本列表
+     */
+    @GetMapping("/process-definitions/versions/{processDefinitionKey}")
+    public ResponseEntity<List<Map<String, Object>>> getProcessDefinitionVersions(@PathVariable String processDefinitionKey) {
+        return ResponseEntity.ok(flowableWorkflowService.getProcessDefinitionVersions(processDefinitionKey));
+    }
+
+    /**
+     * 复制流程
+     */
+    @PostMapping("/process-definitions/{processDefinitionId}/copy")
+    public ResponseEntity<Map<String, Object>> copyProcess(
+            @PathVariable String processDefinitionId,
+            @RequestBody(required = false) CopyProcessRequest request) {
+        String newName = request != null ? request.getNewName() : null;
+        Deployment deployment = flowableWorkflowService.copyProcess(processDefinitionId, newName);
+
+        Map<String, Object> result = Map.of(
+                "deploymentId", deployment.getId(),
+                "name", deployment.getName(),
+                "key", deployment.getKey(),
+                "deploymentTime", deployment.getDeploymentTime()
+        );
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * 获取部署列表
+     */
+    @GetMapping("/deployments")
+    public ResponseEntity<List<Map<String, Object>>> getDeployments(
+            @RequestParam(value = "processDefinitionKey", required = false) String processDefinitionKey) {
+        return ResponseEntity.ok(flowableWorkflowService.getDeployments(processDefinitionKey));
+    }
+
+    /**
+     * 删除部署
+     */
+    @DeleteMapping("/deployments/{deploymentId}")
+    public ResponseEntity<Void> deleteDeployment(
+            @PathVariable String deploymentId,
+            @RequestParam(value = "cascade", defaultValue = "false") Boolean cascade) {
+        flowableWorkflowService.deleteDeployment(deploymentId, cascade);
+        return ResponseEntity.ok().build();
+    }
+
+    // ==================== 请求体类 ====================
+
+    @Data
+    public static class ConvertAndDeployRequest {
+        private String processKey;
+        private String processName;
+        private List<Map<String, Object>> nodes;
+        private List<Map<String, Object>> edges;
+    }
+
+    @Data
+    public static class CopyProcessRequest {
+        private String newName;
     }
 }

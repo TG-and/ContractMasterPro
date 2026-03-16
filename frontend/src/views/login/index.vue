@@ -108,6 +108,23 @@
               </div>
             </div>
 
+            <div class="form-group" v-if="showCaptcha">
+              <label>验证码</label>
+              <div class="captcha-wrapper">
+                <input
+                  v-model="form.captcha"
+                  type="text"
+                  placeholder="请输入验证码"
+                  class="form-input captcha-input"
+                  maxlength="4"
+                />
+                <div class="captcha-image" @click="refreshCaptcha" title="点击刷新验证码">
+                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" />
+                  <span v-else class="captcha-loading">加载中...</span>
+                </div>
+              </div>
+            </div>
+
             <div class="form-options">
               <label class="checkbox-wrapper">
                 <input type="checkbox" v-model="rememberMe" />
@@ -147,11 +164,12 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { getCaptcha } from '@/api/auth'
 
 const router = useRouter()
 const { locale } = useI18n()
@@ -161,14 +179,50 @@ const loading = ref(false)
 const rememberMe = ref(false)
 const currentLocale = ref(locale.value)
 
+// 验证码相关
+const showCaptcha = ref(false)
+const captchaImage = ref('')
+const captchaId = ref('')
+
 const form = reactive({
   username: '',
-  password: ''
+  password: '',
+  captcha: '',
+  captchaId: ''
 })
 
+// 加载验证码
+async function loadCaptcha() {
+  try {
+    const res = await getCaptcha()
+    if (res.data) {
+      showCaptcha.value = true
+      captchaImage.value = res.data.image
+      captchaId.value = res.data.id
+      form.captchaId = res.data.id
+    }
+  } catch (error) {
+    console.log('获取验证码失败，使用无验证码模式')
+    showCaptcha.value = false
+  }
+}
+
+// 刷新验证码
+async function refreshCaptcha() {
+  await loadCaptcha()
+}
+
+// 检查是否需要验证码（登录失败3次后显示）
+let loginFailedCount = 0
 async function handleLogin() {
   if (!form.username || !form.password) {
     ElMessage.warning('请输入用户名和密码')
+    return
+  }
+
+  // 如果需要验证码但没有输入
+  if (showCaptcha.value && !form.captcha) {
+    ElMessage.warning('请输入验证码')
     return
   }
 
@@ -179,6 +233,11 @@ async function handleLogin() {
     router.push('/')
   } catch (error) {
     ElMessage.error(error.message || '登录失败')
+    // 登录失败后尝试显示验证码
+    loginFailedCount++
+    if (loginFailedCount >= 3) {
+      await loadCaptcha()
+    }
   } finally {
     loading.value = false
   }
@@ -408,6 +467,45 @@ function switchLang(lang) {
 }
 
 .form-input::placeholder {
+  color: #94a3b8;
+}
+
+/* 验证码 */
+.captcha-wrapper {
+  display: flex;
+  gap: 12px;
+}
+
+.captcha-input {
+  flex: 1;
+}
+
+.captcha-image {
+  width: 120px;
+  height: 48px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.captcha-image:hover {
+  border-color: #135bec;
+}
+
+.captcha-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.captcha-loading {
+  font-size: 12px;
   color: #94a3b8;
 }
 

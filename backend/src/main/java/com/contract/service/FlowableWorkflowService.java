@@ -21,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,16 +48,31 @@ public class FlowableWorkflowService {
     // ==================== 流程定义管理 ====================
 
     /**
-     * 获取所有流程定义
+     * 获取所有流程定义（支持分页）
      */
-    public List<Map<String, Object>> getAllProcessDefinitions() {
+    public Map<String, Object> getAllProcessDefinitions(Integer page, Integer size) {
+        // 获取总数
+        long total = repositoryService.createProcessDefinitionQuery().count();
+
+        // 计算分页
+        int firstResult = page * size;
         List<ProcessDefinition> processDefinitions = repositoryService.createProcessDefinitionQuery()
                 .orderByProcessDefinitionKey().asc()
-                .list();
+                .listPage(firstResult, size);
 
-        return processDefinitions.stream()
+        List<Map<String, Object>> content = processDefinitions.stream()
                 .map(this::convertProcessDefinition)
                 .collect(Collectors.toList());
+
+        // 返回分页结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("content", content);
+        result.put("totalElements", total);
+        result.put("totalPages", (total + size - 1) / size);
+        result.put("number", page);
+        result.put("size", size);
+
+        return result;
     }
 
     /**
@@ -243,25 +261,48 @@ public class FlowableWorkflowService {
     }
 
     /**
-     * 获取所有运行中的流程实例
+     * 获取所有运行中的流程实例（支持分页）
      */
-    public List<Map<String, Object>> getRunningProcessInstances(String processDefinitionKey) {
+    public Map<String, Object> getRunningProcessInstances(String processDefinitionKey, Integer page, Integer size) {
+        // 获取总数
+        long total;
+        if (processDefinitionKey != null && !processDefinitionKey.isEmpty()) {
+            total = runtimeService.createProcessInstanceQuery()
+                    .processDefinitionKey(processDefinitionKey)
+                    .count();
+        } else {
+            total = runtimeService.createProcessInstanceQuery()
+                    .count();
+        }
+
+        // 计算分页
+        int firstResult = page * size;
         List<ProcessInstance> processInstances;
 
         if (processDefinitionKey != null && !processDefinitionKey.isEmpty()) {
             processInstances = runtimeService.createProcessInstanceQuery()
                     .processDefinitionKey(processDefinitionKey)
                     .orderByStartTime().desc()
-                    .list();
+                    .listPage(firstResult, size);
         } else {
             processInstances = runtimeService.createProcessInstanceQuery()
                     .orderByStartTime().desc()
-                    .list();
+                    .listPage(firstResult, size);
         }
 
-        return processInstances.stream()
+        List<Map<String, Object>> content = processInstances.stream()
                 .map(this::convertProcessInstance)
                 .collect(Collectors.toList());
+
+        // 返回分页结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("content", content);
+        result.put("totalElements", total);
+        result.put("totalPages", (total + size - 1) / size);
+        result.put("number", page);
+        result.put("size", size);
+
+        return result;
     }
 
     /**
@@ -342,6 +383,20 @@ public class FlowableWorkflowService {
     public List<Map<String, Object>> getUserTasks(String userId) {
         List<Task> tasks = taskService.createTaskQuery()
                 .taskCandidateOrAssigned(userId)
+                .orderByTaskCreateTime().desc()
+                .list();
+
+        return tasks.stream()
+                .map(this::convertTask)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 获取角色组的任务列表
+     */
+    public List<Map<String, Object>> getGroupTasks(String groupId) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .taskCandidateGroup(groupId)
                 .orderByTaskCreateTime().desc()
                 .list();
 
@@ -516,17 +571,34 @@ public class FlowableWorkflowService {
     // ==================== 历史记录 ====================
 
     /**
-     * 获取历史流程实例
+     * 获取历史流程实例（支持分页）
      */
-    public List<Map<String, Object>> getHistoricProcessInstances(String businessKey) {
+    public Map<String, Object> getHistoricProcessInstances(String businessKey, Integer page, Integer size) {
+        // 获取总数
+        long total = historyService.createHistoricProcessInstanceQuery()
+                .processInstanceBusinessKey(businessKey)
+                .count();
+
+        // 计算分页
+        int firstResult = page * size;
         List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery()
                 .processInstanceBusinessKey(businessKey)
                 .orderByProcessInstanceStartTime().desc()
-                .list();
+                .listPage(firstResult, size);
 
-        return historicProcessInstances.stream()
+        List<Map<String, Object>> content = historicProcessInstances.stream()
                 .map(this::convertHistoricProcessInstance)
                 .collect(Collectors.toList());
+
+        // 返回分页结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("content", content);
+        result.put("totalElements", total);
+        result.put("totalPages", (total + size - 1) / size);
+        result.put("number", page);
+        result.put("size", size);
+
+        return result;
     }
 
     /**
@@ -556,6 +628,327 @@ public class FlowableWorkflowService {
             variables.put(variable.getVariableName(), variable.getValue());
         }
         return variables;
+    }
+
+    // ==================== 流程设计器相关 ====================
+
+    /**
+     * 获取流程定义的BPMN XML
+     */
+    public String getProcessDefinitionBpmnXml(String processDefinitionId) {
+        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(processDefinitionId)
+                .singleResult();
+
+        if (processDefinition == null) {
+            return null;
+        }
+
+        try (InputStream is = repositoryService.getResourceAsStream(processDefinition.getDeploymentId(), processDefinition.getResourceName());
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("获取流程定义BPMN XML失败", e);
+            return null;
+        }
+    }
+
+    /**
+     * 获取流程定义的BPMN XML（通过Key）
+     */
+    public String getProcessDefinitionBpmnXmlByKey(String processDefinitionKey) {
+        ProcessDefinition processDefinition = getProcessDefinitionByKey(processDefinitionKey);
+        if (processDefinition == null) {
+            return null;
+        }
+        try (InputStream is = repositoryService.getResourceAsStream(processDefinition.getDeploymentId(), processDefinition.getResourceName());
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("获取流程定义BPMN XML失败", e);
+            return null;
+        }
+    }
+
+    /**
+     * 转换Vue Flow节点为BPMN XML
+     * 这是一个简化版本的转换，实际生产环境可能需要更复杂的逻辑
+     */
+    public String convertVueFlowToBpmnXml(String processKey, String processName,
+                                          List<Map<String, Object>> nodes,
+                                          List<Map<String, Object>> edges) {
+        StringBuilder xml = new StringBuilder();
+        xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        xml.append("<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" ");
+        xml.append("xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ");
+        xml.append("xmlns:flowable=\"http://flowable.org/bpmn\" ");
+        xml.append("xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" ");
+        xml.append("xmlns:omgdc=\"http://www.omg.org/spec/DD/20100524/DC\" ");
+        xml.append("xmlns:omgdi=\"http://www.omg.org/spec/DD/20100524/DI\" ");
+        xml.append("typeLanguage=\"http://www.w3.org/2001/XMLSchema\" ");
+        xml.append("expressionLanguage=\"http://www.w3.org/1999/XPath\" ");
+        xml.append("targetNamespace=\"http://www.flowable.org/processdef\">\n");
+
+        // 生成process节点
+        xml.append("  <process id=\"").append(processKey).append("\" name=\"").append(processName).append("\" isExecutable=\"true\">\n");
+
+        // 生成节点
+        Map<String, String> nodeIds = new HashMap<>();
+        int nodeCounter = 1;
+
+        for (Map<String, Object> node : nodes) {
+            String nodeId = (String) node.get("id");
+            String nodeType = (String) node.get("type");
+            String label = (String) ((Map<String, Object>) node.get("data")).getOrDefault("label", nodeType);
+
+            // 跳过连线节点
+            if ("default".equals(nodeType) || nodeType.contains("Input") || nodeType.contains("Output") || nodeType.contains("Group")) {
+                continue;
+            }
+
+            // 为每个节点生成唯一ID
+            String bpmnNodeId = nodeId + "_" + nodeCounter;
+            nodeIds.put(nodeId, bpmnNodeId);
+
+            if ("start".equals(nodeType)) {
+                xml.append("    <startEvent id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
+            } else if ("end".equals(nodeType)) {
+                xml.append("    <endEvent id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
+            } else if ("approval".equals(nodeType) || "counterSign".equals(nodeType) || "orSign".equals(nodeType)) {
+                // 用户任务
+                xml.append("    <userTask id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\" ");
+                xml.append("flowable:assignee=\"${").append(processKey).append("_assignee}\" ");
+                xml.append("flowable:dueDate=\"${").append(processKey).append("_dueDate}\">\n");
+
+                // 添加扩展元素
+                Map<String, Object> data = (Map<String, Object>) node.get("data");
+                if (data != null) {
+                    String approverType = (String) data.getOrDefault("approverType", "user");
+                    xml.append("      <extensionElements>\n");
+                    xml.append("        <flowable:taskListener event=\"create\" class=\"com.contract.listener.TaskAssignListener\"/>\n");
+                    xml.append("        <flowable:variable name=\"approverType\" value=\"").append(approverType).append("\"/>\n");
+
+                    if ("role".equals(approverType)) {
+                        List<String> roles = (List<String>) data.get("roles");
+                        if (roles != null && !roles.isEmpty()) {
+                            xml.append("        <flowable:variable name=\"candidateRoles\" value=\"").append(String.join(",", roles)).append("\"/>\n");
+                        }
+                    } else {
+                        List<String> approvers = (List<String>) data.get("approvers");
+                        if (approvers != null && !approvers.isEmpty()) {
+                            xml.append("        <flowable:variable name=\"candidateUsers\" value=\"").append(String.join(",", approvers)).append("\"/>\n");
+                        }
+                    }
+                    xml.append("      </extensionElements>\n");
+                }
+                xml.append("    </userTask>\n");
+            } else if ("condition".equals(nodeType)) {
+                // 排他网关
+                xml.append("    <exclusiveGateway id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
+            } else {
+                // 默认用户任务
+                xml.append("    <userTask id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
+            }
+            nodeCounter++;
+        }
+
+        // 生成顺序流（连线）
+        for (Map<String, Object> edge : edges) {
+            String sourceId = (String) edge.get("source");
+            String targetId = (String) edge.get("target");
+            String label = (String) edge.getOrDefault("label", "");
+
+            String bpmnSourceId = nodeIds.get(sourceId);
+            String bpmnTargetId = nodeIds.get(targetId);
+
+            if (bpmnSourceId != null && bpmnTargetId != null) {
+                xml.append("    <sequenceFlow id=\"flow_").append(sourceId).append("_").append(targetId)
+                    .append("\" sourceRef=\"").append(bpmnSourceId)
+                    .append("\" targetRef=\"").append(bpmnTargetId).append("\"");
+
+                if (label != null && !label.isEmpty()) {
+                    xml.append(" name=\"").append(label).append("\"");
+                }
+
+                // 添加条件表达式
+                Map<String, Object> data = (Map<String, Object>) edge.get("data");
+                if (data != null && data.containsKey("condition")) {
+                    String condition = (String) data.get("condition");
+                    if (condition != null && !condition.isEmpty()) {
+                        xml.append(">\n      <conditionExpression xsi:type=\"tFormalExpression\">${").append(condition).append("}</conditionExpression>\n    </sequenceFlow>\n");
+                        continue;
+                    }
+                }
+                xml.append("/>\n");
+            }
+        }
+
+        xml.append("  </process>\n");
+
+        // 生成BPMNDI
+        xml.append("  <bpmndi:BPMNDiagram id=\"BPMNDiagram_").append(processKey).append("\">\n");
+        xml.append("    <bpmndi:BPMNPlane id=\"BPMNPlane_").append(processKey).append("\" bpmnElement=\"").append(processKey).append("\">\n");
+
+        // 生成DI节点
+        int x = 100;
+        int y = 100;
+        for (Map<String, Object> node : nodes) {
+            String nodeType = (String) node.get("type");
+            if ("default".equals(nodeType) || nodeType.contains("Input") || nodeType.contains("Output") || nodeType.contains("Group")) {
+                continue;
+            }
+
+            String nodeId = (String) node.get("id");
+            String bpmnNodeId = nodeIds.get(nodeId);
+            if (bpmnNodeId != null) {
+                Map<String, Object> position = (Map<String, Object>) node.get("position");
+                if (position != null) {
+                    x = ((Number) position.getOrDefault("x", x)).intValue();
+                    y = ((Number) position.getOrDefault("y", y)).intValue();
+                }
+                xml.append("      <bpmndi:BPMNShape id=\"DI_").append(bpmnNodeId).append("\" bpmnElement=\"")
+                   .append(bpmnNodeId).append("\">\n");
+                xml.append("        <omgdc:Bounds x=\"").append(x).append("\" y=\"").append(y)
+                   .append("\" width=\"80\" height=\"56\"/>\n");
+                xml.append("      </bpmndi:BPMNShape>\n");
+            }
+        }
+        xml.append("    </bpmndi:BPMNPlane>\n");
+        xml.append("  </bpmndi:BPMNDiagram>\n");
+        xml.append("</definitions>");
+
+        return xml.toString();
+    }
+
+    /**
+     * 获取流程版本列表
+     */
+    public List<Map<String, Object>> getProcessDefinitionVersions(String processDefinitionKey) {
+        List<ProcessDefinition> processDefinitions = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionKey(processDefinitionKey)
+                .orderByProcessDefinitionVersion().desc()
+                .list();
+
+        return processDefinitions.stream()
+                .map(this::convertProcessDefinition)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 复制流程（创建新版本）
+     */
+    @Transactional
+    public Deployment copyProcess(String processDefinitionId, String newName) {
+        // 获取原流程定义
+        ProcessDefinition originalProcessDefinition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(processDefinitionId)
+                .singleResult();
+
+        if (originalProcessDefinition == null) {
+            throw new RuntimeException("流程定义不存在: " + processDefinitionId);
+        }
+
+        // 获取原流程的BPMN XML
+        String bpmnXml;
+        try (InputStream is = repositoryService.getResourceAsStream(
+                originalProcessDefinition.getDeploymentId(),
+                originalProcessDefinition.getResourceName());
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+            bpmnXml = sb.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("获取原流程BPMN XML失败", e);
+        }
+
+        // 生成新的key（添加时间戳避免冲突）
+        String newKey = originalProcessDefinition.getKey() + "_copy_" + System.currentTimeMillis();
+
+        // 部署新流程
+        Deployment deployment = repositoryService.createDeployment()
+                .name(newName != null ? newName : originalProcessDefinition.getName() + " (Copy)")
+                .key(newKey)
+                .addString(newKey + ".bpmn20.xml", bpmnXml)
+                .deploy();
+
+        log.info("流程复制成功: originalDeploymentId={}, newDeploymentId={}, newKey={}",
+                originalProcessDefinition.getDeploymentId(), deployment.getId(), newKey);
+
+        return deployment;
+    }
+
+    /**
+     * 获取所有部署记录
+     */
+    public List<Map<String, Object>> getDeployments(String processDefinitionKey) {
+        List<Deployment> deployments;
+
+        if (processDefinitionKey != null && !processDefinitionKey.isEmpty()) {
+            deployments = repositoryService.createDeploymentQuery()
+                    .orderByDeploymentTime().desc()
+                    .list();
+
+            // 过滤指定流程的部署
+            List<ProcessDefinition> processDefinitions = repositoryService.createProcessDefinitionQuery()
+                    .processDefinitionKey(processDefinitionKey)
+                    .list();
+
+            Set<String> deploymentIds = processDefinitions.stream()
+                    .map(ProcessDefinition::getDeploymentId)
+                    .collect(Collectors.toSet());
+
+            deployments = deployments.stream()
+                    .filter(d -> deploymentIds.contains(d.getId()))
+                    .collect(Collectors.toList());
+        } else {
+            deployments = repositoryService.createDeploymentQuery()
+                    .orderByDeploymentTime().desc()
+                    .list();
+        }
+
+        return deployments.stream()
+                .map(this::convertDeployment)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 转换Deployment对象为Map
+     */
+    private Map<String, Object> convertDeployment(Deployment deployment) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", deployment.getId());
+        map.put("name", deployment.getName());
+        map.put("key", deployment.getKey());
+        map.put("deploymentTime", deployment.getDeploymentTime());
+        map.put("category", deployment.getCategory());
+        map.put("tenantId", deployment.getTenantId());
+        return map;
+    }
+
+    /**
+     * 删除部署
+     */
+    @Transactional
+    public void deleteDeployment(String deploymentId, Boolean cascade) {
+        if (cascade != null && cascade) {
+            repositoryService.deleteDeployment(deploymentId, true);
+        } else {
+            repositoryService.deleteDeployment(deploymentId, false);
+        }
+        log.info("部署删除成功: deploymentId={}", deploymentId);
     }
 
     // ==================== 私有方法 ====================

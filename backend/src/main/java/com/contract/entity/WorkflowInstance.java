@@ -21,8 +21,11 @@ public class WorkflowInstance {
     @Column(name = "contract_id", nullable = false)
     private Long contractId;
 
+    @Column(name = "process_instance_id", length = 100)
+    private String processInstanceId;
+
     @Column(nullable = false, length = 20)
-    private String status = "running"; // running: 运行中, completed: 已完成, rejected: 已拒绝
+    private String status = "running"; // running: 运行中, completed: 已完成, rejected: 已拒绝, cancelled: 已取消
 
     @Column(name = "current_node_id", length = 100)
     private String currentNodeId;

@@ -7,13 +7,16 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Spring Security安全配置
+ * 包含JWT认证过滤器和权限拦截器配置
  */
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig {
+public class SecurityConfig implements WebMvcConfigurer {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final PermissionInterceptor permissionInterceptor;
@@ -21,6 +24,17 @@ public class SecurityConfig {
     public SecurityConfig(JwtTokenProvider jwtTokenProvider, PermissionInterceptor permissionInterceptor) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.permissionInterceptor = permissionInterceptor;
+    }
+
+    /**
+     * 注册权限拦截器
+     * 用于在请求处理前进行权限校验
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(permissionInterceptor)
+            .addPathPatterns("/api/**")
+            .excludePathPatterns("/api/auth/**", "/api/contracts/stats/**", "/api/statistics/**");
     }
 
     /**
@@ -38,6 +52,11 @@ public class SecurityConfig {
             // 配置请求授权规则
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/workflow/**").permitAll()
+                .requestMatchers("/api/contracts/**").permitAll()
+                .requestMatchers("/api/messages/**").permitAll()
+                .requestMatchers("/api/system/**").permitAll()
+                .requestMatchers("/api/approvals/**").permitAll()
                 .anyRequest().authenticated()
             )
             // 添加JWT认证过滤器

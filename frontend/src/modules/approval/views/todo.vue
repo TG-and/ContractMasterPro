@@ -166,37 +166,72 @@
     <el-dialog
       v-model="dialogVisible"
       :title="actionType === 'approve' ? '审批通过' : '审批驳回'"
-      width="480px"
+      width="520px"
       destroy-on-close
       class="approval-dialog"
     >
       <div class="dialog-content">
-        <div class="dialog-icon" :class="actionType">
-          <svg v-if="actionType === 'approve'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22,4 12,14.01 9,11.01"/>
-          </svg>
-          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="15" y1="9" x2="9" y2="15"/>
-            <line x1="9" y1="9" x2="15" y2="15"/>
-          </svg>
+        <!-- 合同信息卡片 -->
+        <div class="info-card" v-if="currentRow">
+          <div class="info-header">
+            <div class="info-icon" :class="actionType">
+              <svg v-if="actionType === 'approve'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22,4 12,14.01 9,11.01"/>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <div class="info-title">{{ currentRow.title || '合同审批' }}</div>
+          </div>
+          <div class="info-body">
+            <div class="info-row">
+              <span class="info-label">合同编号</span>
+              <span class="info-value">{{ currentRow.contractNo || '-' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">合同类型</span>
+              <span class="info-value">{{ currentRow.type || '-' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">合同金额</span>
+              <span class="info-value amount">{{ currentRow.amount ? '¥' + currentRow.amount.toLocaleString() : '-' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">发起人</span>
+              <span class="info-value">{{ currentRow.initiatorName || '-' }}</span>
+            </div>
+          </div>
         </div>
-        <el-form :model="form" label-position="top">
-          <el-form-item :label="actionType === 'approve' ? '审批意见（可选）' : '驳回原因（必填）'">
+
+        <!-- 审批意见 -->
+        <el-form :model="form" label-position="top" class="approval-form">
+          <el-form-item :label="actionType === 'approve' ? '审批意见（可选）' : '驳回原因（必填）'" :required="actionType !== 'approve'">
             <el-input
               v-model="form.opinion"
               type="textarea"
               :rows="4"
               :placeholder="actionType === 'approve' ? '请输入审批意见...' : '请输入驳回原因...'"
+              :maxlength="500"
+              show-word-limit
             />
           </el-form-item>
         </el-form>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button :type="actionType === 'approve' ? 'primary' : 'danger'" @click="handleSubmit">
+          <el-button @click="dialogVisible = false" class="cancel-btn">取消</el-button>
+          <el-button :type="actionType === 'approve' ? 'primary' : 'danger'" @click="handleSubmit" class="submit-btn">
+            <svg v-if="actionType === 'approve'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20,6 9,17 4,12"/>
+            </svg>
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
             {{ actionType === 'approve' ? '确认通过' : '确认驳回' }}
           </el-button>
         </div>
@@ -752,11 +787,13 @@ onMounted(() => {
 
 /* 对话框 */
 .approval-dialog :deep(.el-dialog) {
-  border-radius: 20px;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .approval-dialog :deep(.el-dialog__header) {
-  padding: 24px 24px 16px;
+  padding: 20px 24px;
+  margin: 0;
   border-bottom: 1px solid #f1f5f9;
 }
 
@@ -770,33 +807,125 @@ onMounted(() => {
   padding: 24px;
 }
 
+.approval-dialog :deep(.el-dialog__footer) {
+  padding: 16px 24px 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
 .dialog-content {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 20px;
 }
 
-.dialog-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+/* 信息卡片 */
+.info-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.info-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
 }
 
-.dialog-icon svg {
-  width: 32px;
-  height: 32px;
+.info-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.dialog-icon.approve {
+.info-icon.approve {
   background: #dcfce7;
   color: #22c55e;
 }
 
-.dialog-icon.reject {
+.info-icon.reject {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.info-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.info-body {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.info-value.amount {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+/* 表单样式 */
+.approval-form :deep(.el-textarea__inner) {
+  border-radius: 8px;
+}
+
+/* 底部按钮 */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cancel-btn {
+  border-radius: 8px;
+}
+
+.submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.submit-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 旧样式兼容 */
+.dialog-icon {
+  display: none;
+}
+
+.dialog-icon.approve {
   background: #fee2e2;
   color: #dc2626;
 }

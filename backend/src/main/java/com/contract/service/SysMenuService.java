@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 /**
  * 系统菜单服务
+ * 菜单类型：0-目录 1-菜单 2-按钮
  */
 @Service
 @RequiredArgsConstructor
@@ -48,6 +49,14 @@ public class SysMenuService {
     }
 
     /**
+     * 获取所有启用的菜单
+     */
+    public List<SysMenu> getEnabledMenus() {
+        List<SysMenu> menus = sysMenuRepository.findByStatus(1);
+        return buildMenuTree(menus);
+    }
+
+    /**
      * 根据ID获取菜单
      */
     public Optional<SysMenu> getMenuById(Long id) {
@@ -64,22 +73,42 @@ public class SysMenuService {
             throw new IllegalArgumentException("菜单名称不能为空");
         }
         // 校验类型
-        if (menu.getType() == null || menu.getType().trim().isEmpty()) {
+        if (menu.getType() == null) {
             throw new IllegalArgumentException("菜单类型不能为空");
         }
         // 校验类型只能是 page 或 button
-        if (!"page".equals(menu.getType()) && !"button".equals(menu.getType())) {
-            throw new IllegalArgumentException("菜单类型只能是 page 或 button");
+        String menuType = menu.getType();
+        if (menuType == null || (!"page".equals(menuType) && !"button".equals(menuType) && !"directory".equals(menuType))) {
+            throw new IllegalArgumentException("菜单类型只能是 page、button 或 directory");
         }
         // 校验父菜单是否存在（如果指定了父菜单ID）
         if (menu.getParentId() != null && menu.getParentId() > 0) {
             if (!sysMenuRepository.existsById(menu.getParentId())) {
                 throw new IllegalArgumentException("父菜单不存在");
             }
+            // 校验父菜单不能是按钮类型
+            Optional<SysMenu> parentMenu = sysMenuRepository.findById(menu.getParentId());
+            if (parentMenu.isPresent() && "button".equals(parentMenu.get().getType())) {
+                throw new IllegalArgumentException("不能选择按钮类型作为父菜单");
+            }
         }
         // 设置默认排序
         if (menu.getSort() == null) {
             menu.setSort(0);
+        }
+        // 设置默认状态
+        if (menu.getStatus() == null) {
+            menu.setStatus(1);
+        }
+        // 设置默认值
+        if (menu.getVisible() == null) {
+            menu.setVisible(true);
+        }
+        if (menu.getKeepAlive() == null) {
+            menu.setKeepAlive(true);
+        }
+        if (menu.getAlwaysShow() == null) {
+            menu.setAlwaysShow(false);
         }
         return sysMenuRepository.save(menu);
     }
@@ -102,11 +131,9 @@ public class SysMenuService {
 
         // 校验类型
         if (menu.getType() != null) {
-            if (menu.getType().trim().isEmpty()) {
-                throw new IllegalArgumentException("菜单类型不能为空");
-            }
-            if (!"page".equals(menu.getType()) && !"button".equals(menu.getType())) {
-                throw new IllegalArgumentException("菜单类型只能是 page 或 button");
+            String updateType = menu.getType();
+            if (!"page".equals(updateType) && !"button".equals(updateType) && !"directory".equals(updateType)) {
+                throw new IllegalArgumentException("菜单类型只能是 page、button 或 directory");
             }
             existing.setType(menu.getType());
         }
@@ -118,7 +145,7 @@ public class SysMenuService {
                 throw new IllegalArgumentException("不能设置自己为父菜单");
             }
             // 校验父菜单是否存在
-            if (menu.getParentId() > 0 && !sysMenuRepository.existsById(menu.getParentId())) {
+            if (menu.getParentId() > 0L && !sysMenuRepository.existsById(menu.getParentId())) {
                 throw new IllegalArgumentException("父菜单不存在");
             }
             existing.setParentId(menu.getParentId());
@@ -126,6 +153,10 @@ public class SysMenuService {
 
         if (menu.getPath() != null) {
             existing.setPath(menu.getPath());
+        }
+
+        if (menu.getComponent() != null) {
+            existing.setComponent(menu.getComponent());
         }
 
         if (menu.getIcon() != null) {
@@ -138,6 +169,22 @@ public class SysMenuService {
 
         if (menu.getPermission() != null) {
             existing.setPermission(menu.getPermission());
+        }
+
+        if (menu.getVisible() != null) {
+            existing.setVisible(menu.getVisible());
+        }
+
+        if (menu.getKeepAlive() != null) {
+            existing.setKeepAlive(menu.getKeepAlive());
+        }
+
+        if (menu.getAlwaysShow() != null) {
+            existing.setAlwaysShow(menu.getAlwaysShow());
+        }
+
+        if (menu.getStatus() != null) {
+            existing.setStatus(menu.getStatus());
         }
 
         return sysMenuRepository.save(existing);
@@ -162,6 +209,17 @@ public class SysMenuService {
     }
 
     /**
+     * 启用/禁用菜单
+     */
+    @Transactional
+    public SysMenu updateMenuStatus(Long id, Integer status) {
+        SysMenu menu = sysMenuRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("菜单不存在"));
+        menu.setStatus(status);
+        return sysMenuRepository.save(menu);
+    }
+
+    /**
      * 获取角色关联的菜单
      */
     public List<SysMenu> getMenusByRole(Long roleId) {
@@ -170,15 +228,40 @@ public class SysMenuService {
     }
 
     /**
+     * 获取角色关联的按钮权限
+     */
+    public List<String> getPermissionsByRole(Long roleId) {
+        List<SysRoleMenu> roleMenus = sysRoleMenuRepository.findByRoleId(roleId);
+        List<String> permissions = new ArrayList<>();
+
+        for (SysRoleMenu roleMenu : roleMenus) {
+            Optional<SysMenu> menuOpt = sysMenuRepository.findById(roleMenu.getMenuId());
+            if (menuOpt.isPresent()) {
+                SysMenu menu = menuOpt.get();
+                // 如果是按钮类型，直接添加权限标识
+                if ("button".equals(menu.getType()) && menu.getPermission() != null) {
+                    permissions.add(menu.getPermission());
+                }
+                // 添加菜单的权限标识
+                if (menu.getPermission() != null && !menu.getPermission().isEmpty()) {
+                    permissions.add(menu.getPermission());
+                }
+            }
+        }
+
+        return permissions;
+    }
+
+    /**
      * 构建菜单树
      */
     private List<SysMenu> buildMenuTree(List<SysMenu> menus) {
         Map<Long, List<SysMenu>> menuMap = menus.stream()
-                .filter(m -> m.getParentId() != null && m.getParentId() > 0)
+                .filter(m -> m.getParentId() != null && m.getParentId() > 0L)
                 .collect(Collectors.groupingBy(SysMenu::getParentId));
 
         List<SysMenu> rootMenus = menus.stream()
-                .filter(m -> m.getParentId() == null || m.getParentId() == 0)
+                .filter(m -> m.getParentId() == null || m.getParentId() == 0L)
                 .collect(Collectors.toList());
 
         // 按sort排序

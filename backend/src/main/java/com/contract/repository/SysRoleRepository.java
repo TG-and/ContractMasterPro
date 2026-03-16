@@ -4,6 +4,7 @@ import com.contract.entity.SysRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -30,4 +31,9 @@ public interface SysRoleRepository extends JpaRepository<SysRole, Long> {
      * 检查角色编码是否存在（排除指定ID）
      */
     boolean existsByCodeAndIdNot(String code, Long id);
+
+    /**
+     * 根据状态查询角色列表
+     */
+    List<SysRole> findByStatus(Integer status);
 }

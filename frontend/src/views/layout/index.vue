@@ -1,10 +1,10 @@
 <template>
-  <div class="app-layout">
+  <div class="app-layout" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
     <!-- 侧边栏 -->
-    <aside class="sidebar">
+    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
       <!-- Logo区域 -->
       <div class="sidebar-header">
-        <div class="logo">
+        <div class="logo" v-show="!sidebarCollapsed">
           <div class="logo-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -18,6 +18,13 @@
             <p class="logo-subtitle">企业合同管理系统</p>
           </div>
         </div>
+        <!-- 收起按钮 -->
+        <button class="collapse-btn" @click="toggleSidebar" :title="sidebarCollapsed ? '展开' : '收起'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline v-if="sidebarCollapsed" points="9,18 15,12 9,6"/>
+            <polyline v-else points="15,18 9,12 15,6"/>
+          </svg>
+        </button>
       </div>
 
       <!-- 导航菜单 -->
@@ -49,6 +56,29 @@
               <circle v-if="item.iconType === 'question'" cx="12" cy="12" r="10"/>
               <path v-if="item.iconType === 'question'" d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
               <line v-if="item.iconType === 'question'" x1="12" y1="17" x2="12.01" y2="17"/>
+
+              <!-- 审批图标 -->
+              <path v-if="item.iconType === 'approval'" d="M9 11l3 3L22 4"/>
+              <path v-if="item.iconType === 'approval'" d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+
+              <!-- 模板图标 -->
+              <path v-if="item.iconType === 'template'" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline v-if="item.iconType === 'template'" points="14,2 14,8 20,8"/>
+              <line v-if="item.iconType === 'template'" x1="16" y1="13" x2="8" y2="13"/>
+              <line v-if="item.iconType === 'template'" x1="16" y1="17" x2="8" y2="17"/>
+
+              <!-- 工作流图标 -->
+              <circle v-if="item.iconType === 'workflow'" cx="5" cy="6" r="3"/>
+              <circle v-if="item.iconType === 'workflow'" cx="19" cy="6" r="3"/>
+              <circle v-if="item.iconType === 'workflow'" cx="12" cy="18" r="3"/>
+              <line v-if="item.iconType === 'workflow'" x1="8" y1="6" x2="16" y2="6"/>
+              <line v-if="item.iconType === 'workflow'" x1="7.5" y1="8" x2="10" y2="15"/>
+              <line v-if="item.iconType === 'workflow'" x1="16.5" y1="8" x2="14" y2="15"/>
+
+              <!-- AI图标 -->
+              <path v-if="item.iconType === 'ai'" d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+              <circle v-if="item.iconType === 'ai'" cx="8" cy="14" r="2"/>
+              <circle v-if="item.iconType === 'ai'" cx="16" cy="14" r="2"/>
             </svg>
             <span class="nav-label">{{ item.label }}</span>
           </router-link>
@@ -57,12 +87,20 @@
 
       <!-- 用户信息 -->
       <div class="sidebar-footer">
-        <div class="user-card">
+        <div class="user-card" @click="handleUserClick">
           <div class="user-avatar">{{ userInitial }}</div>
           <div class="user-info">
             <span class="user-name">{{ userInfo.realName || userInfo.username || '管理员' }}</span>
             <span class="user-role">{{ userInfo.role === 'admin' ? '系统管理员' : '普通用户' }}</span>
           </div>
+          <!-- 退出登录按钮 -->
+          <button class="logout-btn" @click.stop="handleLogout" title="退出登录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16,17 21,12 16,7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
         </div>
       </div>
     </aside>
@@ -70,7 +108,7 @@
     <!-- 主内容区 -->
     <main class="main-content">
       <!-- 头部 -->
-      <header class="main-header">
+      <header class="main-header sticky-header">
         <div class="header-left">
           <h2 class="page-title">{{ pageTitle }}</h2>
           <span class="header-divider"></span>
@@ -134,6 +172,14 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
+// 侧边栏收起状态
+const sidebarCollapsed = ref(false)
+
+// 切换侧边栏收起
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+}
+
 const userInfo = computed(() => authStore.userInfo)
 const userInitial = computed(() => {
   const name = userInfo.value.realName || userInfo.value.username || 'A'
@@ -144,7 +190,6 @@ const pageTitle = computed(() => {
   const path = route.path
   if (path.startsWith('/contracts')) return t('menu.contracts')
   if (path.startsWith('/dashboard')) return t('menu.dashboard')
-  if (path.startsWith('/parties')) return t('menu.parties')
   if (path.startsWith('/reports')) return t('menu.reports')
   if (path.startsWith('/templates')) return t('menu.templates')
   if (path.startsWith('/system')) return t('menu.system')
@@ -167,9 +212,9 @@ const menuItems = computed(() => [
     iconType: 'document'
   },
   {
-    path: '/parties',
-    label: t('menu.parties'),
-    iconType: 'user'
+    path: '/approval/todo',
+    label: t('menu.approval'),
+    iconType: 'approval'
   },
   {
     path: '/reports',
@@ -177,15 +222,25 @@ const menuItems = computed(() => [
     iconType: 'chart'
   },
   {
-    path: '/system/config',
-    label: t('menu.config'),
+    path: '/templates',
+    label: t('menu.templates'),
+    iconType: 'template'
+  },
+  {
+    path: '/workflow',
+    label: t('menu.workflow'),
+    iconType: 'workflow'
+  },
+  {
+    path: '/system/users',
+    label: t('menu.system'),
     iconType: 'setting',
     divider: true
   },
   {
-    path: '/support',
-    label: t('menu.support'),
-    iconType: 'question'
+    path: '/ai/review',
+    label: t('menu.aiAssistant'),
+    iconType: 'ai'
   }
 ])
 
@@ -193,9 +248,15 @@ function isActive(path) {
   return route.path.startsWith(path)
 }
 
+// 退出登录
 function handleLogout() {
   authStore.logout()
   router.push('/login')
+}
+
+// 点击用户头像
+function handleUserClick() {
+  router.push('/profile')
 }
 </script>
 
@@ -236,11 +297,62 @@ function handleLogout() {
   left: 0;
   height: 100vh;
   z-index: 100;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {
+  width: 64px;
+}
+
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .logo-text,
+.sidebar.collapsed .user-info {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-footer {
+  justify-content: center;
+}
+
+.sidebar.collapsed .user-card {
+  justify-content: center;
+  padding: 10px 8px;
 }
 
 .sidebar-header {
   padding: 24px;
   border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88px;
+}
+
+.collapse-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--bg-light);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.collapse-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.collapse-btn:hover {
+  background: var(--primary-light);
+}
+
+.collapse-btn:hover svg {
+  color: var(--primary);
 }
 
 .logo {
@@ -346,6 +458,44 @@ function handleLogout() {
   padding: 10px;
   background: #f8fafc;
   border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.user-card:hover {
+  background: #f0f4f8;
+}
+
+.logout-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: #fee2e2;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.2s;
+}
+
+.logout-btn svg {
+  width: 14px;
+  height: 14px;
+  color: #dc2626;
+}
+
+.user-card:hover .logout-btn {
+  opacity: 1;
+}
+
+.logout-btn:hover {
+  background: #fecaca;
 }
 
 .user-avatar {
@@ -390,6 +540,12 @@ function handleLogout() {
   flex-direction: column;
   min-width: 0;
   margin-left: 256px;
+  transition: margin-left 0.3s ease;
+}
+
+/* 侧边栏收起时主内容区调整 */
+.app-layout.sidebar-collapsed .main-content {
+  margin-left: 64px;
 }
 
 /* 头部 */

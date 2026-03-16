@@ -165,6 +165,72 @@
               </div>
             </div>
             <div class="card-body">
+              <!-- 权限管理快速入口 -->
+              <div class="permission-entry">
+                <div class="entry-title">权限管理</div>
+                <div class="entry-grid">
+                  <div class="entry-item" @click="goToPage('/system/users')">
+                    <div class="entry-icon users">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                    </div>
+                    <span>用户管理</span>
+                  </div>
+                  <div class="entry-item" @click="goToPage('/system/roles')">
+                    <div class="entry-icon roles">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      </svg>
+                    </div>
+                    <span>角色管理</span>
+                  </div>
+                  <div class="entry-item" @click="goToPage('/system/menus')">
+                    <div class="entry-icon menus">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                      </svg>
+                    </div>
+                    <span>菜单管理</span>
+                  </div>
+                  <div class="entry-item" @click="goToPage('/system/departments')">
+                    <div class="entry-icon depts">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                      </svg>
+                    </div>
+                    <span>部门管理</span>
+                  </div>
+                  <div class="entry-item" @click="goToPage('/system/permissions')">
+                    <div class="entry-icon perms">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                      </svg>
+                    </div>
+                    <span>权限管理</span>
+                  </div>
+                  <div class="entry-item" @click="goToPage('/system/logs')">
+                    <div class="entry-icon logs">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                      </svg>
+                    </div>
+                    <span>操作日志</span>
+                  </div>
+                </div>
+              </div>
+              <el-divider />
               <el-form label-width="120px">
                 <el-form-item label="默认用户角色">
                   <el-select v-model="config.defaultRole" style="width: 200px">
@@ -360,9 +426,18 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 const { locale } = useI18n()
+const router = useRouter()
+
+/**
+ * 跳转到指定页面
+ */
+function goToPage(path) {
+  router.push(path)
+}
 
 // 主题颜色选项
 const themeColors = [
@@ -380,6 +455,7 @@ const config = reactive({
   theme: 'light',
   primaryColor: '#135bec',
   sidebarCollapsed: false,
+  language: 'zh-CN',
   locale: 'zh-CN',
   timezone: 'Asia/Shanghai',
   dateFormat: 'YYYY-MM-DD',
@@ -451,6 +527,15 @@ function testEmailConfig() {
     return
   }
   ElMessage.success('测试邮件已发送，请查收')
+}
+
+/**
+ * 切换语言
+ */
+function handleLanguageChange(lang) {
+  locale.value = lang
+  localStorage.setItem('language', lang)
+  ElMessage.success(lang === 'zh-CN' ? '语言已切换为中文' : 'Language changed to English')
 }
 </script>
 
@@ -680,6 +765,95 @@ function testEmailConfig() {
   color: #22c55e;
 }
 
+/* 权限管理入口 */
+.permission-entry {
+  margin-bottom: 16px;
+}
+
+.entry-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+
+.entry-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #f8fafc;
+}
+
+.entry-item:hover {
+  background: #f1f5f9;
+  transform: translateY(-2px);
+}
+
+.entry-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.entry-icon.users {
+  background: #e0e7ff;
+  color: #135bec;
+}
+
+.entry-icon.roles {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+
+.entry-icon.menus {
+  background: #dcfce7;
+  color: #22c55e;
+}
+
+.entry-icon.depts {
+  background: #fce7f3;
+  color: #ec4899;
+}
+
+.entry-icon.logs {
+  background: #e0e7ff;
+  color: #8b5cf6;
+}
+
+.entry-icon.perms {
+  background: #dbeafe;
+  color: #0ea5e9;
+}
+
+.entry-item span {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+
+.entry-item:hover span {
+  color: #1e293b;
+}
+
 /* 操作栏 */
 .action-bar {
   display: flex;
@@ -707,6 +881,10 @@ function testEmailConfig() {
 
   .action-bar .el-button {
     width: 100%;
+  }
+
+  .entry-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>

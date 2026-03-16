@@ -3,7 +3,7 @@
  * 提供合同相关的所有HTTP请求接口
  * 包含Mock数据后备方案
  */
-import request from '@/api/auth'
+import request from '@/utils/request'
 
 // Mock合同数据
 const mockContracts = [
@@ -92,6 +92,29 @@ export const submitContract = (id) => request.post(`/contracts/${id}/submit`)
  * @returns {Promise} 返回搜索结果
  */
 export const searchContracts = (keyword) => request.get('/contracts/search', { params: { keyword } })
+
+/**
+ * 高级搜索（分页）
+ * @param {Object} params - 搜索参数
+ * @returns {Promise} 返回分页搜索结果
+ */
+export const advancedSearch = async (params) => {
+  try {
+    return await request.get('/contracts/search/advanced', { params })
+  } catch (error) {
+    console.log('[Contract API] 使用Mock数据 - advancedSearch')
+    // 返回模拟分页数据
+    const page = params?.page || 0
+    const size = params?.size || 10
+    return {
+      content: mockContracts,
+      totalElements: mockContracts.length,
+      totalPages: Math.ceil(mockContracts.length / size),
+      number: page,
+      size: size
+    }
+  }
+}
 
 /**
  * 获取合同统计数据

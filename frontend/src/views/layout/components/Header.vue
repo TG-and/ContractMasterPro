@@ -17,44 +17,49 @@
         </div>
       </el-tooltip>
 
-      <!-- 消息通知 -->
+      <!-- 消息通知 - 点击进入消息列表 -->
       <el-tooltip content="消息" placement="bottom">
-        <div class="header-icon">
+        <div class="header-icon" @click="goToMessages">
           <el-badge :value="3" :max="99" class="badge">
             <el-icon><Bell /></el-icon>
           </el-badge>
         </div>
       </el-tooltip>
 
-      <!-- 用户下拉菜单 -->
-      <el-dropdown @command="handleCommand" trigger="click">
-        <div class="user-info">
-          <el-avatar v-if="hasAvatar" :size="36" class="user-avatar-img">
+      <!-- 用户区域 - 点击头像进入个人中心 -->
+      <div class="user-area">
+        <!-- 点击头像直接进入个人中心 -->
+        <div class="user-avatar-wrapper" @click="goToProfile">
+          <el-avatar v-if="hasAvatar && userAvatarUrl" :size="36" class="user-avatar-img" :src="userAvatarUrl">
             <img :src="userAvatarUrl" alt="头像" />
           </el-avatar>
           <el-avatar v-else :size="36" class="user-avatar">
             {{ userAvatarText }}
           </el-avatar>
-          <span class="user-name">{{ userInfo.realName || userInfo.username }}</span>
-          <el-icon class="user-arrow"><ArrowDown /></el-icon>
         </div>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="profile">
-              <el-icon><User /></el-icon>
-              个人中心
-            </el-dropdown-item>
-            <el-dropdown-item command="theme">
-              <el-icon><Brush /></el-icon>
-              {{ $t('system.theme') }}
-            </el-dropdown-item>
-            <el-dropdown-item divided command="logout">
-              <el-icon><SwitchButton /></el-icon>
-              {{ $t('auth.logout') }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+        <span class="user-name">{{ userInfo.realName || userInfo.username }}</span>
+
+        <!-- 下拉菜单 -->
+        <el-dropdown @command="handleCommand" trigger="click">
+          <el-icon class="user-arrow"><ArrowDown /></el-icon>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="profile">
+                <el-icon><User /></el-icon>
+                个人中心
+              </el-dropdown-item>
+              <el-dropdown-item command="theme">
+                <el-icon><Brush /></el-icon>
+                {{ $t('system.theme') }}
+              </el-dropdown-item>
+              <el-dropdown-item divided command="logout">
+                <el-icon><SwitchButton /></el-icon>
+                {{ $t('auth.logout') }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
     </div>
   </div>
 </template>
@@ -86,7 +91,12 @@ const userInfo = computed(() => authStore.userInfo)
 
 // 用户头像URL
 const userAvatarUrl = computed(() => {
-  return userInfo.value.avatar || ''
+  const avatar = userInfo.value.avatar
+  // 如果有头像URL且有效则返回，否则返回空字符串
+  if (avatar && typeof avatar === 'string' && avatar.trim() !== '') {
+    return avatar
+  }
+  return ''
 })
 
 // 用户头像文字（当没有头像URL时显示）
@@ -137,6 +147,16 @@ async function handleCommand(command) {
   } else if (command === 'profile') {
     router.push('/profile')
   }
+}
+
+// 点击头像进入个人中心
+function goToProfile() {
+  router.push('/profile')
+}
+
+// 点击通知图标进入消息列表
+function goToMessages() {
+  router.push('/messages')
 }
 
 // 切换全屏
@@ -198,19 +218,29 @@ function toggleFullscreen() {
   background: #ef4444;
 }
 
-/* 用户信息 */
-.user-info {
+/* 用户区域 */
+.user-area {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 12px 4px 4px;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
-.user-info:hover {
+.user-area:hover {
   background: #f1f5f9;
+}
+
+/* 头像包装器 - 可点击 */
+.user-avatar-wrapper {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.user-avatar-wrapper:hover {
+  opacity: 0.8;
 }
 
 .user-avatar {

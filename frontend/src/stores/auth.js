@@ -1,12 +1,12 @@
 // 认证状态管理store
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { login as apiLogin, logout as apiLogout } from '@/api/auth'
+import { login as apiLogin, logout as apiLogout, getCurrentUser } from '@/api/auth'
 
 // 模拟登录模式标志
 const MOCK_MODE = localStorage.getItem('mockMode') === 'true'
 
-// 模拟用户数据 - 带有头像
+// 模拟用户数据 - 带有头像和权限
 const MOCK_USERS = [
   {
     username: 'admin',
@@ -19,7 +19,31 @@ const MOCK_USERS = [
       phone: '13800138000',
       department: '技术研发部',
       role: 'admin',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin'
+      roleId: 1,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin',
+      permissions: ['*'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/templates', name: 'TemplateList', meta: { title: 'menu.templates' } },
+        { path: '/approval/todo', name: 'ApprovalTodo', meta: { title: 'approval.todo' } },
+        { path: '/approval/done', name: 'ApprovalDone', meta: { title: 'approval.done' } },
+        { path: '/reports', name: 'ReportDashboard', meta: { title: 'menu.reports' } },
+        // 系统管理菜单
+        { path: '/system/users', name: 'SystemUsers', meta: { title: 'system.user' } },
+        { path: '/system/roles', name: 'SystemRoles', meta: { title: 'system.role' } },
+        { path: '/system/menus', name: 'SystemMenus', meta: { title: 'system.menus' } },
+        { path: '/system/departments', name: 'SystemDepartments', meta: { title: 'system.department' } },
+        { path: '/system/config', name: 'SystemConfig', meta: { title: 'system.config' } },
+        { path: '/system/logs', name: 'SystemLogs', meta: { title: 'system.logs' } },
+        // 流程管理菜单
+        { path: '/workflow', name: 'WorkflowManage', meta: { title: 'menu.workflow' } },
+        { path: '/workflow/designer', name: 'WorkflowDesigner', meta: { title: 'workflow.designer' } },
+        { path: '/workflow/permissions', name: 'WorkflowPermissions', meta: { title: 'workflow.permissions' } },
+        // AI助手菜单
+        { path: '/ai/review', name: 'AIReview', meta: { title: 'ai.review' } },
+        { path: '/ai/history', name: 'AIHistory', meta: { title: 'ai.history' } }
+      ]
     },
     token: 'mock-token-admin-' + Date.now()
   },
@@ -34,7 +58,18 @@ const MOCK_USERS = [
       phone: '13800138001',
       department: '市场部',
       role: 'business',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo'
+      roleId: 2,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo',
+      permissions: ['contract:view', 'contract:create', 'contract:edit', 'approval:view', 'approval:handle'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/templates', name: 'TemplateList', meta: { title: 'menu.templates' } },
+        { path: '/approval/todo', name: 'ApprovalTodo', meta: { title: 'approval.todo' } },
+        { path: '/approval/done', name: 'ApprovalDone', meta: { title: 'approval.done' } },
+        { path: '/reports', name: 'ReportDashboard', meta: { title: 'menu.reports' } },
+        { path: '/ai/review', name: 'AIReview', meta: { title: 'ai.review' } }
+      ]
     },
     token: 'mock-token-demo-' + Date.now()
   },
@@ -49,7 +84,15 @@ const MOCK_USERS = [
       phone: '13800138002',
       department: '法务部',
       role: 'legal',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=legal'
+      roleId: 3,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=legal',
+      permissions: ['contract:view', 'approval:view', 'approval:handle'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/approval/todo', name: 'ApprovalTodo', meta: { title: 'approval.todo' } },
+        { path: '/approval/done', name: 'ApprovalDone', meta: { title: 'approval.done' } }
+      ]
     },
     token: 'mock-token-legal-' + Date.now()
   },
@@ -64,7 +107,14 @@ const MOCK_USERS = [
       phone: '13800138003',
       department: '销售部',
       role: 'business',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=zhangsan'
+      roleId: 2,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=zhangsan',
+      permissions: ['contract:view', 'contract:create', 'approval:view'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/approval/todo', name: 'ApprovalTodo', meta: { title: 'approval.todo' } }
+      ]
     },
     token: 'mock-token-zhangsan-' + Date.now()
   },
@@ -79,7 +129,15 @@ const MOCK_USERS = [
       phone: '13800138004',
       department: '财务部',
       role: 'business',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=lisi'
+      roleId: 2,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=lisi',
+      permissions: ['contract:view', 'approval:view', 'approval:handle'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/approval/todo', name: 'ApprovalTodo', meta: { title: 'approval.todo' } },
+        { path: '/approval/done', name: 'ApprovalDone', meta: { title: 'approval.done' } }
+      ]
     },
     token: 'mock-token-lisi-' + Date.now()
   },
@@ -94,7 +152,14 @@ const MOCK_USERS = [
       phone: '13800138005',
       department: '技术研发部',
       role: 'business',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=wangwu'
+      roleId: 2,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=wangwu',
+      permissions: ['contract:view', 'contract:create', 'contract:edit', 'contract:delete'],
+      menus: [
+        { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
+        { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
+        { path: '/templates', name: 'TemplateList', meta: { title: 'menu.templates' } }
+      ]
     },
     token: 'mock-token-wangwu-' + Date.now()
   }
@@ -129,6 +194,10 @@ export const useAuthStore = defineStore('auth', () => {
       userInfo.value = res.user
       localStorage.setItem('token', res.token)
       localStorage.setItem('userInfo', JSON.stringify(res.user))
+
+      // 获取完整的用户信息（包含菜单和权限）
+      await fetchUserFullInfo()
+
       return res
     } catch (error) {
       // API调用失败，尝试模拟登录（用于开发预览）
@@ -138,6 +207,26 @@ export const useAuthStore = defineStore('auth', () => {
         return mockResult
       }
       throw error
+    }
+  }
+
+  /**
+   * 获取完整的用户信息（包含菜单和权限）
+   */
+  async function fetchUserFullInfo() {
+    try {
+      const res = await getCurrentUser()
+      // 合并用户信息，保留原有的基础信息并添加菜单和权限
+      const fullInfo = {
+        ...userInfo.value,
+        role: res.role,
+        menus: res.menus || [],
+        permissions: res.permissions || []
+      }
+      userInfo.value = fullInfo
+      localStorage.setItem('userInfo', JSON.stringify(fullInfo))
+    } catch (error) {
+      console.warn('获取用户完整信息失败:', error)
     }
   }
 
@@ -216,6 +305,7 @@ export const useAuthStore = defineStore('auth', () => {
     mockLogin,
     logout,
     setUserInfo,
-    enableMockMode
+    enableMockMode,
+    fetchUserFullInfo
   }
 })

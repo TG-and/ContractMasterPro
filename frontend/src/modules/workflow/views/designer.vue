@@ -8,6 +8,13 @@
           v-model="workflowName"
           placeholder="请输入流程名称"
           class="workflow-name-input"
+          style="width: 200px"
+        />
+        <el-input
+          v-model="workflowKey"
+          placeholder="流程Key"
+          class="workflow-key-input"
+          style="width: 180px"
         />
       </div>
       <div class="header-right">
@@ -201,7 +208,7 @@ import { ArrowLeft, Check, Upload } from '@element-plus/icons-vue'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
-import { getWorkflow, createWorkflow, updateWorkflow, publishWorkflow } from '../api/index'
+import { getWorkflow, createWorkflow, updateWorkflow, publishWorkflow, convertAndDeployProcess, getProcessDefinition } from '../api/index'
 import {
   getUserList
 } from '@/modules/system/api/index'
@@ -210,6 +217,13 @@ const { t } = useI18n()
 
 // 节点类型配置
 const nodeTypes = [
+  {
+    type: 'start',
+    label: '开始节点',
+    color: '#67C23A',
+    icon: 'VideoPlay',
+    defaultLabel: '开始'
+  },
   {
     type: 'approval',
     label: '审批节点',
@@ -239,21 +253,29 @@ const nodeTypes = [
     defaultLabel: '条件节点'
   },
   {
+    type: 'gateway',
+    label: '网关节点',
+    icon: 'Share',
+    color: '#8E44AD',
+    defaultLabel: '网关'
+  },
+  {
     type: 'end',
     label: '结束节点',
     color: '#F56C6C',
     icon: 'CircleClose',
-    defaultLabel: '结束节点'
+    defaultLabel: '结束'
   }
 ]
 
 // 获取路由信息
 const route = useRoute()
 const router = useRouter()
-const workflowId = route.params.id
+const workflowId = route.params.id || route.query.id
 
 // 流程数据
 const workflowName = ref('新流程')
+const workflowKey = ref('')
 const nodes = ref([])
 const edges = ref([])
 const vueFlowRef = ref(null)
@@ -283,19 +305,29 @@ const { onConnect, addEdges, addNodes, project, findNode, toObject } = useVueFlo
 
 // 初始化流程
 onMounted(async () => {
-  // 初始化开始节点
-  initializeFlow()
+  // 生成流程Key
+  workflowKey.value = 'process_' + Date.now()
 
   // 如果有流程ID，加载已有流程
   if (workflowId) {
     try {
       const res = await getWorkflow(workflowId)
-      workflowName.value = res.data.name
-      nodes.value = res.data.nodes || []
-      edges.value = res.data.edges || []
+      workflowName.value = res.data?.name || res.name || '新流程'
+      workflowKey.value = res.data?.key || res.key || workflowKey.value
+      nodes.value = res.data?.nodes || res.nodes || []
+      edges.value = res.data?.edges || res.edges || []
+
+      // 如果没有节点数据，初始化默认流程
+      if (nodes.value.length === 0) {
+        initializeFlow()
+      }
     } catch (error) {
       console.error('加载流程失败:', error)
+      initializeFlow()
     }
+  } else {
+    // 初始化开始节点
+    initializeFlow()
   }
 
   // 加载用户列表
@@ -470,8 +502,14 @@ const handleSave = async () => {
     return
   }
 
+  // 生成流程Key
+  if (!workflowKey.value) {
+    workflowKey.value = workflowName.value.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now()
+  }
+
   const data = {
     name: workflowName.value,
+    key: workflowKey.value,
     nodes: nodes.value,
     edges: edges.value
   }
@@ -487,22 +525,45 @@ const handleSave = async () => {
       router.replace(`/workflow/designer/${res.data.id}`)
     }
   } catch (error) {
+    console.error('保存失败:', error)
     ElMessage.error('保存失败')
   }
 }
 
-// 发布
+// 发布 - 转换为BPMN XML并部署到Flowable
 const handlePublish = async () => {
-  if (!workflowId) {
-    ElMessage.warning('请先保存流程')
+  if (!workflowName.value) {
+    ElMessage.warning('请输入流程名称')
     return
   }
 
+  // 生成流程Key
+  if (!workflowKey.value) {
+    workflowKey.value = workflowName.value.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now()
+  }
+
   try {
-    await publishWorkflow(workflowId)
-    ElMessage.success('发布成功')
+    // 显示加载状态
+    ElMessage.info('正在部署流程...')
+
+    // 转换Vue Flow为BPMN XML并部署
+    const res = await convertAndDeployProcess({
+      processKey: workflowKey.value,
+      processName: workflowName.value,
+      nodes: nodes.value,
+      edges: edges.value
+    })
+
+    if (res.data?.deploymentId || res.deploymentId) {
+      ElMessage.success('发布成功！流程已部署到Flowable引擎')
+    } else {
+      ElMessage.warning('发布完成，但无法确认部署结果')
+    }
   } catch (error) {
-    ElMessage.error('发布失败')
+    console.error('发布失败:', error)
+    // 如果后端API失败，使用本地保存
+    ElMessage.warning('部署到引擎失败，将保存为草稿')
+    await handleSave()
   }
 }
 

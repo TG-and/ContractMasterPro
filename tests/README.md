@@ -15,7 +15,38 @@ tests/
     ├── dashboard.spec.js   # 仪表盘页面测试
     ├── contracts.spec.js   # 合同管理功能测试
     ├── approval.spec.js    # 审批流程测试
-    └── template.spec.js    # 合同模板测试
+    ├── template.spec.js    # 合同模板测试
+    ├── user.spec.js       # 用户管理测试
+    ├── role.spec.js       # 角色管理测试
+    ├── menu.spec.js       # 菜单管理测试
+    ├── workflow.spec.js   # 流程管理测试
+    ├── stats.spec.js      # 数据统计测试
+    └── milestone.spec.js  # 里程碑测试
+```
+
+## 后端测试
+
+后端测试位于 `backend/src/test/` 目录：
+
+```
+backend/src/test/
+├── java/com/contract/
+│   ├── service/
+│   │   ├── ContractServiceTest.java       # 合同服务单元测试
+│   │   ├── ContractServiceBoundaryTest.java # 合同服务边界测试
+│   │   ├── AuthServiceTest.java           # 认证服务单元测试
+│   │   ├── AuthServiceBoundaryTest.java   # 认证服务边界测试
+│   │   ├── UserServiceTest.java           # 用户服务单元测试
+│   │   ├── ApprovalServiceTest.java       # 审批服务单元测试
+│   │   └── MilestoneServiceTest.java     # 里程碑服务单元测试
+│   ├── controller/
+│   │   ├── ContractControllerTest.java    # 合同控制器集成测试
+│   │   └── AuthControllerTest.java       # 认证控制器集成测试
+│   └── entity/
+│       ├── ContractTest.java             # 合同实体测试
+│       └── SysUserTest.java              # 用户实体测试
+└── resources/
+    └── application.properties             # 测试配置
 ```
 
 ## 快速开始
@@ -203,6 +234,81 @@ npm run test:e2e:debug
 - 删除模板
 - 复制模板
 - 禁用/启用模板
+
+### 6. user.spec.js - 用户管理测试
+
+- 用户列表加载
+- 创建用户
+- 编辑用户
+- 禁用/启用用户
+- 重置密码
+- 用户搜索
+
+### 7. role.spec.js - 角色管理测试
+
+- 角色列表加载
+- 创建角色
+- 编辑角色
+- 权限分配
+- 删除角色
+- 启用/禁用角色
+
+### 8. menu.spec.js - 菜单管理测试
+
+- 菜单列表加载
+- 树形结构显示
+- 创建菜单
+- 编辑菜单
+- 添加子菜单
+- 删除菜单
+
+### 9. workflow.spec.js - 流程管理测试
+
+- 流程定义列表
+- 流程部署
+- 流程实例管理
+- 流程任务列表
+- 流程设计器
+- 流程监控
+
+### 10. stats.spec.js - 数据统计测试
+
+- 统计页面加载
+- 统计卡片显示
+- 合同状态统计
+- 合同类型统计
+- 图表展示
+- 时间范围筛选
+
+### 11. milestone.spec.js - 里程碑测试
+
+- 里程碑列表加载
+- 创建里程碑
+- 编辑里程碑
+- 标记完成
+- 删除里程碑
+- 状态筛选
+
+## 后端测试用例说明
+
+### Service层测试
+
+| 测试类 | 测试范围 |
+|--------|---------|
+| ContractServiceTest | 合同创建、更新、删除、查询、提交审批 |
+| ContractServiceBoundaryTest | 空值、大额、负数、特殊字符等边界条件 |
+| AuthServiceTest | 登录、登出、获取当前用户 |
+| AuthServiceBoundaryTest | 空用户名、空密码、特殊字符、超长输入 |
+| UserServiceTest | 用户CRUD、状态更新、密码重置 |
+| ApprovalServiceTest | 审批通过、驳回、转审、会签、或签 |
+| MilestoneServiceTest | 里程碑CRUD、状态管理 |
+
+### Controller层测试
+
+| 测试类 | 测试范围 |
+|--------|---------|
+| ContractControllerTest | 合同REST API完整测试 |
+| AuthControllerTest | 认证REST API完整测试 |
 
 ## 注意事项
 

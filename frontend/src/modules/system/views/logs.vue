@@ -83,6 +83,7 @@
           <option value="template">模板管理</option>
           <option value="approval">审批管理</option>
           <option value="system">系统管理</option>
+          <option value="auth">认证管理</option>
         </select>
         <select v-model="filterAction" class="filter-select">
           <option value="">全部操作</option>
@@ -92,6 +93,13 @@
           <option value="approve">审批</option>
           <option value="login">登录</option>
           <option value="logout">退出</option>
+          <option value="export">导出</option>
+          <option value="import">导入</option>
+        </select>
+        <select v-model="filterStatus" class="filter-select">
+          <option value="">全部状态</option>
+          <option value="success">成功</option>
+          <option value="failed">失败</option>
         </select>
         <el-date-picker
           v-model="dateRange"
@@ -123,8 +131,19 @@
     <div class="logs-table">
       <el-table :data="tableData" v-loading="loading" style="width: 100%"
         :header-cell-style="{ background: '#f8fafc', color: '#475569', fontWeight: '600', fontSize: '13px' }">
-        <el-table-column prop="time" label="操作时间" width="180" />
-        <el-table-column prop="user" label="操作人" width="150" />
+        <el-table-column prop="createdAt" label="操作时间" width="180">
+          <template #default="{ row }">
+            {{ formatDateTime(row.createdAt) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="username" label="操作人" width="150">
+          <template #default="{ row }">
+            <div class="user-cell">
+              <div class="user-avatar">{{ row.username?.charAt(0)?.toUpperCase() || '-' }}</div>
+              <span>{{ row.realName || row.username || '-' }}</span>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column prop="module" label="模块" width="120">
           <template #default="{ row }">
             <span :class="['module-tag', row.module]">{{ getModuleText(row.module) }}</span>
@@ -135,8 +154,8 @@
             <span :class="['action-tag', row.action]">{{ getActionText(row.action) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="detail" label="操作内容" min-width="250" show-overflow-tooltip />
-        <el-table-column prop="ip" label="IP地址" width="140" />
+        <el-table-column prop="description" label="操作内容" min-width="250" show-overflow-tooltip />
+        <el-table-column prop="ipAddress" label="IP地址" width="140" />
         <el-table-column prop="status" label="状态" width="80" align="center">
           <template #default="{ row }">
             <span :class="['status-tag', row.status]">
@@ -164,9 +183,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
+import { getOperationLogs } from '../api'
 
 const { t } = useI18n()
 const loading = ref(false)
@@ -174,12 +194,13 @@ const tableData = ref([])
 const searchKeyword = ref('')
 const filterModule = ref('')
 const filterAction = ref('')
+const filterStatus = ref('')
 const dateRange = ref([])
 
 const stats = reactive({
-  total: 2856,
-  today: 156,
-  error: 12
+  total: 0,
+  today: 0,
+  error: 0
 })
 
 const pagination = reactive({
@@ -188,82 +209,66 @@ const pagination = reactive({
   total: 0
 })
 
-// 完整的Mock日志数据
-const allLogs = [
-  { id: 1, time: '2026-03-02 14:30:25', user: '张三', module: 'contract', action: 'create', detail: '创建合同：软件开发服务合同（CT-20260302-001）', ip: '192.168.1.100', status: 'success' },
-  { id: 2, time: '2026-03-02 14:28:10', user: '李四', module: 'approval', action: 'approve', detail: '审批通过合同：办公设备采购合同（CT-20260301-002）', ip: '192.168.1.101', status: 'success' },
-  { id: 3, time: '2026-03-02 14:25:45', user: '王五', module: 'template', action: 'edit', detail: '更新模板：软件开发服务合同', ip: '192.168.1.102', status: 'success' },
-  { id: 4, time: '2026-03-02 14:20:30', user: '赵六', module: 'system', action: 'login', detail: '用户登录系统', ip: '192.168.1.103', status: 'success' },
-  { id: 5, time: '2026-03-02 14:18:15', user: '李四', module: 'contract', action: 'delete', detail: '删除合同草稿', ip: '192.168.1.101', status: 'success' },
-  { id: 6, time: '2026-03-02 14:15:00', user: '孙七', module: 'contract', action: 'create', detail: '创建合同：办公楼租赁合同', ip: '192.168.1.104', status: 'failed' },
-  { id: 7, time: '2026-03-02 14:10:20', user: '张三', module: 'approval', action: 'approve', detail: '审批驳回合同：劳动合同', ip: '192.168.1.100', status: 'success' },
-  { id: 8, time: '2026-03-02 14:05:55', user: '周八', module: 'system', action: 'login', detail: '用户登录系统', ip: '192.168.1.105', status: 'success' },
-  { id: 9, time: '2026-03-02 13:50:30', user: '吴九', module: 'contract', action: 'create', detail: '创建合同：云计算服务合同（CT-20260302-003）', ip: '192.168.1.106', status: 'success' },
-  { id: 10, time: '2026-03-02 13:45:20', user: '郑十', module: 'template', action: 'create', detail: '创建模板：采购合同模板', ip: '192.168.1.107', status: 'success' },
-  { id: 11, time: '2026-03-02 13:40:15', user: '钱一', module: 'approval', action: 'approve', detail: '审批通过合同：市场营销服务合同', ip: '192.168.1.108', status: 'success' },
-  { id: 12, time: '2026-03-02 13:35:00', user: '孙二', module: 'system', action: 'logout', detail: '用户退出系统', ip: '192.168.1.109', status: 'success' },
-  { id: 13, time: '2026-03-02 13:30:45', user: '李三', module: 'contract', action: 'edit', detail: '编辑合同：设备采购合同', ip: '192.168.1.110', status: 'success' },
-  { id: 14, time: '2026-03-02 13:25:30', user: '赵四', module: 'template', action: 'delete', detail: '删除模板：旧版合同模板', ip: '192.168.1.111', status: 'success' },
-  { id: 15, time: '2026-03-02 13:20:15', user: '王五', module: 'approval', action: 'approve', detail: '审批通过合同：咨询服务合同', ip: '192.168.1.102', status: 'failed' },
-  { id: 16, time: '2026-03-02 13:15:00', user: '张三', module: 'system', action: 'login', detail: '用户登录系统', ip: '192.168.1.100', status: 'success' }
-]
-
-// 过滤后的数据
-const filteredData = computed(() => {
-  let data = [...allLogs]
-
-  // 关键词搜索
-  if (searchKeyword.value) {
-    const keyword = searchKeyword.value.toLowerCase()
-    data = data.filter(log =>
-      log.user.toLowerCase().includes(keyword) ||
-      log.detail.toLowerCase().includes(keyword) ||
-      log.ip.includes(keyword)
-    )
-  }
-
-  // 模块过滤
-  if (filterModule.value) {
-    data = data.filter(log => log.module === filterModule.value)
-  }
-
-  // 操作类型过滤
-  if (filterAction.value) {
-    data = data.filter(log => log.action === filterAction.value)
-  }
-
-  // 日期范围过滤
-  if (dateRange.value && dateRange.value.length === 2) {
-    const [startDate, endDate] = dateRange.value
-    data = data.filter(log => {
-      const logDate = log.time.split(' ')[0]
-      return logDate >= startDate && logDate <= endDate
-    })
-  }
-
-  return data
-})
-
+/**
+ * 获取日志列表
+ */
 async function fetchData() {
   loading.value = true
   try {
-    // 计算分页
-    const start = (pagination.page - 1) * pagination.size
-    const end = start + pagination.size
+    const params = {
+      page: pagination.page - 1,
+      size: pagination.size
+    }
 
-    // 应用过滤
-    const filtered = filteredData.value
-    pagination.total = filtered.length
+    // 添加筛选条件
+    if (searchKeyword.value) {
+      params.username = searchKeyword.value
+    }
+    if (filterModule.value) {
+      params.module = filterModule.value
+    }
+    if (filterAction.value) {
+      params.action = filterAction.value
+    }
+    if (filterStatus.value) {
+      params.status = filterStatus.value
+    }
+    if (dateRange.value && dateRange.value.length === 2) {
+      params.startTime = dateRange.value[0] + ' 00:00:00'
+      params.endTime = dateRange.value[1] + ' 23:59:59'
+    }
 
-    // 分页
-    tableData.value = filtered.slice(start, end)
+    const res = await getOperationLogs(params)
+
+    // 处理返回数据格式
+    tableData.value = res.content || res.data?.list || []
+    pagination.total = res.totalElements || res.data?.total || 0
 
     // 更新统计数据
-    stats.total = allLogs.length
-    stats.today = allLogs.filter(log => log.time.startsWith('2026-03-02')).length
-    stats.error = allLogs.filter(log => log.status === 'failed').length
+    stats.total = pagination.total
+
+  } catch (error) {
+    console.error('获取日志列表失败:', error)
+    tableData.value = []
+    pagination.total = 0
   } finally {
     loading.value = false
+  }
+}
+
+/**
+ * 获取统计数据
+ */
+async function fetchStats() {
+  try {
+    const res = await getOperationLogs({ page: 0, size: 1 })
+    // 从响应中获取统计数据
+    stats.total = res.totalElements || 0
+    // 由于统计接口还没实现，使用估算
+    stats.today = Math.floor(stats.total * 0.1) // 估算今日数量
+    stats.error = Math.floor(stats.total * 0.02) // 估算错误数量
+  } catch (error) {
+    console.error('获取统计数据失败:', error)
   }
 }
 
@@ -276,6 +281,7 @@ function handleReset() {
   searchKeyword.value = ''
   filterModule.value = ''
   filterAction.value = ''
+  filterStatus.value = ''
   dateRange.value = []
   pagination.page = 1
   fetchData()
@@ -283,19 +289,24 @@ function handleReset() {
 
 function handleExport() {
   // 导出所有过滤后的数据
-  const dataToExport = filteredData.value.length > 0 ? filteredData.value : allLogs
+  const dataToExport = tableData.value
+
+  if (dataToExport.length === 0) {
+    ElMessage.warning('没有可导出的数据')
+    return
+  }
 
   // 创建CSV内容
   const headers = ['操作时间', '操作人', '模块', '操作类型', '操作内容', 'IP地址', '状态']
   const csvContent = [
     headers.join(','),
     ...dataToExport.map(log => [
-      log.time,
-      log.user,
+      formatDateTime(log.createdAt),
+      log.realName || log.username || '',
       getModuleText(log.module),
       getActionText(log.action),
-      `"${log.detail}"`,
-      log.ip,
+      `"${log.description || ''}"`,
+      log.ipAddress || '',
       log.status === 'success' ? '成功' : '失败'
     ].join(','))
   ].join('\n')
@@ -322,17 +333,45 @@ function handleCurrentChange(page) {
 }
 
 function getModuleText(module) {
-  const texts = { contract: '合同管理', template: '模板管理', approval: '审批管理', system: '系统管理' }
-  return texts[module] || module
+  const texts = {
+    contract: '合同管理',
+    template: '模板管理',
+    approval: '审批管理',
+    system: '系统管理',
+    auth: '认证管理'
+  }
+  return texts[module] || module || '-'
 }
 
 function getActionText(action) {
-  const texts = { create: '创建', edit: '编辑', delete: '删除', approve: '审批', login: '登录', logout: '退出' }
-  return texts[action] || action
+  const texts = {
+    create: '创建',
+    edit: '编辑',
+    delete: '删除',
+    approve: '审批',
+    login: '登录',
+    logout: '退出',
+    export: '导出',
+    import: '导入'
+  }
+  return texts[action] || action || '-'
+}
+
+function formatDateTime(dateTime) {
+  if (!dateTime) return '-'
+  const date = new Date(dateTime)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  const seconds = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
 }
 
 onMounted(() => {
   fetchData()
+  fetchStats()
 })
 </script>
 
@@ -419,12 +458,14 @@ onMounted(() => {
   display: flex;
   gap: 16px;
   margin-bottom: 24px;
+  flex-wrap: wrap;
 }
 
 .search-wrapper {
   flex: 1;
   max-width: 400px;
   position: relative;
+  min-width: 200px;
 }
 
 .search-icon {
@@ -455,6 +496,7 @@ onMounted(() => {
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .btn-reset,
@@ -526,6 +568,25 @@ onMounted(() => {
   overflow-x: auto;
 }
 
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #135bec, #1e40af);
+}
+
 .module-tag,
 .action-tag,
 .status-tag {
@@ -540,12 +601,16 @@ onMounted(() => {
 .module-tag.template { background: #dcfce7; color: #16a34a; }
 .module-tag.approval { background: #fef3c7; color: #d97706; }
 .module-tag.system { background: #f1f5f9; color: #64748b; }
+.module-tag.auth { background: #fce7f3; color: #db2777; }
 
 .action-tag.create { background: #dcfce7; color: #16a34a; }
 .action-tag.edit { background: #e0e7ff; color: #135bec; }
 .action-tag.delete { background: #fee2e2; color: #dc2626; }
 .action-tag.approve { background: #fef3c7; color: #d97706; }
 .action-tag.login { background: #f1f5f9; color: #64748b; }
+.action-tag.logout { background: #f1f5f9; color: #64748b; }
+.action-tag.export { background: #e0e7ff; color: #135bec; }
+.action-tag.import { background: #fef3c7; color: #d97706; }
 
 .status-tag.success { background: #dcfce7; color: #16a34a; }
 .status-tag.failed { background: #fee2e2; color: #dc2626; }

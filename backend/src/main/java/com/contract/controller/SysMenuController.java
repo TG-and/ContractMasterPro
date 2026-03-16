@@ -1,5 +1,6 @@
 package com.contract.controller;
 
+import com.contract.annotation.RequiresPermissions;
 import com.contract.entity.SysMenu;
 import com.contract.service.SysMenuService;
 import com.contract.service.SysRoleMenuService;
@@ -12,6 +13,7 @@ import java.util.*;
 
 /**
  * 系统菜单控制器
+ * 菜单类型：0-目录 1-菜单 2-按钮
  */
 @RestController
 @RequestMapping("/api")
@@ -92,6 +94,7 @@ public class SysMenuController {
      * 创建菜单
      */
     @PostMapping("/menus")
+    @RequiresPermissions("system:menu:create")
     public ResponseEntity<Map<String, Object>> createMenu(@RequestBody SysMenu menu) {
         try {
             SysMenu created = sysMenuService.createMenu(menu);
@@ -117,6 +120,7 @@ public class SysMenuController {
      * 更新菜单
      */
     @PutMapping("/menus/{id}")
+    @RequiresPermissions("system:menu:update")
     public ResponseEntity<Map<String, Object>> updateMenu(@PathVariable Long id, @RequestBody SysMenu menu) {
         try {
             SysMenu updated = sysMenuService.updateMenu(id, menu);
@@ -153,6 +157,7 @@ public class SysMenuController {
      * 删除菜单
      */
     @DeleteMapping("/menus/{id}")
+    @RequiresPermissions("system:menu:delete")
     public ResponseEntity<Map<String, Object>> deleteMenu(@PathVariable Long id) {
         try {
             sysMenuService.deleteMenu(id);
@@ -175,6 +180,44 @@ public class SysMenuController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
                     "success", false,
                     "message", "删除菜单失败: " + e.getMessage()
+            ));
+        }
+    }
+
+    /**
+     * 启用/禁用菜单
+     */
+    @PutMapping("/menus/{id}/status")
+    @RequiresPermissions("system:menu:update")
+    public ResponseEntity<Map<String, Object>> updateMenuStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, Integer> request) {
+        try {
+            Integer status = request.get("status");
+            if (status == null || (status != 0 && status != 1)) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "success", false,
+                        "message", "状态值必须是0(禁用)或1(启用)"
+                ));
+            }
+            SysMenu updated = sysMenuService.updateMenuStatus(id, status);
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", status == 1 ? "菜单已启用" : "菜单已禁用",
+                    "data", updated
+            ));
+        } catch (RuntimeException e) {
+            if (e.getMessage().equals("菜单不存在")) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "更新菜单状态失败: " + e.getMessage()
             ));
         }
     }
@@ -218,9 +261,29 @@ public class SysMenuController {
     }
 
     /**
+     * 获取角色按钮权限
+     */
+    @GetMapping("/roles/{roleId}/permissions")
+    public ResponseEntity<Map<String, Object>> getRolePermissions(@PathVariable Long roleId) {
+        try {
+            List<String> permissions = sysMenuService.getPermissionsByRole(roleId);
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "data", permissions
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "获取角色权限失败: " + e.getMessage()
+            ));
+        }
+    }
+
+    /**
      * 分配角色菜单权限
      */
     @PostMapping("/roles/{roleId}/menus")
+    @RequiresPermissions("system:role:update")
     public ResponseEntity<Map<String, Object>> assignRoleMenus(
             @PathVariable Long roleId,
             @RequestBody Map<String, Object> request) {
@@ -258,6 +321,7 @@ public class SysMenuController {
      * 批量分配角色菜单权限（每个菜单不同权限）
      */
     @PutMapping("/roles/{roleId}/menus")
+    @RequiresPermissions("system:role:update")
     public ResponseEntity<Map<String, Object>> updateRoleMenus(
             @PathVariable Long roleId,
             @RequestBody Map<String, Object> request) {
@@ -289,5 +353,21 @@ public class SysMenuController {
                     "message", "更新角色菜单权限失败: " + e.getMessage()
             ));
         }
+    }
+
+    /**
+     * 获取菜单类型选项
+     */
+    @GetMapping("/menus/type/options")
+    public ResponseEntity<Map<String, Object>> getMenuTypeOptions() {
+        List<Map<String, Object>> options = List.of(
+                Map.of("value", 0, "label", "目录"),
+                Map.of("value", 1, "label", "菜单"),
+                Map.of("value", 2, "label", "按钮")
+        );
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "data", options
+        ));
     }
 }

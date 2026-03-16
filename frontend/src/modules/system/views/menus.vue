@@ -255,6 +255,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { getMenuList, createMenu, updateMenu, deleteMenu } from '../api'
 
 const { t } = useI18n()
 
@@ -820,7 +821,7 @@ function resetForm() {
 }
 
 // 加载菜单数据
-function loadMenuData() {
+async function loadMenuData() {
   // 设置排序标记
   const setSortFlag = (items) => {
     items.forEach((item, index) => {
@@ -832,8 +833,18 @@ function loadMenuData() {
     })
   }
 
-  setSortFlag(mockMenuData)
-  menuTreeData.value = [...mockMenuData]
+  try {
+    // 尝试调用API获取菜单数据
+    const res = await getMenuList()
+    const menuData = res.data || res
+    setSortFlag(menuData)
+    menuTreeData.value = menuData
+  } catch (error) {
+    // API调用失败，使用模拟数据
+    console.log('使用模拟菜单数据')
+    setSortFlag(mockMenuData)
+    menuTreeData.value = [...mockMenuData]
+  }
 }
 
 onMounted(() => {

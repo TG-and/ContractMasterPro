@@ -68,6 +68,7 @@ public class ContractApprovalService {
         variables.put("contractNo", contract.getContractNo());
         variables.put("contractAmount", contract.getAmount() != null ? contract.getAmount().toString() : "0");
         variables.put("initiator", userId);
+        variables.put("contract_applicant", getApplicantUserId(contract));
         variables.put("submitTime", LocalDateTime.now().toString());
 
         // 5. 启动Flowable流程
@@ -89,6 +90,7 @@ public class ContractApprovalService {
         WorkflowInstance instance = new WorkflowInstance();
         instance.setWorkflowId(1L); // 默认使用第一个流程定义
         instance.setContractId(contractId);
+        instance.setProcessInstanceId(processInstanceId);
         instance.setStatus("running");
         instance.setStartUserId(userId);
         instance.setStartTime(LocalDateTime.now());
@@ -103,6 +105,18 @@ public class ContractApprovalService {
         result.put("status", "pending");
         result.put("message", "合同已提交审批");
         return result;
+    }
+
+    /**
+     * 获取合同申请人用户ID
+     */
+    private String getApplicantUserId(Contract contract) {
+        // 优先使用创建人
+        if (contract.getCreatedBy() != null) {
+            return String.valueOf(contract.getCreatedBy());
+        }
+        // 如果没有创建人，使用部门经理角色
+        return "manager";
     }
 
     /**
@@ -124,12 +138,22 @@ public class ContractApprovalService {
             throw new RuntimeException("合同已审批通过，无法再次提交");
         }
 
+        // 检查是否已有运行中的流程实例
+        Optional<WorkflowInstance> existingInstance = workflowInstanceRepository
+                .findByContractIdAndStatus(contractId, "running");
+        if (existingInstance.isPresent()) {
+            throw new RuntimeException("该合同已有运行中的流程实例");
+        }
+
         // 准备流程变量
         Map<String, Object> variables = new HashMap<>();
         variables.put("contractId", contractId);
         variables.put("contractTitle", contract.getTitle());
         variables.put("contractNo", contract.getContractNo());
+        variables.put("contractAmount", contract.getAmount() != null ? contract.getAmount().toString() : "0");
         variables.put("initiator", userId);
+        variables.put("contract_applicant", getApplicantUserId(contract));
+        variables.put("submitTime", LocalDateTime.now().toString());
 
         // 启动流程
         String businessKey = String.valueOf(contractId);
@@ -139,16 +163,28 @@ public class ContractApprovalService {
                 variables
         );
 
+        String processInstanceId = (String) processInstance.get("id");
+
         // 更新合同状态
         contract.setStatus("pending");
         contract.setUpdatedAt(LocalDateTime.now());
         contractRepository.save(contract);
 
+        // 创建本地流程实例记录
+        WorkflowInstance instance = new WorkflowInstance();
+        instance.setWorkflowId(1L);
+        instance.setContractId(contractId);
+        instance.setProcessInstanceId(processInstanceId);
+        instance.setStatus("running");
+        instance.setStartUserId(userId);
+        instance.setStartTime(LocalDateTime.now());
+        workflowInstanceRepository.save(instance);
+
         log.info("合同提交审批成功: contractId={}, processDefinitionKey={}", contractId, processDefinitionKey);
 
         Map<String, Object> result = new HashMap<>();
         result.put("contractId", contractId);
-        result.put("processInstanceId", processInstance.get("id"));
+        result.put("processInstanceId", processInstanceId);
         result.put("status", "pending");
         return result;
     }

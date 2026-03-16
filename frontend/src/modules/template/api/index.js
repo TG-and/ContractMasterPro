@@ -1,7 +1,7 @@
 /**
  * 合同模板API封装
  */
-import request from '@/api/auth'
+import request from '@/utils/request'
 
 /**
  * 获取模板列表

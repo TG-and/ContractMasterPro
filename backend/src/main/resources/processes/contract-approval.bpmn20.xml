@@ -12,6 +12,9 @@
     <!-- 合同审批流程 -->
     <process id="contractApproval" name="合同审批流程" isExecutable="true">
 
+        <!-- 流程变量 -->
+        <documentation>合同审批流程 - 多级审批</documentation>
+
         <!-- 开始事件 -->
         <startEvent id="startEvent" name="开始"/>
 
@@ -20,8 +23,15 @@
 
         <!-- 用户任务：部门经理审批 -->
         <userTask id="deptManagerApproval" name="部门经理审批"
-                  flowable:candidateGroups="dept_manager">
+                  flowable:assignee="${contract_applicant}">
             <documentation>部门经理审批合同内容</documentation>
+            <extensionElements>
+                <flowable:taskListener event="create" class="com.contract.listener.ContractApprovalTaskListener">
+                    <flowable:field name="taskType">
+                        <flowable:string value="deptManagerApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
         </userTask>
 
         <!-- 排他网关：部门经理审批结果 -->
@@ -37,14 +47,52 @@
             <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
         </sequenceFlow>
 
+        <!-- 用户任务：法务审核 -->
+        <userTask id="legalApproval" name="法务审核"
+                  flowable:candidateGroups="legal">
+            <documentation>法务审核合同条款和法律风险</documentation>
+            <extensionElements>
+                <flowable:taskListener event="create" class="com.contract.listener.ContractApprovalTaskListener">
+                    <flowable:field name="taskType">
+                        <flowable:string value="legalApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
+        </userTask>
+
+        <!-- 顺序流：部门经理通过 -> 法务审核 -->
+        <sequenceFlow id="flow4" sourceRef="deptDecision" targetRef="legalApproval">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 排他网关：法务审批结果 -->
+        <exclusiveGateway id="legalDecision" name="法务审批结果"/>
+
+        <!-- 顺序流：法务审核 -> 网关 -->
+        <sequenceFlow id="flow5" sourceRef="legalApproval" targetRef="legalDecision">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 顺序流：法务驳回 -> 结束 -->
+        <sequenceFlow id="flow6" sourceRef="legalDecision" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
         <!-- 用户任务：财务审批 -->
         <userTask id="financeApproval" name="财务审批"
                   flowable:candidateGroups="finance">
-            <documentation>财务审核合同金额和条款</documentation>
+            <documentation>财务审核合同金额和付款条款</documentation>
+            <extensionElements>
+                <flowable:taskListener event="create" class="com.contract.listener.ContractApprovalTaskListener">
+                    <flowable:field name="taskType">
+                        <flowable:string value="financeApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
         </userTask>
 
-        <!-- 顺序流：部门经理通过 -> 财务审批 -->
-        <sequenceFlow id="flow4" sourceRef="deptDecision" targetRef="financeApproval">
+        <!-- 顺序流：法务通过 -> 财务审批 -->
+        <sequenceFlow id="flow7" sourceRef="legalDecision" targetRef="financeApproval">
             <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
         </sequenceFlow>
 
@@ -52,12 +100,12 @@
         <exclusiveGateway id="financeDecision" name="财务审批结果"/>
 
         <!-- 顺序流：财务审批 -> 网关 -->
-        <sequenceFlow id="flow5" sourceRef="financeApproval" targetRef="financeDecision">
+        <sequenceFlow id="flow8" sourceRef="financeApproval" targetRef="financeDecision">
             <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
         </sequenceFlow>
 
         <!-- 顺序流：财务驳回 -> 结束 -->
-        <sequenceFlow id="flow6" sourceRef="financeDecision" targetRef="endEventReject">
+        <sequenceFlow id="flow9" sourceRef="financeDecision" targetRef="endEventReject">
             <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
         </sequenceFlow>
 
@@ -65,10 +113,17 @@
         <userTask id="generalManagerApproval" name="总经理审批"
                   flowable:candidateGroups="general_manager">
             <documentation>总经理最终审批</documentation>
+            <extensionElements>
+                <flowable:taskListener event="create" class="com.contract.listener.ContractApprovalTaskListener">
+                    <flowable:field name="taskType">
+                        <flowable:string value="generalManagerApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
         </userTask>
 
         <!-- 顺序流：财务通过 -> 总经理审批 -->
-        <sequenceFlow id="flow7" sourceRef="financeDecision" targetRef="generalManagerApproval">
+        <sequenceFlow id="flow10" sourceRef="financeDecision" targetRef="generalManagerApproval">
             <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
         </sequenceFlow>
 
@@ -76,12 +131,12 @@
         <exclusiveGateway id="gmDecision" name="总经理审批结果"/>
 
         <!-- 顺序流：总经理审批 -> 网关 -->
-        <sequenceFlow id="flow8" sourceRef="generalManagerApproval" targetRef="gmDecision">
+        <sequenceFlow id="flow11" sourceRef="generalManagerApproval" targetRef="gmDecision">
             <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
         </sequenceFlow>
 
         <!-- 顺序流：总经理驳回 -> 结束 -->
-        <sequenceFlow id="flow9" sourceRef="gmDecision" targetRef="endEventReject">
+        <sequenceFlow id="flow12" sourceRef="gmDecision" targetRef="endEventReject">
             <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
         </sequenceFlow>
 
@@ -89,7 +144,7 @@
         <endEvent id="endEventApprove" name="审批通过"/>
 
         <!-- 顺序流：总经理通过 -> 结束 -->
-        <sequenceFlow id="flow10" sourceRef="gmDecision" targetRef="endEventApprove">
+        <sequenceFlow id="flow13" sourceRef="gmDecision" targetRef="endEventApprove">
             <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
         </sequenceFlow>
 
@@ -101,7 +156,39 @@
     <!-- BPMN图形信息 -->
     <bpmndi:BPMNDiagram id="BPMNDiagram_contractApproval">
         <bpmndi:BPMNPlane id="BPMNPlane_contractApproval" bpmnElement="contractApproval">
-            <!-- 图形定义省略，实际使用时由Flowable自动生成 -->
+            <bpmndi:BPMNShape id="startEvent_shape" bpmnElement="startEvent">
+                <omgdc:Bounds x="100" y="100" width="30" height="30"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="deptManagerApproval_shape" bpmnElement="deptManagerApproval">
+                <omgdc:Bounds x="200" y="80" width="100" height="70"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="deptDecision_shape" bpmnElement="deptDecision">
+                <omgdc:Bounds x="350" y="95" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="legalApproval_shape" bpmnElement="legalApproval">
+                <omgdc:Bounds x="450" y="80" width="100" height="70"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="legalDecision_shape" bpmnElement="legalDecision">
+                <omgdc:Bounds x="600" y="95" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="financeApproval_shape" bpmnElement="financeApproval">
+                <omgdc:Bounds x="700" y="80" width="100" height="70"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="financeDecision_shape" bpmnElement="financeDecision">
+                <omgdc:Bounds x="850" y="95" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="generalManagerApproval_shape" bpmnElement="generalManagerApproval">
+                <omgdc:Bounds x="950" y="80" width="100" height="70"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="gmDecision_shape" bpmnElement="gmDecision">
+                <omgdc:Bounds x="1100" y="95" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="endEventApprove_shape" bpmnElement="endEventApprove">
+                <omgdc:Bounds x="1200" y="100" width="30" height="30"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="endEventReject_shape" bpmnElement="endEventReject">
+                <omgdc:Bounds x="450" y="250" width="30" height="30"/>
+            </bpmndi:BPMNShape>
         </bpmndi:BPMNPlane>
     </bpmndi:BPMNDiagram>
 

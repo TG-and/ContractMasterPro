@@ -38,6 +38,13 @@
           </svg>
           {{ t('reports.export') }}
         </button>
+        <button class="btn-design" @click="handleDesignReport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          设计报表
+        </button>
       </div>
     </div>
 
@@ -174,6 +181,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElLoading } from 'element-plus'
 import VChart from 'vue-echarts'
@@ -200,6 +208,7 @@ use([
 ])
 
 const { t } = useI18n()
+const router = useRouter()
 
 // 主色调
 const PRIMARY_COLOR = '#135bec'
@@ -415,6 +424,11 @@ async function handleExport() {
   } finally {
     exportLoading.value = false
   }
+}
+
+// 跳转到报表设计器
+function handleDesignReport() {
+  router.push('/reports/designer')
 }
 
 // 状态分布图表配置
@@ -800,6 +814,28 @@ onMounted(() => {
 .btn-export:hover {
   border-color: #135bec;
   color: #135bec;
+}
+
+.btn-design {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: #135bec;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-design svg { width: 16px; height: 16px; }
+
+.btn-design:hover {
+  background: #0d47e0;
+  border-color: #0d47e0;
 }
 
 .stats-cards {

@@ -67,27 +67,28 @@
       </el-menu-item>
 
       <!-- 系统管理 -->
-      <el-sub-menu index="system">
+      <el-sub-menu v-if="hasSystemPermission" index="system">
         <template #title>
           <el-icon><Setting /></el-icon>
           <span>{{ $t('menu.system') }}</span>
         </template>
-        <el-menu-item index="/system/users">{{ $t('system.user') }}</el-menu-item>
-        <el-menu-item index="/system/roles">{{ $t('system.role') }}</el-menu-item>
-        <el-menu-item index="/system/menus">菜单管理</el-menu-item>
-        <el-menu-item index="/system/departments">{{ $t('system.department') }}</el-menu-item>
-        <el-menu-item index="/system/config">{{ $t('system.config') }}</el-menu-item>
-        <el-menu-item index="/system/logs">{{ $t('system.logs') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/users')" index="/system/users">{{ $t('system.user') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/roles')" index="/system/roles">{{ $t('system.role') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/menus')" index="/system/menus">{{ $t('system.menus') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/departments')" index="/system/departments">{{ $t('system.department') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/config')" index="/system/config">{{ $t('system.config') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/system/logs')" index="/system/logs">{{ $t('system.logs') }}</el-menu-item>
       </el-sub-menu>
 
       <!-- 流程管理 -->
-      <el-sub-menu index="workflow">
+      <el-sub-menu v-if="hasWorkflowPermission" index="workflow">
         <template #title>
           <el-icon><Operation /></el-icon>
           <span>流程管理</span>
         </template>
-        <el-menu-item index="/workflow/designer">流程设计器</el-menu-item>
-        <el-menu-item index="/workflow/permissions">操作级权限设计</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow')" index="/workflow">流程监控</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/designer')" index="/workflow/designer">流程设计器</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/permissions')" index="/workflow/permissions">操作级权限设计</el-menu-item>
       </el-sub-menu>
     </el-menu>
 
@@ -104,6 +105,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import {
   Odometer,
   Document,
@@ -118,7 +120,46 @@ import {
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
+const authStore = useAuthStore()
 const isCollapse = ref(false)
+
+// 检查用户权限
+const hasSystemPermission = computed(() => {
+  // admin用户(roleId=1)或admin角色有所有权限
+  const role = authStore.userInfo?.role
+  const roleId = authStore.userInfo?.roleId
+  if (role === 'admin' || role === '管理员' || roleId === 1 || authStore.userInfo?.permissions?.includes('*')) {
+    return true
+  }
+  // 检查用户菜单中是否有系统管理相关路径
+  const menus = authStore.userInfo?.menus || []
+  return menus.some(m => m.path && m.path.startsWith('/system'))
+})
+
+const hasWorkflowPermission = computed(() => {
+  // admin用户(roleId=1)或admin角色有所有权限
+  const role = authStore.userInfo?.role
+  const roleId = authStore.userInfo?.roleId
+  if (role === 'admin' || role === '管理员' || roleId === 1 || authStore.userInfo?.permissions?.includes('*')) {
+    return true
+  }
+  // 检查用户菜单中是否有工作流相关路径
+  const menus = authStore.userInfo?.menus || []
+  return menus.some(m => m.path && m.path.startsWith('/workflow'))
+})
+
+// 检查用户是否有访问特定菜单的权限
+function hasMenuPermission(path) {
+  // admin用户(roleId=1)或admin角色有所有权限
+  const role = authStore.userInfo?.role
+  const roleId = authStore.userInfo?.roleId
+  if (role === 'admin' || role === '管理员' || roleId === 1 || authStore.userInfo?.permissions?.includes('*')) {
+    return true
+  }
+  // 检查用户菜单中是否有该路径
+  const menus = authStore.userInfo?.menus || []
+  return menus.some(m => m.path === path)
+}
 
 // 默认展开的菜单
 const defaultOpeneds = ref(['approval', 'ai', 'system', 'workflow'])

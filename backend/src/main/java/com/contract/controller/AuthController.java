@@ -1,5 +1,6 @@
 package com.contract.controller;
 
+import com.contract.config.JwtTokenProvider;
 import com.contract.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,12 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     /**
      * 用户登录
+     * @param request 包含用户名和密码的请求体
+     * @return 登录结果，包含token和用户信息
      */
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> request) {
@@ -29,6 +33,7 @@ public class AuthController {
 
     /**
      * 用户登出
+     * @return 登出结果
      */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
@@ -36,17 +41,35 @@ public class AuthController {
     }
 
     /**
-     * 获取当前用户信息
+     * 获取当前用户信息（简化版）
+     * 从JWT Token中解析用户信息
+     * @param authHeader Authorization请求头，格式为"Bearer {token}"
+     * @return 当前用户信息
      */
     @GetMapping("/current")
     public ResponseEntity<Map<String, Object>> getCurrentUser(@RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
-        String username = new com.contract.config.JwtTokenProvider().getUsernameFromToken(token);
+        // 使用依赖注入的JwtTokenProvider而不是创建新实例
+        String username = jwtTokenProvider.getUsernameFromToken(token);
         var user = authService.getCurrentUser(username);
         return ResponseEntity.ok(Map.of(
                 "id", user.getId(),
                 "username", user.getUsername(),
-                "realName", user.getRealName()
+                "realName", user.getRealName() != null ? user.getRealName() : "",
+                "avatar", user.getAvatar() != null ? user.getAvatar() : ""
         ));
+    }
+
+    /**
+     * 获取当前用户完整信息（包含角色、菜单、权限）
+     * @param authHeader Authorization请求头，格式为"Bearer {token}"
+     * @return 当前用户完整信息
+     */
+    @GetMapping("/current/full")
+    public ResponseEntity<Map<String, Object>> getCurrentUserFullInfo(@RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        String username = jwtTokenProvider.getUsernameFromToken(token);
+        Map<String, Object> userInfo = authService.getCurrentUserFullInfo(username);
+        return ResponseEntity.ok(userInfo);
     }
 }

@@ -36,6 +36,9 @@ public class SysUser {
     @Column(name = "role_id")
     private Long roleId;
 
+    @Column(length = 500)
+    private String avatar;
+
     private Integer status = 1;
 
     @Column(name = "created_at")

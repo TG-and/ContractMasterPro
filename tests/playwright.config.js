@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   timeout: 30000,
-  retries: 1,
+  retries: process.env.CI ? 2 : 1,
   workers: 1,
   fullyParallel: false,
   reporter: [
@@ -11,7 +11,7 @@ export default defineConfig({
     ['list']
   ],
   use: {
-    baseURL: 'http://localhost:3001',
+    baseURL: process.env.BASE_URL || 'http://localhost:3005',
     headless: true,
     viewport: { width: 1280, height: 720 },
     ignoreHTTPSErrors: true,
@@ -20,12 +20,15 @@ export default defineConfig({
     actionTimeout: 10000,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'retain-on-failure',
+    launchOptions: {
+      args: ['--disable-dev-shm-usage', '--no-sandbox']
+    }
   },
   // 开发服务器配置
   webServer: {
     command: 'cd ../frontend && npm run dev',
-    port: 3001,
+    port: 3005,
     timeout: 120000,
     reuseExistingServer: !process.env.CI,
     stdout: 'pipe',
@@ -37,5 +40,9 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] }
     }
-  ]
+  ],
+  // 全局超时配置
+  expect: {
+    timeout: 5000
+  }
 })

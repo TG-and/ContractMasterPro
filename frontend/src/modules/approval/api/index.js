@@ -2,7 +2,7 @@
  * 审批管理API封装
  * 提供审批流程相关的所有HTTP请求接口
  */
-import request from '@/api/auth'
+import request from '@/utils/request'
 
 /**
  * 获取待办任务列表

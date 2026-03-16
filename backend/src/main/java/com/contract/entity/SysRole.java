@@ -27,6 +27,25 @@ public class SysRole {
     @Column(nullable = false)
     private Integer status = 1; // 0禁用/1启用
 
+    /**
+     * 数据范围：1-全部 2-本部门 3-本部门及子部门 4-仅本人
+     */
+    @Column(name = "data_scope")
+    private Integer dataScope = 1;
+
+    /**
+     * 数据范围为指定部门时，存储部门ID列表（JSON格式）
+     */
+    @Column(name = "data_dept_ids")
+    private String dataDeptIds;
+
+    /**
+     * Flowable Identity Service中的角色组ID
+     * 用于将系统角色映射到Flowable的角色组
+     */
+    @Column(name = "flowable_group_id")
+    private String flowableGroupId;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

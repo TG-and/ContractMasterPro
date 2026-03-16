@@ -650,6 +650,17 @@ function removePdfFile() {
 }
 
 /**
+ * 保存审核记录
+ */
+async function saveReviewRecord(data) {
+  try {
+    await aiApi.reviewContract(data)
+  } catch (error) {
+    console.warn('保存审核记录失败:', error)
+  }
+}
+
+/**
  * 处理PDF文档审核
  */
 async function handlePdfReview() {

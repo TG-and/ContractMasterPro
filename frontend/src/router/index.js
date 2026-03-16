@@ -29,7 +29,7 @@ const routes = [
       {
         path: 'profile',
         name: 'Profile',
-        component: () => import('@/views/profile/index.vue'),
+        component: () => import('@/modules/profile/views/index.vue'),
         meta: { title: '个人中心' }
       },
       // 合同模块路由
@@ -63,6 +63,13 @@ const routes = [
         name: 'TemplateList',
         component: () => import('@/modules/template/views/list.vue'),
         meta: { title: 'menu.templates' }
+      },
+      // 消息通知路由
+      {
+        path: 'messages',
+        name: 'MessageList',
+        component: () => import('@/modules/message/views/list.vue'),
+        meta: { title: 'menu.messages' }
       },
       {
         path: 'templates/create',
@@ -121,6 +128,18 @@ const routes = [
         component: () => import('@/modules/report/views/dashboard.vue'),
         meta: { title: 'menu.reports' }
       },
+      {
+        path: 'reports/designer',
+        name: 'ReportDesigner',
+        component: () => import('@/modules/report/views/designer.vue'),
+        meta: { title: '报表设计', requiresAuth: true }
+      },
+      {
+        path: 'reports/designer/:id',
+        name: 'ReportDesignerEdit',
+        component: () => import('@/modules/report/views/designer.vue'),
+        meta: { title: '编辑报表', requiresAuth: true }
+      },
       // 系统管理模块路由
       {
         path: 'system/users',
@@ -159,8 +178,26 @@ const routes = [
         meta: { title: 'system.menu', permission: 'system:menu' }
       },
       {
+        path: 'system/permissions',
+        name: 'SystemPermissions',
+        component: () => import('@/modules/system/views/permissions.vue'),
+        meta: { title: '权限管理', permission: 'system:permission' }
+      },
+      {
+        path: 'workflow',
+        name: 'WorkflowManage',
+        component: () => import('@/modules/workflow/views/manage.vue'),
+        meta: { title: 'menu.workflow' }
+      },
+      {
         path: 'workflow/designer',
         name: 'WorkflowDesigner',
+        component: () => import('@/modules/workflow/views/designer.vue'),
+        meta: { title: 'workflow.designer', permission: 'workflow:design' }
+      },
+      {
+        path: 'workflow/designer/:id',
+        name: 'WorkflowDesignerEdit',
         component: () => import('@/modules/workflow/views/designer.vue'),
         meta: { title: 'workflow.designer', permission: 'workflow:design' }
       },
@@ -190,6 +227,19 @@ router.beforeEach((to, from, next) => {
   } else if (to.path === '/login' && authStore.isLoggedIn) {
     // 已登录但访问登录页，跳转到首页
     next('/')
+  } else if (to.meta.permission) {
+    // 检查页面权限
+    const userPermissions = authStore.userInfo.permissions || []
+    // admin角色拥有所有权限
+    const hasPermission = userPermissions.includes('*') ||
+      userPermissions.includes(to.meta.permission)
+
+    if (hasPermission) {
+      next()
+    } else {
+      // 没有权限，跳转到首页
+      next('/')
+    }
   } else {
     next()
   }

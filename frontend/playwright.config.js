@@ -7,14 +7,14 @@ export default defineConfig({
   workers: 1,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3005',
     headless: true,
     viewport: { width: 1280, height: 720 },
     ignoreHTTPSErrors: true
   },
   webServer: {
     command: 'npm run dev',
-    port: 3000,
+    port: 3005,
     timeout: 120000,
     reuseExistingServer: !process.env.CI
   }

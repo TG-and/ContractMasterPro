@@ -184,8 +184,8 @@ public class FlowableWorkflowService {
 
     /**
      * 启动流程实例
+     * 注意：不使用@Transactional注解，因为Flowable自己管理事务
      */
-    @Transactional
     public Map<String, Object> startProcessInstance(String processDefinitionKey, String businessKey, Map<String, Object> variables) {
         // 获取流程定义
         ProcessDefinition processDefinition = getProcessDefinitionByKey(processDefinitionKey);
@@ -218,8 +218,8 @@ public class FlowableWorkflowService {
 
     /**
      * 启动流程实例（通过流程定义ID）
+     * 注意：不使用@Transactional注解，因为Flowable自己管理事务
      */
-    @Transactional
     public Map<String, Object> startProcessInstanceById(String processDefinitionId, String businessKey, Map<String, Object> variables) {
         ProcessInstance processInstance = runtimeService.startProcessInstanceById(
                 processDefinitionId,
@@ -308,10 +308,36 @@ public class FlowableWorkflowService {
     /**
      * 终止流程实例
      */
-    @Transactional
     public void terminateProcessInstance(String processInstanceId, String reason) {
-        runtimeService.deleteProcessInstance(processInstanceId, reason);
-        log.info("流程实例终止成功: processInstanceId={}, reason={}", processInstanceId, reason);
+        // 获取流程实例信息
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .singleResult();
+
+        if (processInstance != null) {
+            String businessKey = processInstance.getBusinessKey();
+            // 终止前先更新关联的合同状态
+            if (businessKey != null) {
+                try {
+                    Long contractId = Long.parseLong(businessKey);
+                    updateContractStatus(contractId, "rejected");
+                } catch (Exception e) {
+                    log.warn("更新合同状态失败: businessKey={}, error={}", businessKey, e.getMessage());
+                }
+            }
+        }
+
+        // 检查是否存在于运行表中
+        long count = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .count();
+
+        if (count > 0) {
+            runtimeService.deleteProcessInstance(processInstanceId, reason);
+            log.info("流程实例终止成功: processInstanceId={}, reason={}", processInstanceId, reason);
+        } else {
+            log.warn("流程实例不存在或已结束: processInstanceId={}", processInstanceId);
+        }
     }
 
     /**
@@ -319,6 +345,16 @@ public class FlowableWorkflowService {
      */
     @Transactional
     public void terminateProcessInstanceByBusinessKey(String businessKey, String reason) {
+        // 先更新关联的合同状态
+        if (businessKey != null) {
+            try {
+                Long contractId = Long.parseLong(businessKey);
+                updateContractStatus(contractId, "rejected");
+            } catch (Exception e) {
+                log.warn("更新合同状态失败: businessKey={}, error={}", businessKey, e.getMessage());
+            }
+        }
+
         List<ProcessInstance> processInstances = runtimeService.createProcessInstanceQuery()
                 .processInstanceBusinessKey(businessKey)
                 .list();
@@ -348,6 +384,19 @@ public class FlowableWorkflowService {
     }
 
     // ==================== 任务管理 ====================
+
+    /**
+     * 获取所有待办任务
+     */
+    public List<Map<String, Object>> getAllTasks() {
+        List<Task> tasks = taskService.createTaskQuery()
+                .orderByTaskCreateTime().desc()
+                .list();
+
+        return tasks.stream()
+                .map(this::convertTask)
+                .collect(Collectors.toList());
+    }
 
     /**
      * 获取任务列表（指定用户的待办任务）

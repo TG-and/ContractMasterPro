@@ -168,7 +168,14 @@ const MOCK_USERS = [
 export const useAuthStore = defineStore('auth', () => {
   // 从localStorage获取token和用户信息
   const token = ref(localStorage.getItem('token') || '')
-  const userInfo = ref(JSON.parse(localStorage.getItem('userInfo') || '{}'))
+  const userInfo = ref((() => {
+    try {
+      const item = localStorage.getItem('userInfo')
+      return item ? JSON.parse(item) : {}
+    } catch (e) {
+      return {}
+    }
+  })())
 
   // 判断是否为模拟登录模式
   const isMockMode = ref(MOCK_MODE)
@@ -182,7 +189,7 @@ export const useAuthStore = defineStore('auth', () => {
    * @param {string} password - 密码
    */
   async function login(username, password) {
-    // 如果是模拟模式或者API调用失败，使用模拟登录
+    // 如果是模拟模式，使用模拟登录
     if (isMockMode.value) {
       return mockLogin(username, password)
     }
@@ -190,10 +197,12 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       // 尝试调用真实API
       const res = await apiLogin({ username, password })
-      token.value = res.token
-      userInfo.value = res.user
-      localStorage.setItem('token', res.token)
-      localStorage.setItem('userInfo', JSON.stringify(res.user))
+      // 适配新的后端响应格式 {success: true, data: {token, user}}
+      const responseData = res.data || res
+      token.value = responseData.token
+      userInfo.value = responseData.user
+      localStorage.setItem('token', responseData.token)
+      localStorage.setItem('userInfo', JSON.stringify(responseData.user))
 
       // 获取完整的用户信息（包含菜单和权限）
       await fetchUserFullInfo()
@@ -201,7 +210,7 @@ export const useAuthStore = defineStore('auth', () => {
       return res
     } catch (error) {
       // API调用失败，尝试模拟登录（用于开发预览）
-      console.warn('API调用失败，使用模拟登录模式')
+      console.warn('API调用失败，使用模拟登录模式', error)
       const mockResult = mockLogin(username, password)
       if (mockResult) {
         return mockResult
@@ -216,12 +225,14 @@ export const useAuthStore = defineStore('auth', () => {
   async function fetchUserFullInfo() {
     try {
       const res = await getCurrentUser()
+      // 适配新的后端响应格式 {success: true, data: {...}}
+      const resData = res.data || res
       // 合并用户信息，保留原有的基础信息并添加菜单和权限
       const fullInfo = {
         ...userInfo.value,
-        role: res.role,
-        menus: res.menus || [],
-        permissions: res.permissions || []
+        role: resData.role,
+        menus: resData.menus || [],
+        permissions: resData.permissions || []
       }
       userInfo.value = fullInfo
       localStorage.setItem('userInfo', JSON.stringify(fullInfo))

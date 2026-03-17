@@ -204,7 +204,7 @@ import { ref, reactive, computed, onMounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Check, Upload } from '@element-plus/icons-vue'
+import { ArrowLeft, Check, Upload, VideoPlay, User, UserFilled, Avatar, Switch, CircleCheck, Close, DArrowRight, DCaret, Plus, Delete, Edit, View } from '@element-plus/icons-vue'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -312,10 +312,11 @@ onMounted(async () => {
   if (workflowId) {
     try {
       const res = await getWorkflow(workflowId)
-      workflowName.value = res.data?.name || res.name || '新流程'
-      workflowKey.value = res.data?.key || res.key || workflowKey.value
-      nodes.value = res.data?.nodes || res.nodes || []
-      edges.value = res.data?.edges || res.edges || []
+      // API返回格式: { ... } (直接是流程对象)
+      workflowName.value = res.name || res.data?.name || '新流程'
+      workflowKey.value = res.key || res.data?.key || workflowKey.value
+      nodes.value = res.nodes || res.data?.nodes || []
+      edges.value = res.edges || res.data?.edges || []
 
       // 如果没有节点数据，初始化默认流程
       if (nodes.value.length === 0) {
@@ -332,8 +333,9 @@ onMounted(async () => {
 
   // 加载用户列表
   try {
-    const res = await getUserList({ size: 100 })
-    userList.value = res.data?.list || []
+    const res = await getUserList({ page: 0, size: 100 })
+    // API返回格式: { content: [...] }
+    userList.value = res.content || res.data?.content || []
   } catch (error) {
     console.error('加载用户列表失败:', error)
     // 使用模拟数据

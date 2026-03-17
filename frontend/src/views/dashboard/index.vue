@@ -241,6 +241,7 @@ import { useAuthStore } from '@/stores/auth'
 import { ElMessage } from 'element-plus'
 import { getContractStats, getContractTypeDistribution, getExpiringContracts } from '@/modules/contract/api'
 import { getTodoList } from '@/modules/approval/api'
+import request from '@/utils/request'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -346,12 +347,23 @@ const expiringContracts = ref([
 ])
 
 // 最近操作
-const recentActivities = ref([
-  { action: '创建合同"软件开发服务合同"', time: '2小时前' },
-  { action: '审批通过"采购合同"', time: '昨天' },
-  { action: '上传合同附件', time: '3天前' },
-  { action: '提交合同审核', time: '3天前' }
-])
+const recentActivities = ref([])
+
+// 加载最近操作日志
+async function loadRecentActivities() {
+  try {
+    const res = await request.get('/system/logs', { params: { page: 0, size: 5 } })
+    const logs = res.content || res.data?.content || []
+    recentActivities.value = logs.map(log => ({
+      action: `${log.action || '操作'}: ${log.description || ''}`.trim(),
+      time: formatTimeAgo(log.createdAt)
+    }))
+  } catch (error) {
+    console.error('加载最近操作失败:', error)
+    // 如果失败，使用空数组
+    recentActivities.value = []
+  }
+}
 
 function handleCreateContract() {
   router.push('/contracts/create')
@@ -365,18 +377,24 @@ function handleApprove(item) {
 async function loadStats() {
   try {
     const statsData = await getContractStats()
+    // 后端返回格式: { totalCount, statusCount: { approved, draft, pending, ... }, expiringCount, ... }
+    const total = statsData.totalCount || 0
+    const pending = (statsData.statusCount?.pending || 0) + (statsData.statusCount?.reviewing || 0)
+    const approved = statsData.statusCount?.approved || 0
+    const expiring = statsData.expiringCount || 0
+
     stats.value = {
-      total: statsData.total || 0,
-      pending: statsData.pending || 0,
-      approved: statsData.approved || 0,
-      expiring: statsData.expiring || 0
+      total,
+      pending,
+      approved,
+      expiring
     }
     // 更新统计卡片
     statsCards.value = [
-      { key: 'total', label: '合同总数', value: statsData.total || 0, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
-      { key: 'pending', label: '待审批', value: statsData.pending || 0, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
-      { key: 'approved', label: '已通过', value: statsData.approved || 0, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
-      { key: 'expiring', label: '即将到期', value: statsData.expiring || 0, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
+      { key: 'total', label: '合同总数', value: total, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
+      { key: 'pending', label: '待审批', value: pending, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
+      { key: 'approved', label: '已通过', value: approved, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
+      { key: 'expiring', label: '即将到期', value: expiring, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
     ]
   } catch (error) {
     console.error('加载统计数据失败:', error)
@@ -387,13 +405,13 @@ async function loadStats() {
 async function loadTodoList() {
   try {
     const response = await getTodoList({ page: 0, size: 5 })
-    // 处理不同的响应格式
+    // 后端返回格式: [{ id, name, assignee, createTime, variables: { contractTitle, contractType } }]
     const items = response.content || response.data || response || []
     todoList.value = items.map(item => ({
-      id: item.id || item.taskId,
-      title: item.title || item.contractTitle || item.name,
-      type: item.type || item.contractType || '审批',
-      priority: item.priority || 'medium',
+      id: item.id,
+      title: item.variables?.contractTitle || item.name || '审批任务',
+      type: item.variables?.contractType || '合同审批',
+      priority: item.priority >= 50 ? 'high' : 'medium',
       time: formatTimeAgo(item.createTime)
     }))
   } catch (error) {
@@ -423,11 +441,12 @@ async function loadRecentContracts() {
 async function loadTypeStats() {
   try {
     const data = await getContractTypeDistribution()
-    const maxValue = Math.max(...data.map(item => item.value), 1)
+    // 后端返回格式: [{ type: "采购合同", count: 2, totalAmount: 243000 }]
+    const maxValue = Math.max(...data.map(item => item.count), 1)
     typeStats.value = data.map(item => ({
-      name: item.name,
-      value: item.value,
-      percent: (item.value / maxValue) * 100
+      name: item.type,
+      value: item.count,
+      percent: (item.count / maxValue) * 100
     }))
   } catch (error) {
     console.error('加载类型分布失败:', error)
@@ -479,9 +498,12 @@ function getStatusText(status) {
   const statusMap = {
     draft: '草稿',
     pending: '待审批',
+    reviewing: '审核中',
     approved: '已通过',
     rejected: '已驳回',
-    terminated: '已终止'
+    terminated: '已终止',
+    completed: '已完成',
+    archived: '已归档'
   }
   return statusMap[status] || status
 }
@@ -494,7 +516,8 @@ onMounted(async () => {
     loadTodoList(),
     loadRecentContracts(),
     loadTypeStats(),
-    loadExpiringContracts()
+    loadExpiringContracts(),
+    loadRecentActivities()
   ])
 })
 </script>
@@ -803,6 +826,8 @@ onMounted(async () => {
 .contract-status.approved { background: #dcfce7; color: #16a34a; }
 .contract-status.pending { background: #fef3c7; color: #d97706; }
 .contract-status.draft { background: #f1f5f9; color: #64748b; }
+.contract-status.reviewing { background: #e0e7ff; color: #6366f1; }
+.contract-status.rejected { background: #fee2e2; color: #dc2626; }
 
 /* 底部区域 */
 .bottom-grid {

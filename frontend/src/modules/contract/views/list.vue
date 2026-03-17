@@ -268,7 +268,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { getContractList, advancedSearch, deleteContract } from '../api'
+import { getContractList, advancedSearch, deleteContract, getContractStats } from '../api'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -301,10 +301,10 @@ const pageSizeOptions = [10, 20, 50, 100]
 
 // 统计数据
 const stats = reactive({
-  draft: 15,
-  pending: 8,
-  active: 45,
-  total: 68
+  draft: 0,
+  pending: 0,
+  active: 0,
+  total: 0
 })
 
 // 总页数
@@ -387,13 +387,24 @@ async function fetchData() {
 }
 
 /**
- * 更新统计数据
+ * 更新统计数据 - 从API获取真实数据
  */
-function updateStats() {
-  stats.draft = tableData.value.filter(c => c.status === 'draft').length + 10
-  stats.pending = tableData.value.filter(c => c.status === 'pending').length + 3
-  stats.active = tableData.value.filter(c => c.status === 'approved').length + 40
-  stats.total = stats.draft + stats.pending + stats.active
+async function updateStats() {
+  try {
+    const statsData = await getContractStats()
+    // 后端返回格式: { totalCount, statusCount: { approved, draft, pending, reviewing } }
+    stats.draft = statsData.statusCount?.draft || 0
+    stats.pending = (statsData.statusCount?.pending || 0) + (statsData.statusCount?.reviewing || 0)
+    stats.active = statsData.statusCount?.approved || 0
+    stats.total = statsData.totalCount || 0
+  } catch (error) {
+    console.error('获取统计数据失败:', error)
+    // 如果失败，使用表格数据计算
+    stats.draft = tableData.value.filter(c => c.status === 'draft').length
+    stats.pending = tableData.value.filter(c => c.status === 'pending' || c.status === 'reviewing').length
+    stats.active = tableData.value.filter(c => c.status === 'approved').length
+    stats.total = stats.draft + stats.pending + stats.active
+  }
 }
 
 /**
@@ -536,8 +547,9 @@ function formatCurrency(amount, currency) {
 }
 
 // 页面加载时获取数据
-onMounted(() => {
-  fetchData()
+onMounted(async () => {
+  await fetchData()
+  await updateStats()
 })
 </script>
 

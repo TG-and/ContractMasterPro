@@ -215,6 +215,7 @@ public class FlowableController {
 
     /**
      * 获取待办任务列表
+     * 如果不传参数，返回所有待办任务
      */
     @GetMapping("/tasks")
     public ResponseEntity<List<Map<String, Object>>> getTasks(
@@ -234,7 +235,26 @@ public class FlowableController {
         } else if (candidateUser != null && !candidateUser.isEmpty()) {
             tasks = flowableWorkflowService.getCandidateTasks(candidateUser);
         } else {
-            return ResponseEntity.badRequest().build();
+            // 默认返回所有任务
+            tasks = flowableWorkflowService.getAllTasks();
+        }
+        return ResponseEntity.ok(tasks);
+    }
+
+    /**
+     * 获取当前用户的待办任务（简化版）
+     */
+    @GetMapping("/my-tasks")
+    public ResponseEntity<List<Map<String, Object>>> getMyTasks(
+            @RequestParam(value = "userId", required = false) String userId,
+            @RequestParam(value = "username", required = false) String username) {
+        List<Map<String, Object>> tasks;
+        if (userId != null && !userId.isEmpty()) {
+            tasks = flowableWorkflowService.getUserTasks(userId);
+        } else if (username != null && !username.isEmpty()) {
+            tasks = flowableWorkflowService.getUserTasks(username);
+        } else {
+            tasks = flowableWorkflowService.getAllTasks();
         }
         return ResponseEntity.ok(tasks);
     }

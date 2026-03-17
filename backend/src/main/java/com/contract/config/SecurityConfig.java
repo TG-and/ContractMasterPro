@@ -1,14 +1,20 @@
 package com.contract.config;
 
 import com.contract.interceptor.PermissionInterceptor;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Spring Security安全配置
@@ -20,10 +26,12 @@ public class SecurityConfig implements WebMvcConfigurer {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final PermissionInterceptor permissionInterceptor;
+    private final ObjectMapper objectMapper;
 
-    public SecurityConfig(JwtTokenProvider jwtTokenProvider, PermissionInterceptor permissionInterceptor) {
+    public SecurityConfig(JwtTokenProvider jwtTokenProvider, PermissionInterceptor permissionInterceptor, ObjectMapper objectMapper) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.permissionInterceptor = permissionInterceptor;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -34,7 +42,40 @@ public class SecurityConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(permissionInterceptor)
             .addPathPatterns("/api/**")
-            .excludePathPatterns("/api/auth/**", "/api/contracts/stats/**", "/api/statistics/**");
+            .excludePathPatterns(
+                "/api/auth/login",
+                "/api/auth/logout",
+                "/api/auth/register",
+                "/api/auth/captcha",
+                "/api/contracts/stats/**",
+                "/api/contracts/type-distribution",
+                "/api/contracts/expiring",
+                "/api/contracts/amount-stats",
+                "/api/contracts/monthly-stats",
+                "/api/contracts/status-type-stats",
+                "/api/contracts/amount-range-distribution",
+                "/api/contracts/dashboard",
+                "/api/statistics/**"
+            );
+    }
+
+    /**
+     * 自定义认证入口点 - 处理未认证的请求
+     */
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return (request, response, authException) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(objectMapper.writeValueAsString(
+                java.util.Map.of(
+                    "success", false,
+                    "message", "未提供认证令牌或令牌无效",
+                    "code", "UNAUTHORIZED"
+                )
+            ));
+        };
     }
 
     /**
@@ -51,17 +92,29 @@ public class SecurityConfig implements WebMvcConfigurer {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // 配置请求授权规则
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/workflow/**").permitAll()
-                .requestMatchers("/api/contracts/**").permitAll()
-                .requestMatchers("/api/messages/**").permitAll()
-                .requestMatchers("/api/system/**").permitAll()
-                .requestMatchers("/api/approvals/**").permitAll()
+                // 认证相关接口 - 免认证
+                .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                .requestMatchers("/api/auth/logout").permitAll()
+                .requestMatchers("/api/auth/captcha").permitAll()
+                // 公开统计接口 - 免认证（可调整）
+                .requestMatchers("/api/contracts/stats/**").permitAll()
+                .requestMatchers("/api/contracts/type-distribution").permitAll()
+                .requestMatchers("/api/contracts/expiring").permitAll()
+                .requestMatchers("/api/contracts/amount-stats").permitAll()
+                .requestMatchers("/api/contracts/monthly-stats").permitAll()
+                .requestMatchers("/api/contracts/status-type-stats").permitAll()
+                .requestMatchers("/api/contracts/amount-range-distribution").permitAll()
+                .requestMatchers("/api/contracts/dashboard").permitAll()
+                .requestMatchers("/api/statistics/**").permitAll()
+                // 其他所有API都需要认证
                 .anyRequest().authenticated()
             )
             // 添加JWT认证过滤器
-            .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
-                org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class)
+            // 配置认证入口点
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint(authenticationEntryPoint())
+            );
 
         return http.build();
     }

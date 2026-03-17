@@ -560,9 +560,10 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import ContractLifecycle from '@/components/lifecycle/ContractLifecycle.vue'
+import { getContractById, submitContract, cancelContractApproval, getMilestones, createMilestone, updateMilestone, deleteMilestone } from '@/modules/contract/api'
 import { getContractReviewHistory } from '@/modules/ai-assistant/api'
 import { getTodoList, approve, reject } from '@/modules/approval/api'
-import { getMilestones, createMilestone, updateMilestone, deleteMilestone } from '@/modules/contract/api'
+import request from '@/utils/request'
 
 const router = useRouter()
 const route = useRoute()
@@ -670,19 +671,97 @@ const mockApprovalNodes = [
 function fetchContract() {
   const id = route.params.id
   if (id) {
-    contract.value = { ...mockContract, id: parseInt(id) }
-    attachments.value = [...mockAttachments]
-    operationLogs.value = [...mockLogs]
-    approvalNodes.value = [...mockApprovalNodes]
-    fetchReviewHistory(id)
-    // Mock workflow info - in real app would fetch from API
-    contractWorkflowInfo.value = {
-      workflowId: 1,
-      workflowName: '标准审批流程',
-      workflowInstanceId: 1001,
-      status: 'running'
+    // 调用真实API获取合同详情
+    getContractById(id).then(res => {
+      // 适配不同的返回格式
+      const data = res.data || res
+      if (data && data.id) {
+        contract.value = {
+          id: data.id,
+          title: data.title || '',
+          contractNo: data.contractNo || '',
+          type: data.type || '',
+          partyA: data.partyA || '',
+          partyB: data.partyB || '',
+          partyC: data.partyC || '',
+          amount: data.amount || '',
+          currency: data.currency || 'CNY',
+          signDate: data.signDate || '',
+          startDate: data.startDate || '',
+          endDate: data.endDate || '',
+          status: data.status || 'draft',
+          content: data.content || '',
+          updatedAt: data.updatedAt || ''
+        }
+        // 获取审批进度信息
+        fetchApprovalProgress(id)
+        // 获取待办任务
+        fetchWorkflowTasks(id)
+        // 获取审核历史
+        fetchReviewHistory(id)
+      }
+    }).catch(err => {
+      console.error('获取合同详情失败:', err)
+      // 如果API失败，使用mock数据
+      contract.value = { ...mockContract, id: parseInt(id) }
+    })
+  }
+}
+
+// 获取合同审批进度
+async function fetchApprovalProgress(contractId) {
+  try {
+    // 获取审批进度 - API路径为 /api/contract-approval
+    const res = await request.get(`/contract-approval/progress/${contractId}`)
+    const data = res.data || res
+    if (data && data.hasProcess) {
+      contractWorkflowInfo.value = {
+        workflowId: data.processInstance?.processInstanceId || null,
+        workflowName: '合同审批流程',
+        workflowInstanceId: data.processInstance?.processInstanceId || null,
+        status: data.status || ''
+      }
+      // 如果有流程实例，获取审批节点信息
+      if (data.processInstance?.tasks && data.processInstance.tasks.length > 0) {
+        const tasks = data.processInstance.tasks
+        approvalNodes.value = tasks.map((task, index) => ({
+          title: task.taskName || task.name || `审批节点${index + 1}`,
+          handler: task.assignee || '待处理',
+          status: index === 0 ? 'current' : 'pending',
+          time: '',
+          opinion: ''
+        }))
+      }
+    } else {
+      // 没有流程实例，根据合同状态设置
+      contractWorkflowInfo.value = {
+        workflowId: null,
+        workflowName: '',
+        workflowInstanceId: null,
+        status: contract.value.status === 'pending' || contract.value.status === 'reviewing' ? 'running' : contract.value.status
+      }
     }
-    fetchWorkflowTasks(id)
+
+    // 获取审批历史记录来填充已完成的审批节点
+    const historyRes = await request.get(`/contract-approval/history/${contractId}`)
+    const historyData = historyRes.data || historyRes
+    if (historyData && historyData.hasHistory && historyData.historicTasks) {
+      // 合并历史任务到审批节点
+      const historicTasks = historyData.historicTasks
+      if (historicTasks.length > 0) {
+        const historyNodes = historicTasks.map(task => ({
+          title: task.taskName || task.name || '审批',
+          handler: task.assignee || task.assigneeId || '-',
+          status: 'completed',
+          time: task.endTime || task.time || '',
+          opinion: task.comment || ''
+        }))
+        // 合并到现有节点（已完成的在前）
+        approvalNodes.value = [...historyNodes, ...approvalNodes.value]
+      }
+    }
+  } catch (error) {
+    console.error('获取审批进度失败:', error)
   }
 }
 
@@ -691,19 +770,15 @@ async function fetchWorkflowTasks(contractId) {
   try {
     // Get pending tasks for this contract
     const res = await getTodoList({ contractId, page: 0, size: 10 })
-    const tasks = res.data.content || res.data || []
+    const tasks = res.data?.content || res.data || res.content || []
     if (tasks.length > 0) {
       pendingTask.value = tasks[0]
+    } else {
+      pendingTask.value = null
     }
   } catch (error) {
     console.error('获取待办任务失败:', error)
-    // Mock data for demo
-    pendingTask.value = {
-      id: 1,
-      taskName: '法务审核',
-      assignee: '当前用户',
-      contractId: contractId
-    }
+    pendingTask.value = null
   } finally {
     loadingWorkflow.value = false
   }
@@ -910,13 +985,29 @@ function handleEdit() {
 }
 
 function handleSubmit() {
-  ElMessage.success('提交审批成功')
-  contract.value.status = 'pending'
+  const id = route.params.id
+  submitContract(id).then(() => {
+    ElMessage.success('提交审批成功')
+    contract.value.status = 'pending'
+    // 刷新审批进度
+    fetchApprovalProgress(id)
+  }).catch(err => {
+    console.error('提交审批失败:', err)
+    ElMessage.error('提交审批失败，请重试')
+  })
 }
 
 function handleWithdraw() {
-  ElMessage.success('已撤回')
-  contract.value.status = 'draft'
+  const id = route.params.id
+  cancelContractApproval(id, '用户撤回').then(() => {
+    ElMessage.success('已撤回')
+    contract.value.status = 'draft'
+    // 刷新审批进度
+    fetchApprovalProgress(id)
+  }).catch(err => {
+    console.error('撤回审批失败:', err)
+    ElMessage.error('撤回失败，请重试')
+  })
 }
 
 function handleComplete() {

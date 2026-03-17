@@ -4,7 +4,9 @@ import com.contract.config.JwtTokenProvider;
 import com.contract.entity.SysMenu;
 import com.contract.entity.SysRole;
 import com.contract.entity.SysUser;
+import com.contract.exception.BusinessException;
 import com.contract.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,6 +29,7 @@ public class AuthService {
     private final SysRoleService sysRoleService;
     private final SysMenuService sysMenuService;
     private final SysLogService sysLogService;
+    private final HttpServletRequest httpRequest;
 
     /**
      * 用户登录

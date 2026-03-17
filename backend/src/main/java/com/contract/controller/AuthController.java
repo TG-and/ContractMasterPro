@@ -1,7 +1,10 @@
 package com.contract.controller;
 
 import com.contract.config.JwtTokenProvider;
+import com.contract.dto.ApiResponse;
+import com.contract.dto.LoginRequest;
 import com.contract.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,10 +28,9 @@ public class AuthController {
      * @return 登录结果，包含token和用户信息
      */
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> request) {
-        String username = request.get("username");
-        String password = request.get("password");
-        return ResponseEntity.ok(authService.login(username, password));
+    public ResponseEntity<ApiResponse<Map<String, Object>>> login(@Valid @RequestBody LoginRequest request) {
+        Map<String, Object> result = authService.login(request.getUsername(), request.getPassword());
+        return ResponseEntity.ok(ApiResponse.success(result));
     }
 
     /**
@@ -36,8 +38,8 @@ public class AuthController {
      * @return 登出结果
      */
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout() {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<ApiResponse<Void>> logout() {
+        return ResponseEntity.ok(ApiResponse.success());
     }
 
     /**
@@ -47,17 +49,17 @@ public class AuthController {
      * @return 当前用户信息
      */
     @GetMapping("/current")
-    public ResponseEntity<Map<String, Object>> getCurrentUser(@RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getCurrentUser(@RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
         // 使用依赖注入的JwtTokenProvider而不是创建新实例
         String username = jwtTokenProvider.getUsernameFromToken(token);
         var user = authService.getCurrentUser(username);
-        return ResponseEntity.ok(Map.of(
+        return ResponseEntity.ok(ApiResponse.success(Map.of(
                 "id", user.getId(),
                 "username", user.getUsername(),
                 "realName", user.getRealName() != null ? user.getRealName() : "",
                 "avatar", user.getAvatar() != null ? user.getAvatar() : ""
-        ));
+        )));
     }
 
     /**
@@ -66,10 +68,10 @@ public class AuthController {
      * @return 当前用户完整信息
      */
     @GetMapping("/current/full")
-    public ResponseEntity<Map<String, Object>> getCurrentUserFullInfo(@RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getCurrentUserFullInfo(@RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
         String username = jwtTokenProvider.getUsernameFromToken(token);
         Map<String, Object> userInfo = authService.getCurrentUserFullInfo(username);
-        return ResponseEntity.ok(userInfo);
+        return ResponseEntity.ok(ApiResponse.success(userInfo));
     }
 }

@@ -87,6 +87,14 @@ export const deleteContract = (id) => request.delete(`/contracts/${id}`)
 export const submitContract = (id) => request.post(`/contracts/${id}/submit`)
 
 /**
+ * 取消合同审批
+ * @param {string|number} id - 合同ID
+ * @param {string} reason - 取消原因
+ * @returns {Promise} 返回取消结果
+ */
+export const cancelContractApproval = (id, reason = '') => request.post(`/approval/cancel/${id}`, { reason })
+
+/**
  * 搜索合同
  * @param {string} keyword - 搜索关键词
  * @returns {Promise} 返回搜索结果
@@ -135,7 +143,7 @@ export const getContractStats = async () => {
  */
 export const getContractTypeDistribution = async () => {
   try {
-    return await request.get('/contracts/stats/type-distribution')
+    return await request.get('/contracts/type-distribution')
   } catch (error) {
     console.log('[Contract API] 使用Mock数据 - getContractTypeDistribution')
     return mockStats.typeDistribution

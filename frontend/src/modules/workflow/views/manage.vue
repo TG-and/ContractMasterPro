@@ -413,8 +413,10 @@ const loadDefinitions = async () => {
       page: definitionPage.value - 1,
       size: definitionSize.value
     })
-    definitionList.value = res.data.content || res.data || []
-    definitionTotal.value = res.data.totalElements || definitionList.value.length
+    // 后端返回格式: { content: [...], totalElements: x }
+    // request.js已经提取了data，所以直接用res.content
+    definitionList.value = res.content || res.data?.content || []
+    definitionTotal.value = res.totalElements || res.data?.totalElements || definitionList.value.length
   } catch (error) {
     console.error('加载流程定义失败:', error)
     // 使用空数据
@@ -505,8 +507,8 @@ const loadInstances = async () => {
       page: instancePage.value - 1,
       size: instanceSize.value
     })
-    instanceList.value = res.data.content || res.data || []
-    instanceTotal.value = res.data.totalElements || instanceList.value.length
+    instanceList.value = res.content || res.data?.content || []
+    instanceTotal.value = res.totalElements || res.data?.totalElements || instanceList.value.length
   } catch (error) {
     console.error('加载流程实例失败:', error)
     instanceList.value = []
@@ -531,8 +533,9 @@ const handleViewInstance = async (row) => {
       getProcessInstance(row.id),
       getTasks({ processInstanceId: row.id })
     ])
-    instanceDetail.value = detailRes.data
-    instanceTasks.value = tasksRes.data || []
+    // request.js已经提取了data，直接使用
+    instanceDetail.value = detailRes || {}
+    instanceTasks.value = tasksRes || []
     instanceVariables.value = []
     instanceDetailVisible.value = true
   } catch (error) {
@@ -591,44 +594,70 @@ const loadTasks = async () => {
   try {
     // 获取当前用户信息
     const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
-    const userId = userInfo.username || 'admin'
+    const userId = userInfo.id || userInfo.username || '1'
     const roleCode = userInfo.role?.code || ''
 
     // 根据用户角色获取任务
     let tasks = []
 
-    // 先获取用户被分配的任务
-    const assigneeRes = await getTasks({
-      assignee: userId
-    })
-    if (assigneeRes.data) {
-      tasks = [...tasks, ...assigneeRes.data]
+    // 先获取所有任务（后端已修复为无需参数也返回所有任务）
+    const allTasksRes = await getTasks({})
+    let allTasks = []
+    // 后端返回格式: [...](数组) 或 { content: [...] }
+    if (Array.isArray(allTasksRes)) {
+      allTasks = allTasksRes
+    } else if (allTasksRes.content) {
+      allTasks = allTasksRes.content
+    } else if (Array.isArray(allTasksRes.data)) {
+      allTasks = allTasksRes.data
+    } else if (allTasksRes.data?.content) {
+      allTasks = allTasksRes.data.content
     }
 
-    // 如果用户有角色，获取角色组的任务
+    // 过滤当前用户的任务
+    const currentUserId = String(userId)
+    tasks = allTasks.filter(t => {
+      // 如果有assignee，匹配assignee
+      if (t.assignee && String(t.assignee) === currentUserId) {
+        return true
+      }
+      // 如果有candidateUser，匹配candidateUser
+      if (t.candidateUsers && t.candidateUsers.includes(currentUserId)) {
+        return true
+      }
+      return false
+    })
+
+    // 如果用户有角色，也获取角色组的任务
     if (roleCode) {
-      // 角色code到Flowable group的映射
       const roleToGroup = {
         'manager': 'manager',
         'legal': 'legal',
         'finance': 'finance',
         'general_manager': 'general_manager',
-        'admin': 'admin'
+        'admin': ''
       }
       const flowableGroup = roleToGroup[roleCode]
       if (flowableGroup) {
-        const groupRes = await getTasks({
-          groupId: flowableGroup
-        })
-        if (groupRes.data) {
-          // 合并并去重
-          const existingIds = new Set(tasks.map(t => t.id))
-          groupRes.data.forEach(t => {
-            if (!existingIds.has(t.id)) {
-              tasks.push(t)
-            }
-          })
+        const groupRes = await getTasks({ groupId: flowableGroup })
+        let groupTasks = []
+        if (groupRes.content) {
+          groupTasks = groupRes.content
+        } else if (Array.isArray(groupRes)) {
+          groupTasks = groupRes
+        } else if (groupRes.data?.content) {
+          groupTasks = groupRes.data.content
+        } else if (Array.isArray(groupRes.data)) {
+          groupTasks = groupRes.data
         }
+
+        // 合并并去重
+        const existingIds = new Set(tasks.map(t => t.id))
+        groupTasks.forEach(t => {
+          if (!existingIds.has(t.id)) {
+            tasks.push(t)
+          }
+        })
       }
     }
 
@@ -711,7 +740,7 @@ const runningLoading = ref(false)
 const loadMonitorData = async () => {
   try {
     const res = await getRunningProcessInstances({})
-    runningInstances.value = res.data.content || res.data || []
+    runningInstances.value = res.content || res.data?.content || []
     monitorData.runningCount = runningInstances.value.filter(p => !p.suspended).length
     monitorData.suspendedCount = runningInstances.value.filter(p => p.suspended).length
 
@@ -739,8 +768,8 @@ const loadHistory = async () => {
       page: historyPage.value - 1,
       size: historySize.value
     })
-    historyList.value = res.data.content || res.data || []
-    historyTotal.value = res.data.totalElements || historyList.value.length
+    historyList.value = res.content || res.data?.content || []
+    historyTotal.value = res.totalElements || res.data?.totalElements || historyList.value.length
   } catch (error) {
     console.error('加载历史记录失败:', error)
     historyList.value = []
@@ -764,7 +793,7 @@ const handleViewHistoryDetail = (row) => {
 const handleViewHistoryTasks = async (row) => {
   try {
     const res = await getHistoricTasks(row.id)
-    historyTaskList.value = res.data || []
+    historyTaskList.value = res || res.data || []
     historyTasksVisible.value = true
   } catch (error) {
     ElMessage.error('加载历史任务失败')
@@ -803,6 +832,10 @@ const handleTabChange = (tabName) => {
 // 初始化
 onMounted(() => {
   loadDefinitions()
+  loadInstances()
+  loadHistory()
+  loadTasks()
+  loadMonitorData()
 })
 </script>
 

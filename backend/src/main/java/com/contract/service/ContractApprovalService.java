@@ -250,11 +250,11 @@ public class ContractApprovalService {
 
         // 获取Flowable流程实例信息
         Map<String, Object> flowableProcess = null;
-        if ("running".equals(instance.getStatus())) {
+        if ("running".equals(instance.getStatus()) && instance.getProcessInstanceId() != null) {
             // 获取运行中的任务
-            var tasks = flowableWorkflowService.getProcessInstanceTasks(String.valueOf(instance.getId()));
+            var tasks = flowableWorkflowService.getProcessInstanceTasks(instance.getProcessInstanceId());
             flowableProcess = Map.of(
-                    "processInstanceId", instance.getId().toString(),
+                    "processInstanceId", instance.getProcessInstanceId(),
                     "currentNodeId", instance.getCurrentNodeId() != null ? instance.getCurrentNodeId() : "审批中",
                     "tasks", tasks
             );
@@ -331,5 +331,23 @@ public class ContractApprovalService {
         }
 
         log.info("合同直接拒绝成功: contractId={}, reason={}", contractId, reason);
+    }
+
+    /**
+     * 流程终止时更新合同状态
+     */
+    @Transactional
+    public void updateContractStatusOnTermination(Long contractId, String reason) {
+        try {
+            Contract contract = contractRepository.findById(contractId).orElse(null);
+            if (contract != null && "pending".equals(contract.getStatus())) {
+                contract.setStatus("rejected");
+                contract.setUpdatedAt(LocalDateTime.now());
+                contractRepository.save(contract);
+                log.info("流程终止，合同状态已更新: contractId={}, reason={}", contractId, reason);
+            }
+        } catch (Exception e) {
+            log.error("更新合同状态失败: contractId={}, error={}", contractId, e.getMessage(), e);
+        }
     }
 }

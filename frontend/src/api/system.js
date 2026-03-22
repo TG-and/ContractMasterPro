@@ -229,6 +229,11 @@ export function deleteDepartment(id) {
   })
 }
 
+// 获取部门（兼容别名）
+export function getDepartments() {
+  return getDepartmentList()
+}
+
 // ==================== 系统配置 ====================
 
 // 获取系统配置

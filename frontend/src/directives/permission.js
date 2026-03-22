@@ -26,3 +26,5 @@ export const vPermission = {
     hasPermission(el, binding)
   }
 }
+
+export default vPermission

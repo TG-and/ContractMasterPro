@@ -22,4 +22,8 @@ public class SysRoleMenu {
 
     @Column(columnDefinition = "TEXT")
     private String permissions; // JSON数组 ["view","edit","delete"]
+
+    // 新增：按钮权限JSON，格式: ["contract:add", "contract:edit", "contract:delete"]
+    @Column(name = "button_permissions", columnDefinition = "TEXT")
+    private String buttonPermissions;
 }

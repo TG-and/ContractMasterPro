@@ -2,6 +2,7 @@ package com.contract.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.time.LocalDateTime;
 
 /**
  * 系统权限实体类
@@ -20,9 +21,21 @@ public class SysPermission {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(nullable = false, length = 50)
-    private String code; // view, add, edit, delete, export
+    // 权限编码，如: contract:add, contract:edit
+    @Column(nullable = false, unique = true, length = 50)
+    private String code;
 
     @Column(length = 20)
-    private String type;
+    private String type; // menu, button
+
+    @Column(name = "sort")
+    private Integer sort;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+    }
 }

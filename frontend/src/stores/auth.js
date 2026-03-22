@@ -22,6 +22,9 @@ const MOCK_USERS = [
       roleId: 1,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin',
       permissions: ['*'],
+      dataScope: 5,   // 全部数据范围
+      dataDeptIds: [],
+      deptId: 1,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -61,6 +64,9 @@ const MOCK_USERS = [
       roleId: 2,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=demo',
       permissions: ['contract:view', 'contract:create', 'contract:edit', 'approval:view', 'approval:handle'],
+      dataScope: 2,   // 本部门及以下
+      dataDeptIds: [],
+      deptId: 2,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -87,6 +93,9 @@ const MOCK_USERS = [
       roleId: 3,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=legal',
       permissions: ['contract:view', 'approval:view', 'approval:handle'],
+      dataScope: 2,   // 本部门及以下
+      dataDeptIds: [],
+      deptId: 3,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -110,6 +119,9 @@ const MOCK_USERS = [
       roleId: 2,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=zhangsan',
       permissions: ['contract:view', 'contract:create', 'approval:view'],
+      dataScope: 2,   // 本部门及以下
+      dataDeptIds: [],
+      deptId: 4,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -132,6 +144,9 @@ const MOCK_USERS = [
       roleId: 2,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=lisi',
       permissions: ['contract:view', 'approval:view', 'approval:handle'],
+      dataScope: 2,   // 本部门及以下
+      dataDeptIds: [],
+      deptId: 5,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -155,6 +170,9 @@ const MOCK_USERS = [
       roleId: 2,
       avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=wangwu',
       permissions: ['contract:view', 'contract:create', 'contract:edit', 'contract:delete'],
+      dataScope: 2,   // 本部门及以下
+      dataDeptIds: [],
+      deptId: 6,
       menus: [
         { path: '/dashboard', name: 'Dashboard', meta: { title: 'menu.dashboard' } },
         { path: '/contracts', name: 'ContractList', meta: { title: 'menu.contracts' } },
@@ -171,7 +189,14 @@ export const useAuthStore = defineStore('auth', () => {
   const userInfo = ref((() => {
     try {
       const item = localStorage.getItem('userInfo')
-      return item ? JSON.parse(item) : {}
+      const info = item ? JSON.parse(item) : {}
+      // 添加数据范围字段默认值
+      return {
+        ...info,
+        dataScope: info.dataScope || 1,
+        dataDeptIds: info.dataDeptIds || [],
+        deptId: info.deptId || null
+      }
     } catch (e) {
       return {}
     }
@@ -307,6 +332,26 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('mockMode', 'true')
   }
 
+  /**
+   * 设置用户权限
+   * @param {string[]} permissions - 权限数组
+   */
+  function setPermissions(permissions) {
+    userInfo.value.permissions = permissions
+    localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
+  }
+
+  /**
+   * 设置用户数据范围
+   * @param {number} dataScope - 数据范围类型
+   * @param {number[]} deptIds - 可访问的部门ID列表
+   */
+  function setDataScope(dataScope, deptIds) {
+    userInfo.value.dataScope = dataScope
+    userInfo.value.dataDeptIds = deptIds
+    localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
+  }
+
   return {
     token,
     userInfo,
@@ -316,6 +361,8 @@ export const useAuthStore = defineStore('auth', () => {
     mockLogin,
     logout,
     setUserInfo,
+    setPermissions,
+    setDataScope,
     enableMockMode,
     fetchUserFullInfo
   }

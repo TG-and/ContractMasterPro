@@ -67,4 +67,9 @@ public interface UserRepository extends JpaRepository<SysUser, Long> {
      * 根据状态查询用户列表
      */
     List<SysUser> findByStatus(Integer status);
+
+    /**
+     * 根据部门ID列表查询用户列表
+     */
+    List<SysUser> findByDeptIdIn(List<Long> deptIds);
 }

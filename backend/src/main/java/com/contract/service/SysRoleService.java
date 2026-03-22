@@ -176,4 +176,16 @@ public class SysRoleService {
             default -> "未知";
         };
     }
+
+    /**
+     * 更新角色数据范围
+     */
+    @Transactional
+    public SysRole updateDataScope(Long id, Integer dataScope, String dataDeptIds) {
+        SysRole role = sysRoleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("角色不存在"));
+        role.setDataScope(dataScope);
+        role.setDataDeptIds(dataDeptIds);
+        return sysRoleRepository.save(role);
+    }
 }

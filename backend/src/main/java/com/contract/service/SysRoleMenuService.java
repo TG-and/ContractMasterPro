@@ -1,5 +1,7 @@
 package com.contract.service;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.contract.entity.SysRoleMenu;
 import com.contract.repository.SysRoleMenuRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 角色菜单服务
@@ -156,5 +159,49 @@ public class SysRoleMenuService {
         } catch (JsonProcessingException e) {
             return Collections.singletonList("view");
         }
+    }
+
+    /**
+     * 获取角色按钮权限
+     * @param roleId 角色ID
+     * @return 按钮权限列表
+     */
+    public List<String> getButtonPermissionsByRole(Long roleId) {
+        List<SysRoleMenu> roleMenus = sysRoleMenuRepository.findByRoleId(roleId);
+        List<String> allPermissions = new ArrayList<>();
+        for (SysRoleMenu rm : roleMenus) {
+            if (rm.getButtonPermissions() != null && !rm.getButtonPermissions().isEmpty()) {
+                try {
+                    JSONArray arr = JSON.parseArray(rm.getButtonPermissions());
+                    for (int i = 0; i < arr.size(); i++) {
+                        allPermissions.add(arr.getString(i));
+                    }
+                } catch (Exception e) {
+                    // Ignore parse errors
+                }
+            }
+        }
+        return allPermissions;
+    }
+
+    /**
+     * 保存角色按钮权限
+     * @param roleId 角色ID
+     * @param permissions 按钮权限列表
+     */
+    @Transactional
+    public void saveRoleButtonPermissions(Long roleId, List<String> permissions) {
+        List<SysRoleMenu> roleMenus = sysRoleMenuRepository.findByRoleId(roleId);
+
+        for (SysRoleMenu rm : roleMenus) {
+            List<String> menuPerms = permissions.stream()
+                .filter(p -> p.startsWith("contract:"))
+                .collect(Collectors.toList());
+
+            if (!menuPerms.isEmpty()) {
+                rm.setButtonPermissions(JSON.toJSONString(menuPerms));
+            }
+        }
+        sysRoleMenuRepository.saveAll(roleMenus);
     }
 }

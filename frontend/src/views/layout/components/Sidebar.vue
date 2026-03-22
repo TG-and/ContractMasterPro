@@ -72,12 +72,59 @@
           <el-icon><Setting /></el-icon>
           <span>{{ $t('menu.system') }}</span>
         </template>
-        <el-menu-item v-if="hasMenuPermission('/system/users')" index="/system/users">{{ $t('system.user') }}</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/system/roles')" index="/system/roles">{{ $t('system.role') }}</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/system/menus')" index="/system/menus">{{ $t('system.menus') }}</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/system/departments')" index="/system/departments">{{ $t('system.department') }}</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/system/config')" index="/system/config">{{ $t('system.config') }}</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/system/logs')" index="/system/logs">{{ $t('system.logs') }}</el-menu-item>
+
+        <!-- 用户管理 -->
+        <el-menu-item index="/system/users">
+          <el-icon><User /></el-icon>
+          <span>用户管理</span>
+        </el-menu-item>
+
+        <!-- 角色权限 (带子菜单) -->
+        <el-sub-menu index="system-roles">
+          <template #title>
+            <el-icon><Key /></el-icon>
+            <span>角色权限</span>
+          </template>
+          <el-menu-item index="/system/roles">角色管理</el-menu-item>
+          <el-menu-item index="/system/roles/permissions">权限分配</el-menu-item>
+        </el-sub-menu>
+
+        <!-- 组织架构 -->
+        <el-sub-menu index="system-org">
+          <template #title>
+            <el-icon><Office /></el-icon>
+            <span>组织架构</span>
+          </template>
+          <el-menu-item index="/system/departments">部门管理</el-menu-item>
+          <el-menu-item index="/system/posts">岗位管理</el-menu-item>
+        </el-sub-menu>
+
+        <!-- 菜单管理 -->
+        <el-menu-item index="/system/menus">
+          <el-icon><Menu /></el-icon>
+          <span>菜单管理</span>
+        </el-menu-item>
+
+        <el-divider content-position="right" style="margin: 8px 0" />
+
+        <!-- 系统配置 (带子菜单) -->
+        <el-sub-menu index="system-config">
+          <template #title>
+            <el-icon><Setting /></el-icon>
+            <span>系统配置</span>
+          </template>
+          <el-menu-item index="/system/config/ai">AI服务配置</el-menu-item>
+          <el-menu-item index="/system/config/approval">审批规则配置</el-menu-item>
+          <el-menu-item index="/system/config/file">文件存储配置</el-menu-item>
+          <el-menu-item index="/system/config/notification">通知配置</el-menu-item>
+          <el-menu-item index="/system/config">基础配置</el-menu-item>
+        </el-sub-menu>
+
+        <!-- 操作日志 -->
+        <el-menu-item index="/system/logs">
+          <el-icon><Document /></el-icon>
+          <span>操作日志</span>
+        </el-menu-item>
       </el-sub-menu>
 
       <!-- 流程管理 -->
@@ -88,6 +135,7 @@
         </template>
         <el-menu-item v-if="hasMenuPermission('/workflow')" index="/workflow">流程监控</el-menu-item>
         <el-menu-item v-if="hasMenuPermission('/workflow/designer')" index="/workflow/designer">流程设计器</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/business-flow')" index="/workflow/business-flow">业务流程配置</el-menu-item>
         <el-menu-item v-if="hasMenuPermission('/workflow/permissions')" index="/workflow/permissions">操作级权限设计</el-menu-item>
       </el-sub-menu>
     </el-menu>
@@ -116,7 +164,11 @@ import {
   DArrowLeft,
   DArrowRight,
   DataAnalysis,
-  Operation
+  Operation,
+  User,
+  Key,
+  Office,
+  Menu
 } from '@element-plus/icons-vue'
 
 const route = useRoute()

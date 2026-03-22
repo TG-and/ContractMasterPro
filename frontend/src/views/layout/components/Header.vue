@@ -26,6 +26,27 @@
         </div>
       </el-tooltip>
 
+      <!-- 主题切换下拉菜单 -->
+      <el-dropdown @command="handleThemeChange" trigger="click">
+        <div class="theme-switcher">
+          <el-icon><Sunny /></el-icon>
+          <span class="theme-name">{{ themeStore.currentThemeName }}</span>
+        </div>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="(theme, name) in themeStore.themes"
+              :key="name"
+              :command="name"
+              :class="{ 'active-theme': themeStore.currentThemeName === name }"
+            >
+              <span class="theme-dot" :style="{ background: theme.primary }"></span>
+              <span>{{ theme.name }}</span>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+
       <!-- 用户区域 - 点击头像进入个人中心 -->
       <div class="user-area">
         <!-- 点击头像直接进入个人中心 -->
@@ -48,10 +69,6 @@
                 <el-icon><User /></el-icon>
                 个人中心
               </el-dropdown-item>
-              <el-dropdown-item command="theme">
-                <el-icon><Brush /></el-icon>
-                {{ $t('system.theme') }}
-              </el-dropdown-item>
               <el-dropdown-item divided command="logout">
                 <el-icon><SwitchButton /></el-icon>
                 {{ $t('auth.logout') }}
@@ -65,7 +82,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -76,8 +93,8 @@ import {
   Bell,
   ArrowDown,
   User,
-  Brush,
-  SwitchButton
+  SwitchButton,
+  Sunny
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -139,14 +156,18 @@ const currentPage = computed(() => {
 async function handleCommand(command) {
   if (command === 'logout') {
     await authStore.logout()
+    // 确保状态更新后再导航
+    await nextTick()
     router.push('/login')
-  } else if (command === 'theme') {
-    themeStore.toggleTheme()
-    ElMessage.success('主题切换成功，页面将刷新')
-    setTimeout(() => location.reload(), 500)
   } else if (command === 'profile') {
     router.push('/profile')
   }
+}
+
+// 处理主题切换
+function handleThemeChange(themeName) {
+  themeStore.setTheme(themeName)
+  ElMessage.success(`主题已切换为：${themeName}`)
 }
 
 // 点击头像进入个人中心
@@ -270,5 +291,42 @@ function toggleFullscreen() {
 .user-arrow {
   color: #94a3b8;
   font-size: 12px;
+}
+
+/* 主题切换器 */
+.theme-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+
+.theme-switcher:hover {
+  background: #f1f5f9;
+  color: var(--color-primary);
+}
+
+.theme-name {
+  font-weight: 500;
+}
+
+.theme-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+/* 当前主题高亮 */
+.active-theme {
+  color: var(--color-primary) !important;
+  font-weight: 500;
+  background: var(--color-primary-light) !important;
 }
 </style>

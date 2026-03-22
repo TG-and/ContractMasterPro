@@ -1,15 +1,18 @@
 <template>
-  <div id="app" :class="themeClass">
+  <div id="app" :class="{ dark: themeStore.isDark }">
     <router-view />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { onMounted } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 
 const themeStore = useThemeStore()
-const themeClass = computed(() => themeStore.currentTheme)
+
+onMounted(() => {
+  themeStore.initTheme()
+})
 </script>
 
 <style>
@@ -21,13 +24,5 @@ const themeClass = computed(() => themeStore.currentTheme)
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-.element-plus {
-  --el-color-primary: #135bec;
-}
-
-.ant-design-vue {
-  --ant-primary-color: #1890ff;
 }
 </style>

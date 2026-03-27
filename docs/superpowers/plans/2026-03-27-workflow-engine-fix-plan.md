@@ -226,26 +226,40 @@ git commit -m "feat: 批量加载所有 BPMN 流程文件
 
 **Files:**
 - Create: `backend/src/main/java/com/contract/config/FlowableIdentityInitConfig.java`
-- Read: `backend/src/main/java/com/contract/service/SysUserService.java` (确认 userService.list() 方法)
-- Read: `backend/src/main/java/com/contract/service/SysRoleService.java` (确认 roleService.list() 方法)
+- Read: `backend/src/main/java/com/contract/entity/SysUser.java` (确认字段名)
+- Read: `backend/src/main/java/com/contract/entity/SysRole.java` (确认字段名)
+- Read: `backend/src/main/java/com/contract/repository/SysUserRepository.java` (确认 findAll 方法)
+- Read: `backend/src/main/java/com/contract/repository/SysRoleRepository.java` (确认 findAll 方法)
 
-- [ ] **Step 1: 创建 FlowableIdentityInitConfig.java**
+- [ ] **Step 1: 先读取 SysUser 和 SysRole 实体确认字段名**
+
+```bash
+grep -n "password\|roleId\|role" backend/src/main/java/com/contract/entity/SysUser.java | head -10
+```
+
+根据代码库实际情况：
+- 如果 SysUser 有 `roleId` (单角色)，使用 `roleId`
+- 如果有 `roleIds` (多角色)，使用 `roleIds`
+
+- [ ] **Step 2: 创建 FlowableIdentityInitConfig.java**
 
 ```java
 package com.contract.config;
 
-import com.contract.service.SysRoleService;
-import com.contract.service.SysUserService;
+import com.contract.entity.SysUser;
+import com.contract.entity.SysRole;
+import com.contract.repository.SysUserRepository;
+import com.contract.repository.SysRoleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.idm.api.Group;
-import org.flowable.idm.api.Membership;
-import org.flowable.idm.api.User;
 import org.flowable.idm.api.IdentityService;
+import org.flowable.idm.api.User;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -255,12 +269,13 @@ import java.util.List;
 public class FlowableIdentityInitConfig implements ApplicationListener<ContextRefreshedEvent> {
 
     private final ProcessEngine processEngine;
-    private final SysUserService userService;
-    private final SysRoleService roleService;
+    private final SysUserRepository userRepository;
+    private final SysRoleRepository roleRepository;
 
     @Override
+    @Transactional
     public void onApplicationEvent(ContextRefreshedEvent event) {
-        // 避免重复初始化
+        // 避免重复初始化（根上下文只初始化一次）
         if (event.getApplicationContext().getParent() != null) {
             return;
         }
@@ -268,24 +283,24 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
         IdentityService identityService = processEngine.getIdentityService();
 
         // 同步用户（幂等性：先检查是否存在）
-        List<?> users = userService.list();
-        for (Object userObj : users) {
-            com.contract.entity.SysUser user = (com.contract.entity.SysUser) userObj;
+        List<SysUser> users = userRepository.findAll();
+        for (SysUser user : users) {
             User existing = identityService.createUserQuery()
                     .userId(user.getUsername()).singleResult();
             if (existing == null) {
                 User newUser = identityService.newUser(user.getUsername());
                 newUser.setDisplayName(user.getName());
                 newUser.setEmail(user.getEmail());
-                newUser.setPassword(user.getPassword());
+                // 注意：Flowable 要求设置密码，但系统密码可能是加密存储的
+                // 如果 Flowable 不用于认证，可以设置默认值
+                newUser.setPassword("FLOWABLE_DEFAULT_PASSWORD");
                 identityService.saveUser(newUser);
             }
         }
 
         // 同步角色（幂等性：先检查是否存在）
-        List<?> roles = roleService.list();
-        for (Object roleObj : roles) {
-            com.contract.entity.SysRole role = (com.contract.entity.SysRole) roleObj;
+        List<SysRole> roles = roleRepository.findAll();
+        for (SysRole role : roles) {
             Group existing = identityService.createGroupQuery()
                     .groupCode(role.getCode()).singleResult();
             if (existing == null) {
@@ -297,18 +312,19 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
         }
 
         // 关联用户-角色（幂等性：先检查是否已存在）
-        for (Object userObj : users) {
-            com.contract.entity.SysUser user = (com.contract.entity.SysUser) userObj;
-            List<String> roleCodes = userService.getRoleCodesByUserId(user.getId());
-            for (String roleCode : roleCodes) {
+        // 注意：根据 SysUser 的 roleId 字段类型决定是单角色还是多角色
+        for (SysUser user : users) {
+            if (user.getRoleId() != null) {
+                // 单角色关联
                 List<?> memberships = identityService.createMembershipQuery()
                         .userId(user.getUsername())
-                        .groupId(roleCode)
+                        .groupId(user.getRoleId().toString())
                         .list();
                 if (memberships.isEmpty()) {
-                    identityService.createMembership(user.getUsername(), roleCode);
+                    identityService.createMembership(user.getUsername(), user.getRoleId().toString());
                 }
             }
+            // 如果是多角色，遍历 roleIds 列表添加关联
         }
 
         log.info("Flowable Identity 初始化完成: 用户数={}, 角色数={}", users.size(), roles.size());
@@ -316,21 +332,11 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
 }
 ```
 
-- [ ] **Step 2: 验证 SysUserService 有 list() 方法**
+- [ ] **Step 3: 验证 Repository 有 findAll 方法**
 
 ```bash
-grep -n "list()" backend/src/main/java/com/contract/service/SysUserService.java | head -5
-```
-
-如果没有，需要先确认方法名或创建
-
-- [ ] **Step 3: 验证 SysUserService 有 getRoleCodesByUserId 方法**
-
-如果没有，需要在 SysUserService 中添加：
-```java
-public List<String> getRoleCodesByUserId(Long userId) {
-    // 实现获取用户角色代码列表
-}
+grep -n "findAll" backend/src/main/java/com/contract/repository/SysUserRepository.java
+grep -n "findAll" backend/src/main/java/com/contract/repository/SysRoleRepository.java
 ```
 
 - [ ] **Step 4: 重启后端验证**
@@ -359,6 +365,7 @@ git add backend/src/main/java/com/contract/config/FlowableIdentityInitConfig.jav
 git commit -m "feat: 添加 Flowable Identity 初始化配置
 
 - 实现 ApplicationListener<ContextRefreshedEvent>
+- 使用 Repository 直接查询用户和角色
 - 启动时同步系统用户/角色到 Flowable
 - 使用幂等性检查避免重复创建
 "
@@ -427,6 +434,41 @@ git commit -m "feat: BusinessFlow 增加 processDefinitionKey 字段
 
 ---
 
+## Chunk 4.5: Contract 实体增强（可选）
+
+**Files:**
+- Modify: `backend/src/main/java/com/contract/entity/Contract.java`
+
+**说明：** 如果需要在合同创建时显式指定业务流程配置，添加此字段。如果使用默认业务流程映射，此 Chunk 可以跳过。
+
+- [ ] **Step 1: 读取 Contract.java**
+
+```bash
+head -50 backend/src/main/java/com/contract/entity/Contract.java
+```
+
+- [ ] **Step 2: 添加 businessFlowId 字段**
+
+在适当位置添加：
+```java
+/**
+ * 业务流程配置 ID（可选）
+ * 如果为空，使用业务键对应的默认流程
+ */
+@Column(name = "business_flow_id")
+private Long businessFlowId;
+```
+
+- [ ] **Step 3: 提交**
+
+```bash
+git add backend/src/main/java/com/contract/entity/Contract.java
+git commit -m "feat: Contract 增加 businessFlowId 字段支持显式流程配置
+"
+```
+
+---
+
 ## Chunk 5: FlowableWorkflowService 流程启动增强
 
 **Files:**
@@ -463,9 +505,13 @@ private Map<String, Object> parseJson(String json) {
 
 - [ ] **Step 4: 修改 startProcessInstance 方法**
 
-找到（约第 189-217 行），替换为：
+找到（约第 189-217 行），将其重命名为 `startProcessInstanceByBusinessKey`，并添加新的重载方法：
+
 ```java
-public Map<String, Object> startProcessInstance(String businessKey, Map<String, Object> variables) {
+/**
+ * 根据业务标识启动流程（新增方法）
+ */
+public Map<String, Object> startProcessInstanceByBusinessKey(String businessKey, Map<String, Object> variables) {
     // 1. 根据 businessKey 查询 BusinessFlow 配置
     BusinessFlow businessFlow = businessFlowRepository.findByBusinessKey(businessKey)
             .orElseThrow(() -> new RuntimeException("未找到业务流程配置: " + businessKey));
@@ -491,7 +537,7 @@ public Map<String, Object> startProcessInstance(String businessKey, Map<String, 
         mergedVariables.putAll(variables);
     }
 
-    // 4. 启动流程
+    // 4. 调用原有方法启动流程
     return startProcessInstance(processDefinitionKey, businessKey, mergedVariables);
 }
 ```
@@ -516,9 +562,72 @@ private ObjectMapper objectMapper;
 git add backend/src/main/java/com/contract/service/FlowableWorkflowService.java
 git commit -m "feat: 增强 FlowableWorkflowService 流程启动逻辑
 
+- 新增 startProcessInstanceByBusinessKey 方法
 - 根据 BusinessFlow 配置获取流程定义 Key
 - 合并配置变量和传入变量
 - 支持流程版本管理
+"
+```
+
+---
+
+## Chunk 5.5: FlowableController 批量部署 API
+
+**Files:**
+- Modify: `backend/src/main/java/com/contract/controller/FlowableController.java`
+
+**说明：** 如果需要支持手动触发 BPMN 重新部署，添加此 API。
+
+- [ ] **Step 1: 读取 FlowableController.java**
+
+```bash
+head -80 backend/src/main/java/com/contract/controller/FlowableController.java
+```
+
+- [ ] **Step 2: 添加重新部署接口**
+
+在类中添加：
+```java
+/**
+ * 手动触发 BPMN 文件重新扫描和部署
+ */
+@PostMapping("/redeploy")
+public ResponseEntity<?> redeploy() {
+    try {
+        // 获取 RepositoryService 重新部署
+        RepositoryService repositoryService = processEngine.getRepositoryService();
+
+        // 获取所有 BPMN 文件
+        Resource[] resources = resourceLoader.getResources("classpath:processes/*.bpmn20.xml");
+        for (Resource resource : resources) {
+            String filename = resource.getFilename();
+            if (filename != null) {
+                // 检查是否已部署
+                String key = filename.replace(".bpmn20.xml", "");
+                long count = repositoryService.createProcessDefinitionQuery()
+                        .processDefinitionKey(key).count();
+                if (count == 0) {
+                    repositoryService.createDeployment()
+                            .addClasspathResource("processes/" + filename)
+                            .name("redeploy-" + filename)
+                            .deploy();
+                }
+            }
+        }
+
+        return ResponseEntity.ok().body(Map.of("message", "重新部署完成"));
+    } catch (Exception e) {
+        log.error("重新部署失败", e);
+        return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+    }
+}
+```
+
+- [ ] **Step 3: 提交**
+
+```bash
+git add backend/src/main/java/com/contract/controller/FlowableController.java
+git commit -m "feat: FlowableController 添加 BPMN 重新部署 API
 "
 ```
 

@@ -32,40 +32,41 @@ Vue Flow 内部使用 `shallowRef` 存储节点数据：
 - 节点对象的引用是响应式的
 - 但 `data` 对象的属性变更不会触发视图更新
 
-#### 解决方案
+#### 解决方案（统一方案）
 
-在 `designer.vue` 中，使用 `markRaw` 包裹静态配置对象，并确保属性更新时触发响应：
-
-```javascript
-// 修改前
-const selectedNode = ref(null)
-
-// 修改后
-import { markRaw, triggerRef } from 'vue'
-
-const selectedNode = ref(null)
-
-// 在 handleNodeClick 中深拷贝数据，确保属性修改触发更新
-const handleNodeClick = (event) => {
-  selectedNode.value = JSON.parse(JSON.stringify(event.node))
-  // 或者直接引用并手动触发
-  selectedNode.value = event.node
-}
-```
-
-对于复杂属性（如 `approvers` 数组），使用 `watch` 深度监听并同步回节点：
+采用 **shallowRef + watch 同步** 方案：
 
 ```javascript
-watch(selectedNode, (newVal) => {
-  if (newVal && selectedNode.value) {
-    // 同步属性变更回原始节点
-    const originalNode = nodes.value.find(n => n.id === newVal.id)
+import { ref, watch, shallowRef } from 'vue'
+
+// 使用 shallowRef 存储选中节点，避免深度响应式开销
+const selectedNode = shallowRef(null)
+const nodes = ref([])
+const edges = ref([])
+
+// 监听 selectedNode 变化，同步属性变更回原始节点
+watch(selectedNode, (newNode) => {
+  if (newNode) {
+    const originalNode = nodes.value.find(n => n.id === newNode.id)
     if (originalNode) {
-      originalNode.data = { ...newVal.data }
+      // 同步所有属性变更
+      Object.assign(originalNode.data, newNode.data)
     }
   }
 }, { deep: true })
+
+// 点击节点时创建深拷贝，避免直接修改 Vue Flow 内部状态
+const handleNodeClick = (event) => {
+  selectedNode.value = JSON.parse(JSON.stringify(event.node))
+  selectedEdge.value = null
+}
 ```
+
+**原理说明：**
+1. `shallowRef` 存储选中节点的拷贝
+2. 用户在属性面板修改时，只更新 `selectedNode.value` 的属性
+3. `watch` 深度监听检测到变化后，同步回 `nodes.value` 中的原始节点
+4. `JSON.parse(JSON.stringify())` 确保是独立拷贝，不会干扰 Vue Flow 内部状态
 
 ### 2.2 BPMN 批量自动部署
 
@@ -107,9 +108,27 @@ public SpringProcessEngineConfiguration processEngineConfiguration() {
 
 ### 2.3 业务映射完善
 
-#### BusinessFlow 实体增强
+#### BusinessFlow 实体结构
 
-当前 `BusinessFlow` 已支持基础映射，需要在流程启动时正确查询和使用：
+现有 `BusinessFlow` 实体字段：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `id` | Long | 主键 |
+| `businessKey` | String | 业务标识（唯一），如 `CONTRACT_APPROVAL` |
+| `businessName` | String | 业务名称 |
+| `processDefinitionId` | String | 流程定义 ID（Flowable 生成） |
+| `processDefinitionName` | String | 流程定义名称 |
+| `processDefinitionVersion` | Integer | 流程版本 |
+| `processVariables` | TEXT | JSON 格式的流程变量配置 |
+
+**需要新增字段：**
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `processDefinitionKey` | String | 流程定义 Key（如 `contractApproval`），用于启动流程 |
+
+#### 流程启动增强
 
 ```java
 // FlowableWorkflowService.startProcessInstance() 增强
@@ -118,7 +137,7 @@ public Map<String, Object> startProcessInstance(String businessKey, Map<String, 
     BusinessFlow businessFlow = businessFlowRepository.findByBusinessKey(businessKey)
             .orElseThrow(() -> new RuntimeException("未找到业务流程配置: " + businessKey));
 
-    // 2. 获取流程定义
+    // 2. 获取流程定义（使用 Key 而非 ID，支持版本管理）
     String processDefinitionKey = businessFlow.getProcessDefinitionKey();
     ProcessDefinition processDefinition = getProcessDefinitionByKey(processDefinitionKey);
 
@@ -140,7 +159,7 @@ public Map<String, Object> startProcessInstance(String businessKey, Map<String, 
 
 #### 合同与流程关联
 
-在 `Contract` 实体中增加 `businessFlowId` 字段，标识该合同使用的业务流程配置。
+在 `Contract` 实体中增加 `businessFlowId` 字段（可选），标识该合同使用的业务流程配置。如果不指定，则使用默认业务流程。
 
 ### 2.4 Flowable Identity 初始化
 
@@ -169,27 +188,49 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
     public void onApplicationEvent(ContextRefreshedEvent event) {
         IdentityService identityService = processEngine.getIdentityService();
 
-        // 同步用户
+        // 同步用户（幂等性：先检查是否存在）
         List<SysUser> users = userService.list();
         for (SysUser user : users) {
-            identityService.saveUser(identityService.newUser(user.getUsername()));
+            User existing = identityService.createUserQuery()
+                    .userId(user.getUsername()).singleResult();
+            if (existing == null) {
+                User newUser = identityService.newUser(user.getUsername());
+                newUser.setDisplayName(user.getName());
+                newUser.setEmail(user.getEmail());
+                newUser.setPassword(user.getPassword()); // 实际应用中应加密
+                identityService.saveUser(newUser);
+            }
         }
 
-        // 同步角色
+        // 同步角色（幂等性：先检查是否存在）
         List<SysRole> roles = roleService.list();
         for (SysRole role : roles) {
-            Group group = identityService.newGroup(role.getCode());
-            group.setName(role.getName());
-            identityService.saveGroup(group);
+            Group existing = identityService.createGroupQuery()
+                    .groupCode(role.getCode()).singleResult();
+            if (existing == null) {
+                Group group = identityService.newGroup(role.getCode());
+                group.setName(role.getName());
+                group.setType("assignment");
+                identityService.saveGroup(group);
+            }
         }
 
-        // 关联用户-角色
+        // 关联用户-角色（幂等性：先检查是否已存在）
         for (SysUser user : users) {
             List<String> roleCodes = userService.getRoleCodesByUserId(user.getId());
             for (String roleCode : roleCodes) {
-                identityService.createMembership(user.getUsername(), roleCode);
+                // 检查 Membership 是否已存在
+                List<Membership> memberships = identityService.createMembershipQuery()
+                        .userId(user.getUsername())
+                        .groupId(roleCode)
+                        .list();
+                if (memberships.isEmpty()) {
+                    identityService.createMembership(user.getUsername(), roleCode);
+                }
             }
         }
+
+        log.info("Flowable Identity 初始化完成: 用户数={}, 角色数={}", users.size(), roles.size());
     }
 }
 ```
@@ -229,30 +270,47 @@ ProcessInstance pi = runtimeService.startProcessInstanceByKey(
 
 #### 核心修改
 
+**方案：shallowRef + watch 同步（详细实现）**
+
 ```javascript
 import { ref, watch, shallowRef } from 'vue'
 
-// 使用 shallowRef 存储节点，避免深度响应式开销
+// 1. 使用 shallowRef 存储选中节点
 const selectedNode = shallowRef(null)
+const selectedEdge = ref(null)
+
+// 2. 原有节点数组
 const nodes = ref([])
 const edges = ref([])
 
-// 深度监听 selectedNode 变化，同步回原始节点
+// 3. 深度监听 selectedNode 变化，同步回原始节点
 watch(selectedNode, (newNode) => {
   if (newNode) {
     const originalNode = nodes.value.find(n => n.id === newNode.id)
     if (originalNode) {
-      originalNode.data = { ...newNode.data }
+      // 使用 Object.assign 同步所有属性变更
+      Object.assign(originalNode.data, newNode.data)
     }
   }
 }, { deep: true })
 
-// 点击节点时创建深拷贝
+// 4. 点击节点时创建深拷贝
 const handleNodeClick = (event) => {
   selectedNode.value = JSON.parse(JSON.stringify(event.node))
   selectedEdge.value = null
 }
+
+// 5. 取消选中
+const handlePaneClick = () => {
+  selectedNode.value = null
+  selectedEdge.value = null
+}
 ```
+
+**为什么这样设计：**
+- `shallowRef` 避免 Vue Flow 节点整体被深度响应式化
+- `JSON.parse(JSON.stringify())` 创建独立拷贝，修改不会影响原 Vue Flow 状态
+- `watch` + `Object.assign` 确保属性变更同步回原始节点
 
 ### 3.2 审批节点属性配置
 
@@ -284,27 +342,27 @@ const handleNodeClick = (event) => {
 ### 4.2 测试数据准备
 
 ```sql
--- 测试用户
-INSERT INTO sys_user (username, name, dept_id) VALUES
-('dept_manager', '部门经理', 1),
-('finance_manager', '财务经理', 1),
-('general_manager', '总经理', 1);
+-- 测试用户（假设表结构：id, username, password, name, email, dept_id, status, create_time）
+INSERT INTO sys_user (id, username, password, name, email, dept_id, status) VALUES
+(2, 'dept_manager', '$2a$10$xxx', '部门经理', 'dept@example.com', 1, 1),
+(3, 'finance_manager', '$2a$10$xxx', '财务经理', 'finance@example.com', 1, 1),
+(4, 'general_manager', '$2a$10$xxx', '总经理', 'gm@example.com', 1, 1);
 
--- 测试角色
-INSERT INTO sys_role (code, name) VALUES
-('DEPT_MANAGER', '部门经理'),
-('FINANCE_MANAGER', '财务经理'),
-('GENERAL_MANAGER', '总经理');
+-- 测试角色（假设表结构：id, code, name, description, status）
+INSERT INTO sys_role (id, code, name, description, status) VALUES
+(2, 'DEPT_MANAGER', '部门经理', '部门经理角色', 1),
+(3, 'FINANCE_MANAGER', '财务经理', '财务经理角色', 1),
+(4, 'GENERAL_MANAGER', '总经理', '总经理角色', 1);
 
--- 用户角色关联
+-- 用户角色关联（假设表结构：user_id, role_id）
 INSERT INTO sys_user_role (user_id, role_id) VALUES
 (2, 2),  -- 部门经理
 (3, 3),  -- 财务经理
 (4, 4);  -- 总经理
 
--- 业务流程配置
-INSERT INTO sys_business_flow (business_key, business_name, process_definition_key, status) VALUES
-('CONTRACT_APPROVAL', '合同审批', 'contractApproval', 1);
+-- 业务流程配置（注意：字段名与设计文档保持一致）
+INSERT INTO sys_business_flow (id, business_key, business_name, process_definition_key, status, create_time) VALUES
+(1, 'CONTRACT_APPROVAL', '合同审批', 'contractApproval', 1, NOW());
 ```
 
 ### 4.3 验证命令
@@ -334,13 +392,13 @@ cd backend && mvn spring-boot:run
 
 | 文件 | 修改类型 | 修改内容 |
 |------|---------|---------|
-| `FlowableConfig.java` | 修改 | 批量加载 BPMN 文件 |
-| `FlowableIdentityInitConfig.java` | 新增 | 用户/角色同步 |
-| `FlowableWorkflowService.java` | 修改 | 增强流程启动逻辑 |
-| `BusinessFlow.java` | 修改 | 增加 processDefinitionKey 字段 |
-| `Contract.java` | 修改 | 增加 businessFlowId 字段 |
-| `designer.vue` | 修改 | 修复属性绑定 |
-| `FlowableController.java` | 修改 | 增加批量部署 API |
+| `backend/src/main/java/com/contract/config/FlowableConfig.java` | 修改 | 批量加载 BPMN 文件 |
+| `backend/src/main/java/com/contract/config/FlowableIdentityInitConfig.java` | 新增 | 用户/角色同步（幂等） |
+| `backend/src/main/java/com/contract/service/FlowableWorkflowService.java` | 修改 | 增强流程启动逻辑 |
+| `backend/src/main/java/com/contract/entity/BusinessFlow.java` | 修改 | 增加 processDefinitionKey 字段 |
+| `backend/src/main/java/com/contract/entity/Contract.java` | 修改 | 增加 businessFlowId 字段 |
+| `frontend/src/modules/workflow/views/designer.vue` | 修改 | 修复属性绑定（shallowRef + watch） |
+| `backend/src/main/java/com/contract/controller/FlowableController.java` | 修改 | 增加批量部署 API |
 
 ---
 

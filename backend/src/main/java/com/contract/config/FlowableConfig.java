@@ -26,11 +26,13 @@ public class FlowableConfig {
     @Autowired
     private DataSource dataSource;
 
-    @Autowired
-    private PathMatchingResourcePatternResolver resourcePatternResolver;
+    @Bean
+    public PathMatchingResourcePatternResolver resourcePatternResolver() {
+        return new PathMatchingResourcePatternResolver();
+    }
 
     @Bean
-    public SpringProcessEngineConfiguration processEngineConfiguration() {
+    public SpringProcessEngineConfiguration processEngineConfiguration(PathMatchingResourcePatternResolver resourcePatternResolver) {
         SpringProcessEngineConfiguration config = new SpringProcessEngineConfiguration();
         config.setDataSource(dataSource);
         config.setTransactionManager(new DataSourceTransactionManager(dataSource));

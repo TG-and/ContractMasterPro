@@ -138,20 +138,116 @@
               </el-form-item>
             </template>
 
+            <!-- 网关节点特有配置 -->
+            <template v-if="selectedNode.type === 'gateway'">
+              <el-form-item label="网关类型">
+                <el-select v-model="selectedNode.data.gatewayType" placeholder="请选择网关类型" style="width: 100%">
+                  <el-option value="exclusive" label="排他网关 (Exclusive)" />
+                  <el-option value="parallel" label="并行网关 (Parallel)" />
+                  <el-option value="inclusive" label="包容网关 (Inclusive)" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="网关描述">
+                <el-input
+                  v-model="selectedNode.data.description"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="请输入网关描述"
+                />
+              </el-form-item>
+            </template>
+
             <!-- 条件节点特有配置 -->
             <template v-if="selectedNode.type === 'condition'">
+              <el-form-item label="条件类型">
+                <el-select v-model="selectedNode.data.conditionType" placeholder="请选择条件类型" style="width: 100%">
+                  <el-option value="amount" label="金额条件" />
+                  <el-option value="type" label="类型条件" />
+                  <el-option value="custom" label="自定义条件" />
+                </el-select>
+              </el-form-item>
+
+              <template v-if="selectedNode.data.conditionType === 'amount'">
+                <el-form-item label="金额运算符">
+                  <el-select v-model="selectedNode.data.amountOperator" placeholder="请选择" style="width: 100%">
+                    <el-option value=">" label="大于" />
+                    <el-option value=">=" label="大于等于" />
+                    <el-option value="<" label="小于" />
+                    <el-option value="<=" label="小于等于" />
+                    <el-option value="==" label="等于" />
+                    <el-option value="!=" label="不等于" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="金额阈值">
+                  <el-input-number
+                    v-model="selectedNode.data.amountValue"
+                    :min="0"
+                    :step="10000"
+                    placeholder="金额阈值"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </template>
+
+              <template v-if="selectedNode.data.conditionType === 'type'">
+                <el-form-item label="合同类型">
+                  <el-select v-model="selectedNode.data.contractType" placeholder="请选择合同类型" style="width: 100%">
+                    <el-option value="PURCHASE" label="采购合同" />
+                    <el-option value="SALE" label="销售合同" />
+                    <el-option value="SERVICE" label="服务合同" />
+                  </el-select>
+                </el-form-item>
+              </template>
+
               <el-form-item label="条件表达式">
                 <el-input
                   v-model="selectedNode.data.condition"
                   type="textarea"
                   :rows="3"
-                  placeholder="例如: amount > 10000"
+                  placeholder="例如: amount > 100000"
                 />
               </el-form-item>
               <el-form-item label="条件描述">
                 <el-input
                   v-model="selectedNode.data.description"
                   placeholder="请输入条件描述"
+                />
+              </el-form-item>
+            </template>
+
+            <!-- 开始节点配置 -->
+            <template v-if="selectedNode.type === 'start'">
+              <el-form-item label="开始节点ID">
+                <el-input v-model="selectedNode.data.nodeId" placeholder="开始节点标识" disabled />
+              </el-form-item>
+              <el-form-item label="描述">
+                <el-input
+                  v-model="selectedNode.data.description"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="请输入描述"
+                />
+              </el-form-item>
+            </template>
+
+            <!-- 结束节点配置 -->
+            <template v-if="selectedNode.type === 'end'">
+              <el-form-item label="结束节点ID">
+                <el-input v-model="selectedNode.data.nodeId" placeholder="结束节点标识" disabled />
+              </el-form-item>
+              <el-form-item label="结束结果">
+                <el-select v-model="selectedNode.data.endResult" placeholder="请选择结束结果" style="width: 100%">
+                  <el-option value="approved" label="审批通过" />
+                  <el-option value="rejected" label="审批拒绝" />
+                  <el-option value="cancelled" label="取消" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="描述">
+                <el-input
+                  v-model="selectedNode.data.description"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="请输入描述"
                 />
               </el-form-item>
             </template>
@@ -168,6 +264,56 @@
             <el-form-item label="连线名称">
               <el-input v-model="selectedEdge.label" placeholder="请输入连线名称" />
             </el-form-item>
+            <el-form-item label="条件类型">
+              <el-select v-model="selectedEdge.data.conditionType" placeholder="请选择" style="width: 100%">
+                <el-option value="" label="无条件" />
+                <el-option value="amount" label="金额条件" />
+                <el-option value="type" label="类型条件" />
+                <el-option value="expression" label="表达式" />
+              </el-select>
+            </el-form-item>
+
+            <template v-if="selectedEdge.data.conditionType === 'amount'">
+              <el-form-item label="金额条件">
+                <div style="display: flex; gap: 8px;">
+                  <el-select v-model="selectedEdge.data.amountOperator" style="width: 100px;">
+                    <el-option value=">">大于</el-option>
+                    <el-option value=">=">大于等于</el-option>
+                    <el-option value="<">小于</el-option>
+                    <el-option value="<=">小于等于</el-option>
+                    <el-option value="==">等于</el-option>
+                  </el-select>
+                  <el-input-number
+                    v-model="selectedEdge.data.amountValue"
+                    :min="0"
+                    :step="10000"
+                    style="width: 100%"
+                  />
+                </div>
+              </el-form-item>
+            </template>
+
+            <template v-if="selectedEdge.data.conditionType === 'type'">
+              <el-form-item label="合同类型">
+                <el-select v-model="selectedEdge.data.contractType" placeholder="请选择" style="width: 100%">
+                  <el-option value="PURCHASE" label="采购合同" />
+                  <el-option value="SALE" label="销售合同" />
+                  <el-option value="SERVICE" label="服务合同" />
+                </el-select>
+              </el-form-item>
+            </template>
+
+            <template v-if="selectedEdge.data.conditionType === 'expression'">
+              <el-form-item label="表达式">
+                <el-input
+                  v-model="selectedEdge.data.condition"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="${amount > 100000}"
+                />
+              </el-form-item>
+            </template>
+
             <el-form-item>
               <el-button type="danger" @click="handleDeleteEdge">删除连线</el-button>
             </el-form-item>
@@ -313,6 +459,17 @@ watch(selectedNode, (newNode) => {
   }
 }, { deep: true })
 
+// 深度监听 selectedEdge 变化，同步属性变更回原始连线
+watch(selectedEdge, (newEdge) => {
+  if (newEdge) {
+    const originalEdge = edges.value.find(e => e.id === newEdge.id)
+    if (originalEdge) {
+      originalEdge.label = newEdge.label
+      originalEdge.data = { ...newEdge.data }
+    }
+  }
+}, { deep: true })
+
 // 初始化流程
 onMounted(async () => {
   // 生成流程Key
@@ -431,20 +588,68 @@ const handleDrop = (event) => {
       y: event.offsetY
     })
 
-    const newNode = {
-      id: `${nodeType.type}-${Date.now()}`,
+    // 根据节点类型设置不同的默认数据
+    let nodeData = {
+      label: nodeType.defaultLabel,
       type: nodeType.type,
-      position,
-      data: {
-        label: nodeType.defaultLabel,
-        type: nodeType.type,
+      description: ''
+    }
+
+    // 审批节点
+    if (['approval', 'counterSign', 'orSign'].includes(nodeType.type)) {
+      nodeData = {
+        ...nodeData,
         approverType: 'user',
         approvers: [],
         roles: [],
         deadline: 3,
-        condition: '',
-        description: ''
+        condition: ''
       }
+    }
+
+    // 网关节点
+    if (nodeType.type === 'gateway') {
+      nodeData = {
+        ...nodeData,
+        gatewayType: 'exclusive',
+        condition: ''
+      }
+    }
+
+    // 条件节点
+    if (nodeType.type === 'condition') {
+      nodeData = {
+        ...nodeData,
+        conditionType: 'amount',
+        amountOperator: '>',
+        amountValue: 100000,
+        contractType: '',
+        condition: ''
+      }
+    }
+
+    // 开始节点
+    if (nodeType.type === 'start') {
+      nodeData = {
+        ...nodeData,
+        nodeId: 'start'
+      }
+    }
+
+    // 结束节点
+    if (nodeType.type === 'end') {
+      nodeData = {
+        ...nodeData,
+        nodeId: 'end',
+        endResult: 'approved'
+      }
+    }
+
+    const newNode = {
+      id: `${nodeType.type}-${Date.now()}`,
+      type: nodeType.type,
+      position,
+      data: nodeData
     }
 
     nodes.value = [...nodes.value, newNode]
@@ -459,7 +664,7 @@ const handleNodeClick = (event) => {
 
 // 点击连线
 const handleEdgeClick = (event) => {
-  selectedEdge.value = event.edge
+  selectedEdge.value = JSON.parse(JSON.stringify(event.edge))
   selectedNode.value = null
 }
 

@@ -65,6 +65,43 @@
 - 展示形式：只读文本，自动生成
 - 规则来源：从系统配置读取编号生成规则
 
+### 审批流程配置
+
+**背景：** 不同类型的合同可能需要不同的审批流程，需要建立映射关系。
+
+**流程配置页面：** `/system/config/approval`（已存在于侧边栏）
+
+**配置内容：**
+
+| 合同类型 | 审批流程名称 | 流程定义Key | 状态 |
+|---------|------------|------------|------|
+| 服务合同 | 通用合同审批 | contract_approval | 已配置 |
+| 采购合同 | 采购合同审批 | purchase_approval | 已配置 |
+| 租赁合同 | - | 未配置 |
+
+
+**API设计：**
+
+```
+# 获取所有流程定义（供选择）
+GET /api/workflow/process-definitions
+
+# 获取合同类型与审批流程的映射
+GET /api/workflow/type-mapping
+
+# 设置映射关系
+POST /api/workflow/type-mapping
+{
+  "contractType": "服务合同",
+  "processDefinitionKey": "contract_approval"
+}
+
+# 提交合同时查找对应流程并启动
+POST /api/contracts/{id}/submit
+→ 后端根据合同类型查找映射的流程定义
+→ 启动流程实例，businessKey = 合同ID
+```
+
 ---
 
 ## 功能详情
@@ -106,11 +143,21 @@
 - 甲乙双方：必填
 - 金额：必填
 - 签署日期：必填
-- 到期日期：必填（可选，但建议验证）
+- 到期日期：必填
 
 **行为：**
-- 校验通过 → 状态变为 `pending`，跳转回合同库
-- 校验失败 → 提示具体缺失字段，留在页面
+1. 校验必填字段
+2. 校验失败 → 提示具体缺失字段，留在页面
+3. 校验通过 → 调用后端API `POST /api/contracts/{id}/submit`
+4. 后端根据合同类型查找对应的审批流程：
+   - 查找"合同类型 → 审批流程"映射表
+   - 如果未配置，提示用户"请先在系统配置中配置[XX类型]的审批流程"
+5. 找到对应流程后：
+   - 启动Flowable流程实例
+   - businessKey = 合同ID
+   - 合同状态变为 `pending`
+   - 返回流程实例ID
+6. 跳转回合同库
 
 ### 4. Word附件上传 + AI识别
 
@@ -214,10 +261,24 @@ Content-Type: application/json
 }
 ```
 
-### 提交审批
+### 提交审批（启动审批流程）
 
 ```
 POST /api/contracts/{id}/submit
+```
+
+**行为：**
+- 后端根据合同类型查找对应的审批流程定义
+- 启动Flowable流程实例，businessKey = 合同ID
+- 返回流程实例ID
+
+**响应：**
+```json
+{
+  "success": true,
+  "processInstanceId": "流程实例ID",
+  "message": "审批流程已启动"
+}
 ```
 
 ### 上传Word附件

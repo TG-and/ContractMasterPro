@@ -1,7 +1,11 @@
 package com.contract.service;
 
+import com.contract.entity.BusinessFlow;
 import com.contract.entity.Contract;
+import com.contract.repository.BusinessFlowRepository;
 import com.contract.repository.ContractRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.HistoryService;
@@ -44,6 +48,12 @@ public class FlowableWorkflowService {
     private final TaskService taskService;
     private final HistoryService historyService;
     private final ContractRepository contractRepository;
+
+    @Autowired
+    private BusinessFlowRepository businessFlowRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     // ==================== 流程定义管理 ====================
 
@@ -236,6 +246,34 @@ public class FlowableWorkflowService {
         }
 
         return convertProcessInstance(processInstance);
+    }
+
+    /**
+     * 根据业务标识启动流程（新增方法）
+     */
+    public Map<String, Object> startProcessInstanceByBusinessKey(String businessKey, Map<String, Object> variables) {
+        // 1. 根据 businessKey 查询 BusinessFlow 配置
+        BusinessFlow businessFlow = businessFlowRepository.findByBusinessKey(businessKey)
+                .orElseThrow(() -> new RuntimeException("未找到业务流程配置: " + businessKey));
+
+        // 2. 获取流程定义 Key
+        String processDefinitionKey = businessFlow.getProcessDefinitionKey();
+        if (processDefinitionKey == null || processDefinitionKey.isEmpty()) {
+            throw new RuntimeException("业务流程未配置流程定义 Key: " + businessKey);
+        }
+
+        // 3. 合并流程变量（配置变量 + 传入变量）
+        Map<String, Object> mergedVariables = new HashMap<>();
+        if (businessFlow.getProcessVariables() != null) {
+            Map<String, Object> configVars = parseJson(businessFlow.getProcessVariables());
+            mergedVariables.putAll(configVars);
+        }
+        if (variables != null) {
+            mergedVariables.putAll(variables);
+        }
+
+        // 4. 调用原有方法启动流程
+        return startProcessInstance(processDefinitionKey, businessKey, mergedVariables);
     }
 
     /**
@@ -1016,6 +1054,18 @@ public class FlowableWorkflowService {
     }
 
     // ==================== 私有方法 ====================
+
+    private Map<String, Object> parseJson(String json) {
+        if (json == null || json.isEmpty()) {
+            return new HashMap<>();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            log.warn("JSON 解析失败: {}", e.getMessage());
+            return new HashMap<>();
+        }
+    }
 
     private void updateContractStatus(Long contractId, String status) {
         Optional<Contract> contractOpt = contractRepository.findById(contractId);

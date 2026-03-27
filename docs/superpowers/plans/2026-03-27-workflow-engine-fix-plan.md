@@ -289,7 +289,7 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
                     .userId(user.getUsername()).singleResult();
             if (existing == null) {
                 User newUser = identityService.newUser(user.getUsername());
-                newUser.setDisplayName(user.getName());
+                newUser.setDisplayName(user.getRealName());  // 注意：SysUser 字段是 realName
                 newUser.setEmail(user.getEmail());
                 // 注意：Flowable 要求设置密码，但系统密码可能是加密存储的
                 // 如果 Flowable 不用于认证，可以设置默认值

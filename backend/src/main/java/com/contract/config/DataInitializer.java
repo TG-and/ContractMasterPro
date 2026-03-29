@@ -1,0 +1,643 @@
+package com.contract.config;
+
+import com.contract.entity.*;
+import com.contract.repository.*;
+import com.contract.repository.ContractRepository;
+import com.contract.repository.SysDictTypeRepository;
+import com.contract.repository.SysDictDataRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * 数据初始化器 - 应用启动时创建默认数据
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+@Order(100) // 先执行数据初始化
+public class DataInitializer implements CommandLineRunner {
+
+    private final UserRepository userRepository;
+    private final SysRoleRepository sysRoleRepository;
+    private final SysMenuRepository sysMenuRepository;
+    private final SysRoleMenuRepository sysRoleMenuRepository;
+    private final ContractRepository contractRepository;
+    private final SysDictTypeRepository dictTypeRepository;
+    private final SysDictDataRepository dictDataRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public void run(String... args) {
+        // 初始化角色
+        initRoles();
+
+        // 初始化菜单
+        initMenus();
+
+        // 初始化用户
+        initUsers();
+
+        // 初始化角色菜单权限
+        initRoleMenus();
+
+        // 初始化合同数据
+        initContracts();
+
+        // 初始化字典数据
+        initDictTypes();
+
+        log.info("数据初始化完成");
+    }
+
+    private void initRoles() {
+        if (sysRoleRepository.count() == 0) {
+            // 管理员角色
+            SysRole admin = new SysRole();
+            admin.setName("管理员");
+            admin.setCode("admin");
+            admin.setDescription("系统管理员，拥有所有权限");
+            admin.setStatus(1);
+            sysRoleRepository.save(admin);
+
+            // 法务角色
+            SysRole legal = new SysRole();
+            legal.setName("法务");
+            legal.setCode("legal");
+            legal.setDescription("法务人员，负责合同审核");
+            legal.setStatus(1);
+            sysRoleRepository.save(legal);
+
+            // 业务角色
+            SysRole business = new SysRole();
+            business.setName("业务");
+            business.setCode("business");
+            business.setDescription("业务人员，可以创建和查看合同");
+            business.setStatus(1);
+            sysRoleRepository.save(business);
+
+            // 财务角色
+            SysRole finance = new SysRole();
+            finance.setName("财务");
+            finance.setCode("finance");
+            finance.setDescription("财务人员，负责合同金额审核");
+            finance.setStatus(1);
+            sysRoleRepository.save(finance);
+
+            log.info("默认角色已创建: admin, legal, business, finance");
+        }
+    }
+
+    private void initMenus() {
+        if (sysMenuRepository.count() == 0) {
+            // 1. 工作台
+            SysMenu dashboard = new SysMenu();
+            dashboard.setName("工作台");
+            dashboard.setPath("/dashboard");
+            dashboard.setIcon("DashboardOutlined");
+            dashboard.setType("page");
+            dashboard.setSort(1);
+            dashboard.setParentId(0L);
+            dashboard.setPermission("dashboard:view");
+            sysMenuRepository.save(dashboard);
+
+            // 2. 合同库
+            SysMenu contracts = new SysMenu();
+            contracts.setName("合同库");
+            contracts.setPath("/contracts");
+            contracts.setIcon("FileTextOutlined");
+            contracts.setType("page");
+            contracts.setSort(2);
+            contracts.setParentId(0L);
+            contracts.setPermission("contract:view");
+            sysMenuRepository.save(contracts);
+
+            // 2.1 合同库子按钮
+            addButtonMenus(contracts.getId(), "contract");
+
+            // 3. 合同模板
+            SysMenu templates = new SysMenu();
+            templates.setName("合同模板");
+            templates.setPath("/templates");
+            templates.setIcon("CopyOutlined");
+            templates.setType("page");
+            templates.setSort(3);
+            templates.setParentId(0L);
+            templates.setPermission("template:view");
+            sysMenuRepository.save(templates);
+
+            // 3.1 合同模板子按钮
+            addButtonMenus(templates.getId(), "template");
+
+            // 4. 审批中心
+            SysMenu approval = new SysMenu();
+            approval.setName("审批中心");
+            approval.setPath("/approval");
+            approval.setIcon("CheckCircleOutlined");
+            approval.setType("page");
+            approval.setSort(4);
+            approval.setParentId(0L);
+            approval.setPermission("approval:view");
+            sysMenuRepository.save(approval);
+
+            // 4.1 审批中心子按钮
+            addButtonMenus(approval.getId(), "approval");
+
+            // 5. AI助手
+            SysMenu ai = new SysMenu();
+            ai.setName("AI助手");
+            ai.setPath("/ai");
+            ai.setIcon("RobotOutlined");
+            ai.setType("page");
+            ai.setSort(5);
+            ai.setParentId(0L);
+            ai.setPermission("ai:view");
+            sysMenuRepository.save(ai);
+
+            // 6. 统计报表
+            SysMenu reports = new SysMenu();
+            reports.setName("统计报表");
+            reports.setPath("/reports");
+            reports.setIcon("BarChartOutlined");
+            reports.setType("page");
+            reports.setSort(6);
+            reports.setParentId(0L);
+            reports.setPermission("report:view");
+            sysMenuRepository.save(reports);
+
+            // 7. 系统管理
+            SysMenu system = new SysMenu();
+            system.setName("系统管理");
+            system.setPath("/system");
+            system.setIcon("SettingOutlined");
+            system.setType("page");
+            system.setSort(7);
+            system.setParentId(0L);
+            system.setPermission("system:view");
+            sysMenuRepository.save(system);
+
+            // 7.1 用户管理
+            SysMenu users = new SysMenu();
+            users.setName("用户管理");
+            users.setPath("/system/users");
+            users.setIcon("UserOutlined");
+            users.setType("page");
+            users.setPermission("system:user");
+            users.setParentId(system.getId());
+            users.setSort(1);
+            sysMenuRepository.save(users);
+
+            // 7.2 角色管理
+            SysMenu roles = new SysMenu();
+            roles.setName("角色管理");
+            roles.setPath("/system/roles");
+            roles.setIcon("TeamOutlined");
+            roles.setType("page");
+            roles.setPermission("system:role");
+            roles.setParentId(system.getId());
+            roles.setSort(2);
+            sysMenuRepository.save(roles);
+
+            // 7.3 菜单管理
+            SysMenu menus = new SysMenu();
+            menus.setName("菜单管理");
+            menus.setPath("/system/menus");
+            menus.setIcon("MenuOutlined");
+            menus.setType("page");
+            menus.setPermission("system:menu");
+            menus.setParentId(system.getId());
+            menus.setSort(3);
+            sysMenuRepository.save(menus);
+
+            // 7.4 流程管理
+            SysMenu workflows = new SysMenu();
+            workflows.setName("流程管理");
+            workflows.setPath("/system/workflows");
+            workflows.setIcon("FlowChartOutlined");
+            workflows.setType("page");
+            workflows.setPermission("system:workflow");
+            workflows.setParentId(system.getId());
+            workflows.setSort(4);
+            sysMenuRepository.save(workflows);
+
+            log.info("默认菜单已创建");
+        }
+    }
+
+    /**
+     * 添加按钮类菜单
+     */
+    private void addButtonMenus(Long parentId, String prefix) {
+        // 新增按钮
+        SysMenu addBtn = new SysMenu();
+        addBtn.setName("新增");
+        addBtn.setPath(parentId + "/add");
+        addBtn.setType("button");
+        addBtn.setPermission(prefix + ":add");
+        addBtn.setParentId(parentId);
+        addBtn.setSort(1);
+        sysMenuRepository.save(addBtn);
+
+        // 编辑按钮
+        SysMenu editBtn = new SysMenu();
+        editBtn.setName("编辑");
+        editBtn.setPath(parentId + "/edit");
+        editBtn.setType("button");
+        editBtn.setPermission(prefix + ":edit");
+        editBtn.setParentId(parentId);
+        editBtn.setSort(2);
+        sysMenuRepository.save(editBtn);
+
+        // 删除按钮
+        SysMenu deleteBtn = new SysMenu();
+        deleteBtn.setName("删除");
+        deleteBtn.setPath(parentId + "/delete");
+        deleteBtn.setType("button");
+        deleteBtn.setPermission(prefix + ":delete");
+        deleteBtn.setParentId(parentId);
+        deleteBtn.setSort(3);
+        sysMenuRepository.save(deleteBtn);
+
+        // 详情按钮
+        SysMenu detailBtn = new SysMenu();
+        detailBtn.setName("详情");
+        detailBtn.setPath(parentId + "/detail");
+        detailBtn.setType("button");
+        detailBtn.setPermission(prefix + ":detail");
+        detailBtn.setParentId(parentId);
+        detailBtn.setSort(4);
+        sysMenuRepository.save(detailBtn);
+
+        // 导出按钮
+        SysMenu exportBtn = new SysMenu();
+        exportBtn.setName("导出");
+        exportBtn.setPath(parentId + "/export");
+        exportBtn.setType("button");
+        exportBtn.setPermission(prefix + ":export");
+        exportBtn.setParentId(parentId);
+        exportBtn.setSort(5);
+        sysMenuRepository.save(exportBtn);
+
+        // 导入按钮
+        SysMenu importBtn = new SysMenu();
+        importBtn.setName("导入");
+        importBtn.setPath(parentId + "/import");
+        importBtn.setType("button");
+        importBtn.setPermission(prefix + ":import");
+        importBtn.setParentId(parentId);
+        importBtn.setSort(6);
+        sysMenuRepository.save(importBtn);
+    }
+
+    private void initUsers() {
+        if (userRepository.count() == 0) {
+            // 获取角色ID
+            Long adminRoleId = sysRoleRepository.findByCode("admin").map(SysRole::getId).orElse(1L);
+            Long legalRoleId = sysRoleRepository.findByCode("legal").map(SysRole::getId).orElse(2L);
+            Long businessRoleId = sysRoleRepository.findByCode("business").map(SysRole::getId).orElse(3L);
+            Long financeRoleId = sysRoleRepository.findByCode("finance").map(SysRole::getId).orElse(4L);
+
+            // 1. 创建管理员账号
+            SysUser admin = new SysUser();
+            admin.setUsername("admin");
+            admin.setPasswordHash(passwordEncoder.encode("admin123"));
+            admin.setRealName("系统管理员");
+            admin.setEmail("admin@company.com");
+            admin.setMobile("13800138000");
+            admin.setStatus(1);
+            admin.setRoleId(adminRoleId);
+            admin.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=admin");
+            userRepository.save(admin);
+
+            // 2. 创建法务人员账号
+            SysUser legal = new SysUser();
+            legal.setUsername("legal");
+            legal.setPasswordHash(passwordEncoder.encode("legal123"));
+            legal.setRealName("法务专员");
+            legal.setEmail("legal@company.com");
+            legal.setMobile("13800138001");
+            legal.setStatus(1);
+            legal.setRoleId(legalRoleId);
+            legal.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=legal");
+            userRepository.save(legal);
+
+            // 3. 创建业务人员账号
+            SysUser business = new SysUser();
+            business.setUsername("business");
+            business.setPasswordHash(passwordEncoder.encode("business123"));
+            business.setRealName("业务经理");
+            business.setEmail("business@company.com");
+            business.setMobile("13800138002");
+            business.setStatus(1);
+            business.setRoleId(businessRoleId);
+            business.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=business");
+            userRepository.save(business);
+
+            // 4. 创建财务人员账号
+            SysUser finance = new SysUser();
+            finance.setUsername("finance");
+            finance.setPasswordHash(passwordEncoder.encode("finance123"));
+            finance.setRealName("财务专员");
+            finance.setEmail("finance@company.com");
+            finance.setMobile("13800138003");
+            finance.setStatus(1);
+            finance.setRoleId(financeRoleId);
+            finance.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=finance");
+            userRepository.save(finance);
+
+            // 5. 创建普通员工账号（业务角色）
+            SysUser employee = new SysUser();
+            employee.setUsername("zhangsan");
+            employee.setPasswordHash(passwordEncoder.encode("123456"));
+            employee.setRealName("张三");
+            employee.setEmail("zhangsan@company.com");
+            employee.setMobile("13800138004");
+            employee.setStatus(1);
+            employee.setRoleId(businessRoleId);
+            employee.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=zhangsan");
+            userRepository.save(employee);
+
+            // 6. 创建部门经理账号（业务角色）
+            SysUser manager = new SysUser();
+            manager.setUsername("manager");
+            manager.setPasswordHash(passwordEncoder.encode("123456"));
+            manager.setRealName("李经理");
+            manager.setEmail("manager@company.com");
+            manager.setMobile("13800138005");
+            manager.setStatus(1);
+            manager.setRoleId(businessRoleId);
+            manager.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=manager");
+            userRepository.save(manager);
+
+            log.info("默认用户已创建: admin, legal, business, finance, zhangsan, manager");
+        }
+    }
+
+    private void initRoleMenus() {
+        // 如果角色菜单关系为空，则初始化
+        if (sysRoleMenuRepository.count() == 0) {
+            // 获取所有菜单
+            List<SysMenu> allMenus = sysMenuRepository.findAll();
+
+            // 管理员角色拥有所有菜单权限
+            SysRole adminRole = sysRoleRepository.findByCode("admin").orElse(null);
+            if (adminRole != null) {
+                for (SysMenu menu : allMenus) {
+                    SysRoleMenu rm = new SysRoleMenu();
+                    rm.setRoleId(adminRole.getId());
+                    rm.setMenuId(menu.getId());
+                    rm.setPermissions("[\"view\", \"add\", \"edit\", \"delete\"]");
+                    sysRoleMenuRepository.save(rm);
+                }
+            }
+
+            // 法务角色拥有审批、AI助手等权限
+            SysRole legalRole = sysRoleRepository.findByCode("legal").orElse(null);
+            if (legalRole != null) {
+                // 合同库查看
+                addRoleMenu(legalRole.getId(), allMenus, "合同库", "[\"view\", \"detail\", \"export\"]");
+                // 审批中心
+                addRoleMenu(legalRole.getId(), allMenus, "审批中心", "[\"view\", \"add\", \"edit\"]");
+                // AI助手
+                addRoleMenu(legalRole.getId(), allMenus, "AI助手", "[\"view\"]");
+                // 统计报表
+                addRoleMenu(legalRole.getId(), allMenus, "统计报表", "[\"view\", \"export\"]");
+            }
+
+            // 业务角色拥有合同库、模板等权限
+            SysRole businessRole = sysRoleRepository.findByCode("business").orElse(null);
+            if (businessRole != null) {
+                // 工作台
+                addRoleMenu(businessRole.getId(), allMenus, "工作台", "[\"view\"]");
+                // 合同库
+                addRoleMenu(businessRole.getId(), allMenus, "合同库", "[\"view\", \"add\", \"edit\", \"detail\", \"export\"]");
+                // 合同模板
+                addRoleMenu(businessRole.getId(), allMenus, "合同模板", "[\"view\", \"detail\"]");
+                // 审批中心
+                addRoleMenu(businessRole.getId(), allMenus, "审批中心", "[\"view\"]");
+            }
+
+            // 财务角色
+            SysRole financeRole = sysRoleRepository.findByCode("finance").orElse(null);
+            if (financeRole != null) {
+                // 工作台
+                addRoleMenu(financeRole.getId(), allMenus, "工作台", "[\"view\"]");
+                // 合同库
+                addRoleMenu(financeRole.getId(), allMenus, "合同库", "[\"view\", \"detail\", \"export\"]");
+                // 审批中心
+                addRoleMenu(financeRole.getId(), allMenus, "审批中心", "[\"view\", \"add\", \"edit\"]");
+                // 统计报表
+                addRoleMenu(financeRole.getId(), allMenus, "统计报表", "[\"view\", \"export\"]");
+            }
+
+            log.info("角色菜单权限已初始化");
+        }
+    }
+
+    /**
+     * 为角色添加菜单权限
+     */
+    private void addRoleMenu(Long roleId, List<SysMenu> menus, String menuName, String permissions) {
+        for (SysMenu menu : menus) {
+            if (menuName.equals(menu.getName())) {
+                SysRoleMenu rm = new SysRoleMenu();
+                rm.setRoleId(roleId);
+                rm.setMenuId(menu.getId());
+                rm.setPermissions(permissions);
+                sysRoleMenuRepository.save(rm);
+                break;
+            }
+        }
+    }
+
+    private void initContracts() {
+        if (contractRepository.count() == 0) {
+            // 采购合同
+            Contract c1 = new Contract();
+            c1.setContractNo("CTR-20260315001");
+            c1.setTitle("办公设备采购合同");
+            c1.setType("采购合同");
+            c1.setStatus("approved");
+            c1.setPartyA("ABC科技有限公司");
+            c1.setPartyB("XYZ办公设备供应商");
+            c1.setAmount(new BigDecimal("158000.00"));
+            c1.setCurrency("CNY");
+            c1.setStartDate(LocalDate.of(2026, 1, 1));
+            c1.setEndDate(LocalDate.of(2026, 12, 31));
+            c1.setCreatedBy(1L);
+            contractRepository.save(c1);
+
+            // 服务合同
+            Contract c2 = new Contract();
+            c2.setContractNo("CTR-20260315002");
+            c2.setTitle("软件开发服务合同");
+            c2.setType("服务合同");
+            c2.setStatus("pending");
+            c2.setPartyA("ABC科技有限公司");
+            c2.setPartyB("DEF软件开发公司");
+            c2.setAmount(new BigDecimal("500000.00"));
+            c2.setCurrency("CNY");
+            c2.setStartDate(LocalDate.of(2026, 2, 1));
+            c2.setEndDate(LocalDate.of(2026, 12, 31));
+            c2.setCreatedBy(1L);
+            contractRepository.save(c2);
+
+            // 租赁合同
+            Contract c3 = new Contract();
+            c3.setContractNo("CTR-20260315003");
+            c3.setTitle("办公楼租赁合同");
+            c3.setType("租赁合同");
+            c3.setStatus("draft");
+            c3.setPartyA("ABC科技有限公司");
+            c3.setPartyB("房地产管理公司");
+            c3.setAmount(new BigDecimal("1200000.00"));
+            c3.setCurrency("CNY");
+            c3.setStartDate(LocalDate.of(2026, 3, 1));
+            c3.setEndDate(LocalDate.of(2028, 2, 28));
+            c3.setCreatedBy(1L);
+            contractRepository.save(c3);
+
+            // 劳动合同
+            Contract c4 = new Contract();
+            c4.setContractNo("CTR-20260315004");
+            c4.setTitle("员工劳动合同");
+            c4.setType("劳动合同");
+            c4.setStatus("approved");
+            c4.setPartyA("ABC科技有限公司");
+            c4.setPartyB("张三");
+            c4.setAmount(new BigDecimal("120000.00"));
+            c4.setCurrency("CNY");
+            c4.setStartDate(LocalDate.of(2026, 1, 1));
+            c4.setEndDate(LocalDate.of(2027, 12, 31));
+            c4.setCreatedBy(1L);
+            contractRepository.save(c4);
+
+            // 云服务合同
+            Contract c5 = new Contract();
+            c5.setContractNo("CTR-20260315005");
+            c5.setTitle("云服务采购合同");
+            c5.setType("服务合同");
+            c5.setStatus("reviewing");
+            c5.setPartyA("ABC科技有限公司");
+            c5.setPartyB("阿里云服务商");
+            c5.setAmount(new BigDecimal("360000.00"));
+            c5.setCurrency("CNY");
+            c5.setStartDate(LocalDate.of(2026, 4, 1));
+            c5.setEndDate(LocalDate.of(2027, 3, 31));
+            c5.setCreatedBy(1L);
+            contractRepository.save(c5);
+
+            // 采购合同2
+            Contract c6 = new Contract();
+            c6.setContractNo("CTR-20260315006");
+            c6.setTitle("办公家具采购合同");
+            c6.setType("采购合同");
+            c6.setStatus("approved");
+            c6.setPartyA("ABC科技有限公司");
+            c6.setPartyB("家具城供应商");
+            c6.setAmount(new BigDecimal("85000.00"));
+            c6.setCurrency("CNY");
+            c6.setStartDate(LocalDate.of(2026, 1, 15));
+            c6.setEndDate(LocalDate.of(2026, 12, 31));
+            c6.setCreatedBy(1L);
+            contractRepository.save(c6);
+
+            // 咨询合同
+            Contract c7 = new Contract();
+            c7.setContractNo("CTR-20260315007");
+            c7.setTitle("管理咨询合同");
+            c7.setType("服务合同");
+            c7.setStatus("pending");
+            c7.setPartyA("ABC科技有限公司");
+            c7.setPartyB("管理咨询公司");
+            c7.setAmount(new BigDecimal("200000.00"));
+            c7.setCurrency("CNY");
+            c7.setStartDate(LocalDate.of(2026, 3, 1));
+            c7.setEndDate(LocalDate.of(2026, 8, 31));
+            c7.setCreatedBy(1L);
+            contractRepository.save(c7);
+
+            // 维保合同
+            Contract c8 = new Contract();
+            c8.setContractNo("CTR-20260315008");
+            c8.setTitle("设备维护保养合同");
+            c8.setType("服务合同");
+            c8.setStatus("draft");
+            c8.setPartyA("ABC科技有限公司");
+            c8.setPartyB("设备维护公司");
+            c8.setAmount(new BigDecimal("50000.00"));
+            c8.setCurrency("CNY");
+            c8.setStartDate(LocalDate.of(2026, 4, 1));
+            c8.setEndDate(LocalDate.of(2027, 3, 31));
+            c8.setCreatedBy(1L);
+            contractRepository.save(c8);
+
+            log.info("默认合同数据已创建: 8个合同");
+        }
+    }
+
+    private void initDictTypes() {
+        if (dictTypeRepository.count() == 0) {
+            // Contract type dict
+            SysDictType contractType = new SysDictType();
+            contractType.setName("合同类型");
+            contractType.setCode("contract_type");
+            contractType.setStatus(1);
+            contractType = dictTypeRepository.save(contractType);
+
+            // Contract status dict
+            SysDictType contractStatus = new SysDictType();
+            contractStatus.setName("合同状态");
+            contractStatus.setCode("contract_status");
+            contractStatus.setStatus(1);
+            contractStatus = dictTypeRepository.save(contractStatus);
+
+            // Initialize contract type data
+            String[][] contractTypeData = {
+                {"采购合同", "purchase"},
+                {"服务合同", "service"},
+                {"租赁合同", "lease"},
+                {"劳动合同", "labor"}
+            };
+            for (int i = 0; i < contractTypeData.length; i++) {
+                SysDictData data = new SysDictData();
+                data.setDictId(contractType.getId());
+                data.setLabel(contractTypeData[i][0]);
+                data.setValue(contractTypeData[i][1]);
+                data.setSort(i + 1);
+                data.setStatus(1);
+                dictDataRepository.save(data);
+            }
+
+            // Initialize contract status data
+            String[][] contractStatusData = {
+                {"草稿", "draft"},
+                {"待审核", "pending"},
+                {"审核中", "reviewing"},
+                {"已批准", "approved"},
+                {"已拒绝", "rejected"},
+                {"已终止", "terminated"}
+            };
+            for (int i = 0; i < contractStatusData.length; i++) {
+                SysDictData data = new SysDictData();
+                data.setDictId(contractStatus.getId());
+                data.setLabel(contractStatusData[i][0]);
+                data.setValue(contractStatusData[i][1]);
+                data.setSort(i + 1);
+                data.setStatus(1);
+                dictDataRepository.save(data);
+            }
+
+            log.info("默认字典数据已创建: contract_type, contract_status");
+        }
+    }
+}

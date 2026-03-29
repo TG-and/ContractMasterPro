@@ -884,10 +884,11 @@ public class FlowableWorkflowService {
 
                 // 添加条件表达式
                 Map<String, Object> data = (Map<String, Object>) edge.get("data");
-                if (data != null && data.containsKey("condition")) {
-                    String condition = (String) data.get("condition");
-                    if (condition != null && !condition.isEmpty()) {
-                        xml.append(">\n      <conditionExpression xsi:type=\"tFormalExpression\">${").append(condition).append("}</conditionExpression>\n    </sequenceFlow>\n");
+                if (data != null && data.get("conditionType") != null) {
+                    String conditionType = (String) data.get("conditionType");
+                    if (conditionType != null && !conditionType.isEmpty()) {
+                        String conditionExpr = buildConditionExpression(data);
+                        xml.append(">\n      <conditionExpression xsi:type=\"tFormalExpression\">").append(conditionExpr).append("</conditionExpression>\n    </sequenceFlow>\n");
                         continue;
                     }
                 }
@@ -1195,5 +1196,84 @@ public class FlowableWorkflowService {
         map.put("tenantId", hti.getTenantId());
         map.put("deleteReason", hti.getDeleteReason());
         return map;
+    }
+
+    /**
+     * 构建条件表达式
+     */
+    private String buildConditionExpression(Map<String, Object> data) {
+        String conditionType = (String) data.get("conditionType");
+
+        if ("amount".equals(conditionType)) {
+            String operator = (String) data.get("amountOperator");
+            Number amountValue = toNumber(data.get("amountValue"));
+            String op = mapOperator(operator);
+            return String.format("${amount %s %d}", op, amountValue.longValue());
+
+        } else if ("type".equals(conditionType)) {
+            String typeValue = (String) data.get("typeValue");
+            return String.format("${type == '%s'}", typeValue);
+
+        } else if ("expression".equals(conditionType)) {
+            String expression = (String) data.get("expression");
+            return expression != null ? expression : "${approved == true}";
+        }
+
+        return "${approved == true}";
+    }
+
+    /**
+     * 转换操作符
+     */
+    private String mapOperator(String operator) {
+        if (operator == null) {
+            return ">";
+        }
+        return switch (operator) {
+            case "gt" -> ">";
+            case "lt" -> "<";
+            case "gte" -> ">=";
+            case "lte" -> "<=";
+            case "eq" -> "==";
+            default -> ">";
+        };
+    }
+
+    /**
+     * 转换为数字
+     */
+    private Number toNumber(Object value) {
+        if (value == null) {
+            return 0;
+        }
+        if (value instanceof Number) {
+            return (Number) value;
+        }
+        return Long.valueOf(String.valueOf(value));
+    }
+
+    /**
+     * 构建组合条件表达式
+     * 支持 combined 条件类型，如 ${amount > 100000 && approved == true}
+     */
+    private String buildCombinedCondition(Map<String, Object> data) {
+        StringBuilder expr = new StringBuilder("${");
+        List<String> conditions = new ArrayList<>();
+
+        if ("amount".equals(data.get("conditionType"))) {
+            String operator = (String) data.get("amountOperator");
+            Number value = toNumber(data.get("amountValue"));
+            String op = mapOperator(operator);
+            conditions.add(String.format("amount %s %d", op, value.longValue()));
+        }
+
+        if ("type".equals(data.get("conditionType"))) {
+            String typeValue = (String) data.get("typeValue");
+            conditions.add(String.format("type == '%s'", typeValue));
+        }
+
+        expr.append(String.join(" && ", conditions));
+        expr.append("}");
+        return expr.toString();
     }
 }

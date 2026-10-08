@@ -60,13 +60,9 @@ public class SysRoleMenuService {
             roleMenu.setRoleId(roleId);
             roleMenu.setMenuId(menuId);
 
-            // 使用菜单的实际权限码而非通用动作
-            SysMenu menu = menuMap.get(menuId);
-            if (menu != null && menu.getPermission() != null && !menu.getPermission().isEmpty()) {
-                roleMenu.setPermissions(serializePermissions(Collections.singletonList(menu.getPermission())));
-            } else {
-                roleMenu.setPermissions(serializePermissions(permissions != null ? permissions : Collections.singletonList("view")));
-            }
+            // 统一存储「资源:操作」权限码，避免历史遗留的 view/edit 通用动作
+            roleMenu.setPermissions(serializePermissions(
+                    resolvePermissionCodes(menuMap.get(menuId), permissions)));
             sysRoleMenuRepository.save(roleMenu);
         }
     }
@@ -96,15 +92,32 @@ public class SysRoleMenuService {
             roleMenu.setRoleId(roleId);
             roleMenu.setMenuId(menuId);
 
-            // 使用菜单的实际权限码而非通用动作
-            SysMenu menu = menuMap.get(menuId);
-            if (menu != null && menu.getPermission() != null && !menu.getPermission().isEmpty()) {
-                roleMenu.setPermissions(serializePermissions(Collections.singletonList(menu.getPermission())));
-            } else {
-                roleMenu.setPermissions(serializePermissions(permissions != null ? permissions : Collections.singletonList("view")));
-            }
+            // 统一存储「资源:操作」权限码，避免历史遗留的 view/edit 通用动作
+            roleMenu.setPermissions(serializePermissions(
+                    resolvePermissionCodes(menuMap.get(menuId), permissions)));
             sysRoleMenuRepository.save(roleMenu);
         }
+    }
+
+    /**
+     * 计算单个菜单要存储的权限码：
+     * 1) 菜单自身声明了 permission（如 system:role:create）时以其为准；
+     * 2) 否则仅保留传入列表中符合「资源:操作」格式的权限码；
+     * 3) 过滤掉 view/edit/add 等历史通用动作。
+     */
+    private List<String> resolvePermissionCodes(SysMenu menu, List<String> providedPermissions) {
+        if (menu != null && menu.getPermission() != null && !menu.getPermission().isBlank()) {
+            return Collections.singletonList(menu.getPermission().trim());
+        }
+        if (providedPermissions == null) {
+            return Collections.emptyList();
+        }
+        return providedPermissions.stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(code -> !code.isEmpty() && (code.contains(":") || "*".equals(code)))
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     /**
@@ -171,17 +184,17 @@ public class SysRoleMenuService {
     }
 
     /**
-     * 解析JSON为权限列表
+     * 解析JSON为权限列表（历史遗留的 view/edit 等通用动作不再作为默认值返回）
      */
     private List<String> parsePermissions(String permissionsJson) {
         if (permissionsJson == null || permissionsJson.trim().isEmpty()) {
-            return Collections.singletonList("view");
+            return Collections.emptyList();
         }
         try {
             List<String> permissions = objectMapper.readValue(permissionsJson, new TypeReference<List<String>>() {});
-            return permissions != null ? permissions : Collections.singletonList("view");
+            return permissions != null ? permissions : Collections.emptyList();
         } catch (JsonProcessingException e) {
-            return Collections.singletonList("view");
+            return Collections.emptyList();
         }
     }
 

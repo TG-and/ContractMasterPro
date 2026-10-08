@@ -288,17 +288,8 @@ public class SysMenuController {
             @PathVariable Long roleId,
             @RequestBody Map<String, Object> request) {
         try {
-            @SuppressWarnings("unchecked")
-            List<Long> menuIds = request.get("menuIds") != null
-                    ? (List<Long>) request.get("menuIds")
-                    : Collections.emptyList();
-
-            @SuppressWarnings("unchecked")
-            List<String> permissions = request.get("permissions") != null
-                    ? (List<String>) request.get("permissions")
-                    : Collections.singletonList("view");
-
-            sysRoleMenuService.saveRoleMenusSimple(roleId, menuIds, permissions);
+            RoleMenuPayload payload = parseRoleMenuPayload(request);
+            sysRoleMenuService.saveRoleMenusSimple(roleId, payload.menuIds(), payload.permissions());
 
             return ResponseEntity.ok(Map.of(
                     "success", true,
@@ -326,17 +317,9 @@ public class SysMenuController {
             @PathVariable Long roleId,
             @RequestBody Map<String, Object> request) {
         try {
-            @SuppressWarnings("unchecked")
-            List<Long> menuIds = request.get("menuIds") != null
-                    ? (List<Long>) request.get("menuIds")
-                    : Collections.emptyList();
-
-            @SuppressWarnings("unchecked")
-            List<List<String>> permissionsList = request.get("permissionsList") != null
-                    ? (List<List<String>>) request.get("permissionsList")
-                    : null;
-
-            sysRoleMenuService.saveRoleMenus(roleId, menuIds, permissionsList);
+            RoleMenuPayload payload = parseRoleMenuPayload(request);
+            sysRoleMenuService.saveRoleMenus(roleId, payload.menuIds(),
+                    payload.permissionsList().isEmpty() ? null : payload.permissionsList());
 
             return ResponseEntity.ok(Map.of(
                     "success", true,
@@ -353,6 +336,88 @@ public class SysMenuController {
                     "message", "更新角色菜单权限失败: " + e.getMessage()
             ));
         }
+    }
+
+    /**
+     * 解析角色菜单请求，兼容两种前端格式：
+     * 1) { menus: [{ menuId, permissions: [...] }] }
+     * 2) { menuIds: [...], permissions: [...], permissionsList: [[...]] }
+     */
+    private RoleMenuPayload parseRoleMenuPayload(Map<String, Object> request) {
+        List<Long> menuIds = new ArrayList<>();
+        List<String> permissions = new ArrayList<>();
+        List<List<String>> permissionsList = new ArrayList<>();
+
+        Object menusObj = request.get("menus");
+        if (menusObj instanceof List<?> menus && !menus.isEmpty()) {
+            for (Object item : menus) {
+                if (!(item instanceof Map<?, ?> entry)) {
+                    continue;
+                }
+                Long menuId = toLong(entry.get("menuId"));
+                if (menuId == null) {
+                    continue;
+                }
+                menuIds.add(menuId);
+                List<String> menuPermissions = toStringList(entry.get("permissions"));
+                permissions.addAll(menuPermissions);
+                permissionsList.add(menuPermissions);
+            }
+            return new RoleMenuPayload(menuIds, permissions, permissionsList);
+        }
+
+        if (request.get("menuIds") instanceof List<?> ids) {
+            for (Object id : ids) {
+                Long menuId = toLong(id);
+                if (menuId != null) {
+                    menuIds.add(menuId);
+                }
+            }
+        }
+
+        Object permissionsObj = request.get("permissions");
+        if (permissionsObj instanceof List<?> perms) {
+            permissions.addAll(toStringList(perms));
+        }
+
+        Object permissionsListObj = request.get("permissionsList");
+        if (permissionsListObj instanceof List<?> list) {
+            for (Object item : list) {
+                permissionsList.add(toStringList(item));
+            }
+        }
+
+        return new RoleMenuPayload(menuIds, permissions, permissionsList);
+    }
+
+    private Long toLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value instanceof String str && !str.isBlank()) {
+            try {
+                return Long.parseLong(str.trim());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private List<String> toStringList(Object value) {
+        List<String> result = new ArrayList<>();
+        if (value instanceof List<?> list) {
+            for (Object item : list) {
+                if (item != null) {
+                    result.add(item.toString());
+                }
+            }
+        }
+        return result;
+    }
+
+    private record RoleMenuPayload(List<Long> menuIds, List<String> permissions,
+                                   List<List<String>> permissionsList) {
     }
 
     /**

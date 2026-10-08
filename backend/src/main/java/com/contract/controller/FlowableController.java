@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -472,26 +471,13 @@ public class FlowableController {
      */
     @PostMapping("/process-definitions/convert-and-deploy")
     public ResponseEntity<Map<String, Object>> convertAndDeploy(@RequestBody ConvertAndDeployRequest request) {
-        String bpmnXml = flowableWorkflowService.convertVueFlowToBpmnXml(
+        Map<String, Object> result = flowableWorkflowService.convertAndDeploy(
                 request.getProcessKey(),
                 request.getProcessName(),
                 request.getNodes(),
-                request.getEdges()
+                request.getEdges(),
+                request.getBusinessKey()
         );
-
-        // 部署流程
-        Deployment deployment = flowableWorkflowService.deployProcess(
-                request.getProcessName(),
-                request.getProcessKey(),
-                bpmnXml
-        );
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("deploymentId", deployment.getId());
-        result.put("name", deployment.getName());
-        result.put("key", deployment.getKey());
-        result.put("deploymentTime", deployment.getDeploymentTime());
-        result.put("bpmnXml", bpmnXml);
         return ResponseEntity.ok(result);
     }
 
@@ -548,6 +534,8 @@ public class FlowableController {
     public static class ConvertAndDeployRequest {
         private String processKey;
         private String processName;
+        /** 可选：业务流程标识，缺省时使用 processKey */
+        private String businessKey;
         private List<Map<String, Object>> nodes;
         private List<Map<String, Object>> edges;
     }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -14,6 +15,7 @@ import java.util.Optional;
 public class BusinessFlowService {
 
     private final BusinessFlowRepository repository;
+    private final FlowableWorkflowService flowableWorkflowService;
 
     public List<BusinessFlow> getAllBusinessFlows() {
         return repository.findAll();
@@ -36,6 +38,7 @@ public class BusinessFlowService {
         if (repository.existsByBusinessKey(businessFlow.getBusinessKey())) {
             throw new RuntimeException("业务标识已存在: " + businessFlow.getBusinessKey());
         }
+        resolveProcessDefinitionKey(businessFlow);
         return repository.save(businessFlow);
     }
 
@@ -53,11 +56,67 @@ public class BusinessFlowService {
         existing.setBusinessName(businessFlow.getBusinessName());
         existing.setDescription(businessFlow.getDescription());
         existing.setProcessDefinitionId(businessFlow.getProcessDefinitionId());
-        existing.setProcessDefinitionName(businessFlow.getProcessDefinitionName());
-        existing.setProcessDefinitionVersion(businessFlow.getProcessDefinitionVersion());
+
+        boolean hasIncomingKey = businessFlow.getProcessDefinitionKey() != null
+                && !businessFlow.getProcessDefinitionKey().isBlank();
+        boolean hasIncomingId = businessFlow.getProcessDefinitionId() != null
+                && !businessFlow.getProcessDefinitionId().isBlank();
+
+        if (hasIncomingKey) {
+            existing.setProcessDefinitionKey(businessFlow.getProcessDefinitionKey());
+            existing.setProcessDefinitionName(businessFlow.getProcessDefinitionName());
+            existing.setProcessDefinitionVersion(businessFlow.getProcessDefinitionVersion());
+        } else if (hasIncomingId) {
+            // 前端按流程定义ID提交：允许切换流程，清空后按新 ID 重新解析
+            existing.setProcessDefinitionKey(null);
+            existing.setProcessDefinitionName(businessFlow.getProcessDefinitionName());
+            existing.setProcessDefinitionVersion(null);
+        }
+        // 既没有 key 也没有 id 时，保留已有映射
+
         existing.setProcessVariables(businessFlow.getProcessVariables());
+        resolveProcessDefinitionKey(existing);
 
         return repository.save(existing);
+    }
+
+    /**
+     * 保证 BusinessFlow 拥有可用于启动流程的 processDefinitionKey。
+     * <p>
+     * 前端目前按 Flowable 流程定义 ID（如 contractApproval:1:xxx）提交，
+     * 这里统一解析出 key，避免出现“只有 id 没有 key”导致业务无法启动流程。
+     */
+    private void resolveProcessDefinitionKey(BusinessFlow businessFlow) {
+        if (businessFlow.getProcessDefinitionKey() != null
+                && !businessFlow.getProcessDefinitionKey().isBlank()) {
+            return;
+        }
+        String processDefinitionId = businessFlow.getProcessDefinitionId();
+        if (processDefinitionId == null || processDefinitionId.isBlank()) {
+            return;
+        }
+
+        Map<String, Object> definition = flowableWorkflowService.getProcessDefinition(processDefinitionId);
+        if (definition != null) {
+            Object key = definition.get("key");
+            Object name = definition.get("name");
+            Object version = definition.get("version");
+            if (key != null) {
+                businessFlow.setProcessDefinitionKey(String.valueOf(key));
+            }
+            if (businessFlow.getProcessDefinitionName() == null && name != null) {
+                businessFlow.setProcessDefinitionName(String.valueOf(name));
+            }
+            if (businessFlow.getProcessDefinitionVersion() == null && version instanceof Integer intVersion) {
+                businessFlow.setProcessDefinitionVersion(intVersion);
+            }
+            return;
+        }
+
+        // 兜底：Flowable 流程定义 ID 形如 key:version:deploymentId
+        int separator = processDefinitionId.indexOf(':');
+        businessFlow.setProcessDefinitionKey(
+                separator > 0 ? processDefinitionId.substring(0, separator) : processDefinitionId);
     }
 
     @Transactional

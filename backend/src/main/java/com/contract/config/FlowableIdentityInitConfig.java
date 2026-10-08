@@ -59,8 +59,8 @@ public class FlowableIdentityInitConfig implements CommandLineRunner {
                 User newUser = identityService.newUser(user.getUsername());
                 newUser.setDisplayName(user.getRealName());
                 newUser.setEmail(user.getEmail());
-                // Flowable requires a password for users
-                newUser.setPassword("FLOWABLE_DEFAULT_PASSWORD");
+                // 不写入任何默认密码：Flowable 身份仅用于任务候选人与候选人组匹配，
+                // 系统登录鉴权由 SysUser + JWT 完成。
                 identityService.saveUser(newUser);
                 log.info("同步用户: {}", user.getUsername());
             }

@@ -143,8 +143,8 @@
                 <option :value="null">不使用流程</option>
                 <option
                   v-for="wf in workflowList"
-                  :key="wf.id"
-                  :value="wf.id"
+                  :key="wf.key || wf.id"
+                  :value="wf.key || wf.id"
                 >
                   {{ wf.name }}
                 </option>
@@ -249,7 +249,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getWorkflowList } from '@/modules/workflow/api'
 import { getTemplateById } from '@/modules/template/api'
-import { createContract, updateContract, getContractById, submitContract, getLegalMembers } from '../api'
+import { createContract, updateContract, getContractById, submitContract, submitContractWithProcess, getLegalMembers } from '../api'
 import ContractNoGenerator from '../components/ContractNoGenerator.vue'
 
 const { t } = useI18n()
@@ -362,9 +362,9 @@ async function fetchWorkflows() {
   } catch (error) {
     console.error('获取流程列表失败:', error)
     workflowList.value = [
-      { id: 1, name: '标准审批流程' },
-      { id: 2, name: '简易审批流程' },
-      { id: 3, name: '多级审批流程' }
+      { id: 1, key: 'contractApproval', name: '合同审批流程(4级)' },
+      { id: 2, key: 'contractApproval2Level', name: '合同审批流程(2级)' },
+      { id: 3, key: 'contractApproval3Level', name: '合同审批流程(3级)' }
     ]
   } finally {
     loadingWorkflows.value = false
@@ -624,10 +624,16 @@ async function handleSubmit() {
       await updateContract(route.params.id, submitData)
     }
 
-    // 提交审批
-    await submitContract(contractId, {
+    // 提交审批：若选择了流程定义则按指定流程提交，否则走默认流程
+    const submitPayload = {
       assignedLegalUser: formData.assignedLegalUser || null
-    })
+    }
+    const selectedProcessKey = formData.workflowId
+    if (selectedProcessKey) {
+      await submitContractWithProcess(contractId, selectedProcessKey, submitPayload)
+    } else {
+      await submitContract(contractId, submitPayload)
+    }
 
     ElMessage.success('提交成功，审批流程已启动')
     router.push('/contracts')

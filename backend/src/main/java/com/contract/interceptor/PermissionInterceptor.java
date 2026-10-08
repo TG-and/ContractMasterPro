@@ -2,8 +2,10 @@ package com.contract.interceptor;
 
 import com.contract.annotation.RequiresPermissions;
 import com.contract.config.JwtTokenProvider;
+import com.contract.entity.SysMenu;
 import com.contract.entity.SysRoleMenu;
 import com.contract.entity.SysUser;
+import com.contract.repository.SysMenuRepository;
 import com.contract.service.SysRoleMenuService;
 import com.contract.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -33,6 +35,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
     private final JwtTokenProvider jwtTokenProvider;
     private final UserService userService;
     private final SysRoleMenuService sysRoleMenuService;
+    private final SysMenuRepository sysMenuRepository;
     private final ObjectMapper objectMapper;
 
     private static final String AUTH_HEADER = "Authorization";
@@ -107,7 +110,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         // 验证用户是否拥有所有所需的权限
         for (String requiredPermission : requiredPermissions) {
-            if (!userPermissions.contains(requiredPermission)) {
+            if (!hasPermission(userPermissions, requiredPermission)) {
                 sendForbiddenResponse(response, "权限不足: 需要权限 " + requiredPermission);
                 return false;
             }
@@ -133,10 +136,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
     /**
      * 获取用户的权限列表
-     * 根据用户角色获取所有菜单的权限（聚合所有角色）
+     * 以菜单上声明的 permission（资源:操作）为准，并兼容角色-菜单行上存储的权限；聚合所有角色。
      */
     private List<String> getUserPermissions(List<Long> roleIds) {
-        List<String> allPermissions = new ArrayList<>();
+        Set<String> allPermissions = new HashSet<>();
 
         // 遍历所有角色，聚合权限
         for (Long roleId : roleIds) {
@@ -144,42 +147,84 @@ public class PermissionInterceptor implements HandlerInterceptor {
             List<SysRoleMenu> roleMenus = sysRoleMenuService.getRoleMenuEntities(roleId);
 
             for (SysRoleMenu roleMenu : roleMenus) {
-                // 解析菜单权限
-                String permissionsJson = roleMenu.getPermissions();
-                if (permissionsJson != null && !permissionsJson.trim().isEmpty()) {
-                    try {
-                        List<String> menuPermissions = objectMapper.readValue(
-                            permissionsJson,
-                            objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)
-                        );
-                        if (menuPermissions != null) {
-                            allPermissions.addAll(menuPermissions);
-                        }
-                    } catch (IOException e) {
-                        // 解析失败，忽略该菜单的权限
-                    }
-                }
+                // 1) 菜单上声明的权限码是权威来源（如 system:role:create）
+                sysMenuRepository.findById(roleMenu.getMenuId())
+                        .map(SysMenu::getPermission)
+                        .ifPresent(permission -> addPermission(allPermissions, permission));
 
-                // 解析按钮权限
-                String buttonPermissionsJson = roleMenu.getButtonPermissions();
-                if (buttonPermissionsJson != null && !buttonPermissionsJson.trim().isEmpty()) {
-                    try {
-                        List<String> buttonPerms = objectMapper.readValue(
-                            buttonPermissionsJson,
-                            objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)
-                        );
-                        if (buttonPerms != null) {
-                            allPermissions.addAll(buttonPerms);
-                        }
-                    } catch (IOException e) {
-                        // 解析失败，忽略该菜单的按钮权限
-                    }
-                }
+                // 2) 兼容角色-菜单行上存储的权限与按钮权限，仅接受 资源:操作 格式
+                addPermissions(allPermissions, parsePermissions(roleMenu.getPermissions()));
+                addPermissions(allPermissions, parsePermissions(roleMenu.getButtonPermissions()));
             }
         }
 
         // 去重
-        return new ArrayList<>(new HashSet<>(allPermissions));
+        return new ArrayList<>(allPermissions);
+    }
+
+    /**
+     * 解析权限JSON数组
+     */
+    private List<String> parsePermissions(String permissionsJson) {
+        if (permissionsJson == null || permissionsJson.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        try {
+            return objectMapper.readValue(
+                permissionsJson,
+                objectMapper.getTypeFactory().constructCollectionType(List.class, String.class)
+            );
+        } catch (IOException e) {
+            // 解析失败，忽略该权限列表
+            return Collections.emptyList();
+        }
+    }
+
+    private void addPermissions(Set<String> target, List<String> permissions) {
+        if (permissions == null) {
+            return;
+        }
+        for (String permission : permissions) {
+            addPermission(target, permission);
+        }
+    }
+
+    /**
+     * 统一权限代码格式为「资源:操作」，过滤历史遗留的 view/edit/add 等通用动作。
+     */
+    private void addPermission(Set<String> target, String permission) {
+        if (permission == null) {
+            return;
+        }
+        String trimmed = permission.trim();
+        if (trimmed.isEmpty()) {
+            return;
+        }
+        if ("*".equals(trimmed) || trimmed.contains(":")) {
+            target.add(trimmed);
+        }
+    }
+
+    /**
+     * 判断用户是否拥有某个权限，支持 * 与 资源:* 通配。
+     */
+    private boolean hasPermission(List<String> userPermissions, String requiredPermission) {
+        if (requiredPermission == null || requiredPermission.isBlank()) {
+            return true;
+        }
+        if (userPermissions.contains("*") || userPermissions.contains(requiredPermission)) {
+            return true;
+        }
+        int lastColon = requiredPermission.lastIndexOf(':');
+        if (lastColon > 0 && userPermissions.contains(requiredPermission.substring(0, lastColon) + ":*")) {
+            return true;
+        }
+        int firstColon = requiredPermission.indexOf(':');
+        if (firstColon > 0 && firstColon != lastColon
+                && userPermissions.contains(requiredPermission.substring(0, firstColon) + ":*")) {
+            return true;
+        }
+        return false;
     }
 
     /**

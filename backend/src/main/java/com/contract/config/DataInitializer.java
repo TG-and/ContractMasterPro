@@ -34,6 +34,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ContractRepository contractRepository;
     private final SysDictTypeRepository dictTypeRepository;
     private final SysDictDataRepository dictDataRepository;
+    private final BusinessFlowRepository businessFlowRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -55,6 +56,9 @@ public class DataInitializer implements CommandLineRunner {
 
         // 初始化字典数据
         initDictTypes();
+
+        // 初始化业务流程配置（businessKey -> processDefinitionKey）
+        initBusinessFlows();
 
         log.info("数据初始化完成");
     }
@@ -361,6 +365,14 @@ public class DataInitializer implements CommandLineRunner {
             config.setSort(8);
             sysMenuRepository.save(config);
 
+            // 8.9 系统管理按钮权限（权限码与 @RequiresPermissions 保持一致：资源:操作）
+            addSystemButtonMenus(users.getId(), "system:user", "create", "update", "delete", "resetPassword");
+            addSystemButtonMenus(roles.getId(), "system:role", "create", "update", "delete");
+            addSystemButtonMenus(departments.getId(), "system:dept", "create", "update", "delete");
+            addSystemButtonMenus(menus.getId(), "system:menu", "create", "update", "delete");
+            addSystemButtonMenus(config.getId(), "system:config", "create", "update", "delete");
+            addSystemButtonMenus(logs.getId(), "system:log", "delete");
+
             // 9. 平台管理
             SysMenu platform = new SysMenu();
             platform.setName("平台管理");
@@ -463,6 +475,23 @@ public class DataInitializer implements CommandLineRunner {
         sysMenuRepository.save(importBtn);
     }
 
+    /**
+     * 添加系统管理按钮菜单，权限码与 @RequiresPermissions 注解保持一致（资源:操作）
+     */
+    private void addSystemButtonMenus(Long parentId, String resource, String... actions) {
+        int sort = 1;
+        for (String action : actions) {
+            SysMenu button = new SysMenu();
+            button.setName(action);
+            button.setPath(parentId + "/" + action);
+            button.setType("button");
+            button.setPermission(resource + ":" + action);
+            button.setParentId(parentId);
+            button.setSort(sort++);
+            sysMenuRepository.save(button);
+        }
+    }
+
     private void initUsers() {
         if (userRepository.count() == 0) {
             // 获取角色ID
@@ -560,7 +589,7 @@ public class DataInitializer implements CommandLineRunner {
                     SysRoleMenu rm = new SysRoleMenu();
                     rm.setRoleId(adminRole.getId());
                     rm.setMenuId(menu.getId());
-                    rm.setPermissions("[\"view\", \"add\", \"edit\", \"delete\"]");
+                    rm.setPermissions(permissionJson(menu));
                     sysRoleMenuRepository.save(rm);
                 }
             }
@@ -609,7 +638,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /**
-     * 为角色添加菜单权限
+     * 为角色添加菜单权限（权限码取自菜单声明的 资源:操作）
      */
     private void addRoleMenu(Long roleId, List<SysMenu> menus, String menuName, String permissions) {
         for (SysMenu menu : menus) {
@@ -617,11 +646,21 @@ public class DataInitializer implements CommandLineRunner {
                 SysRoleMenu rm = new SysRoleMenu();
                 rm.setRoleId(roleId);
                 rm.setMenuId(menu.getId());
-                rm.setPermissions(permissions);
+                rm.setPermissions(permissionJson(menu));
                 sysRoleMenuRepository.save(rm);
                 break;
             }
         }
+    }
+
+    /**
+     * 将菜单声明的权限码序列化为 JSON 数组，无权限码时返回空数组
+     */
+    private String permissionJson(SysMenu menu) {
+        if (menu.getPermission() != null && !menu.getPermission().isBlank()) {
+            return "[\"" + menu.getPermission().trim() + "\"]";
+        }
+        return "[]";
     }
 
     private void initContracts() {
@@ -748,6 +787,46 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("默认合同数据已创建: 8个合同");
         }
+    }
+
+    /**
+     * 初始化业务流程配置：businessKey -> processDefinitionKey。
+     * 合同审批默认使用 contract_approval；另外预置 2/3 级流程便于切换。
+     */
+    private void initBusinessFlows() {
+        if (businessFlowRepository.count() > 0) {
+            return;
+        }
+
+        // 合同审批默认流程（与 ContractApprovalService.CONTRACT_APPROVAL_BUSINESS_KEY 保持一致）
+        BusinessFlow contractApproval = new BusinessFlow();
+        contractApproval.setBusinessKey("contract_approval");
+        contractApproval.setBusinessName("合同审批");
+        contractApproval.setDescription("合同签订前的审批流程（默认）");
+        contractApproval.setProcessDefinitionKey("contractApproval");
+        contractApproval.setProcessDefinitionName("合同审批流程(4级)");
+        contractApproval.setStatus(1);
+        businessFlowRepository.save(contractApproval);
+
+        BusinessFlow contractApproval2 = new BusinessFlow();
+        contractApproval2.setBusinessKey("contract_approval_2level");
+        contractApproval2.setBusinessName("合同审批(2级)");
+        contractApproval2.setDescription("合同审批流程（部门经理+总经理）");
+        contractApproval2.setProcessDefinitionKey("contractApproval2Level");
+        contractApproval2.setProcessDefinitionName("合同审批流程(2级)");
+        contractApproval2.setStatus(1);
+        businessFlowRepository.save(contractApproval2);
+
+        BusinessFlow contractApproval3 = new BusinessFlow();
+        contractApproval3.setBusinessKey("contract_approval_3level");
+        contractApproval3.setBusinessName("合同审批(3级)");
+        contractApproval3.setDescription("合同审批流程（部门经理+法务+总经理）");
+        contractApproval3.setProcessDefinitionKey("contractApproval3Level");
+        contractApproval3.setProcessDefinitionName("合同审批流程(3级)");
+        contractApproval3.setStatus(1);
+        businessFlowRepository.save(contractApproval3);
+
+        log.info("默认业务流程配置已创建: contract_approval, contract_approval_2level, contract_approval_3level");
     }
 
     private void initDictTypes() {

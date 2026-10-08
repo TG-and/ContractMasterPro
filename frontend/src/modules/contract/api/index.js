@@ -88,6 +88,19 @@ export const deleteContract = (id) => request.delete(`/contracts/${id}`)
 export const submitContract = (id, data) => request.post(`/contracts/${id}/submit`, data || {})
 
 /**
+ * 按指定流程定义提交合同审批
+ * @param {string|number} id - 合同ID
+ * @param {string} processDefinitionKey - Flowable 流程定义Key（BusinessFlow.processDefinitionKey）
+ * @param {Object} data - 其他提交数据，如 assignedLegalUser、userId
+ * @returns {Promise} 返回提交结果
+ */
+export const submitContractWithProcess = (id, processDefinitionKey, data = {}) =>
+  request.post(`/contract-approval/submit/${id}/with-process`, {
+    processDefinitionKey,
+    ...data
+  })
+
+/**
  * 取消合同审批
  * @param {string|number} id - 合同ID
  * @param {string} reason - 取消原因

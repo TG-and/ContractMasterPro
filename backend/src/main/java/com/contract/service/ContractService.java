@@ -3,7 +3,6 @@ package com.contract.service;
 import com.contract.entity.Contract;
 import com.contract.repository.ContractRepository;
 import com.contract.service.DataScopeCalculator;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,10 +40,19 @@ public class ContractService {
     }
 
     /**
-     * 根据关键词搜索合同
+     * 根据关键词搜索合同（带数据权限过滤）
      */
     public List<Contract> search(String keyword) {
-        return contractRepository.searchByKeyword(keyword);
+        Specification<Contract> spec = buildDataScopeSpecification();
+        if (keyword != null && !keyword.isEmpty()) {
+            spec = spec.and((root, query, cb) -> cb.or(
+                cb.like(root.get("title"), "%" + keyword + "%"),
+                cb.like(root.get("contractNo"), "%" + keyword + "%"),
+                cb.like(root.get("partyA"), "%" + keyword + "%"),
+                cb.like(root.get("partyB"), "%" + keyword + "%")
+            ));
+        }
+        return contractRepository.findAll(spec);
     }
 
     /**
@@ -242,10 +250,14 @@ public class ContractService {
     }
 
     /**
-     * 根据创建人查询合同列表
+     * 根据创建人查询合同列表（带数据权限过滤）
      */
     public List<Contract> findByCreatedBy(Long createdBy) {
-        return contractRepository.findByCreatedBy(createdBy);
+        Specification<Contract> spec = buildDataScopeSpecification();
+        if (createdBy != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("createdBy"), createdBy));
+        }
+        return contractRepository.findAll(spec);
     }
 
     /**
@@ -325,110 +337,88 @@ public class ContractService {
      */
     private Specification<Contract> buildDataScopeSpecification() {
         return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
             Map<String, Object> scope = dataScopeCalculator.getCurrentDataScope();
-            int dataScope = (int) scope.getOrDefault("dataScope", DataScopeCalculator.SCOPE_ALL);
+            int dataScope = scope.get("dataScope") instanceof Number number
+                    ? number.intValue()
+                    : DataScopeCalculator.SCOPE_ALL;
 
             if (dataScope == DataScopeCalculator.SCOPE_ALL) {
                 // 全部数据权限，不添加过滤条件
                 return cb.conjunction();
             }
 
+            Long currentUserId = extractLong(scope.get("userId"));
+
             if (dataScope == DataScopeCalculator.SCOPE_SELF) {
                 // 仅本人数据权限
-                Object userId = scope.get("userId");
-                if (userId != null) {
-                    Long currentUserId;
-                    if (userId instanceof Long) {
-                        currentUserId = (Long) userId;
-                    } else if (userId instanceof Integer) {
-                        currentUserId = ((Integer) userId).longValue();
-                    } else if (userId instanceof String) {
-                        currentUserId = Long.parseLong((String) userId);
-                    } else {
-                        currentUserId = null;
-                    }
-                    if (currentUserId != null) {
-                        predicates.add(cb.equal(root.get("createdBy"), currentUserId));
-                    }
-                }
-            } else if (dataScope == DataScopeCalculator.SCOPE_DEPT
-                    || dataScope == DataScopeCalculator.SCOPE_DEPT_AND_CHILD) {
-                // 本部门或本部门及子部门数据权限
-                Object deptIdsObj = scope.get("deptIds");
-                if (deptIdsObj == null) {
-                    // Fallback to dataDeptIds if deptIds is not set
-                    deptIdsObj = scope.get("dataDeptIds");
-                }
-                if (deptIdsObj instanceof List && !((List<?>) deptIdsObj).isEmpty()) {
-                    List<?> deptIdsList = (List<?>) deptIdsObj;
-                    List<Long> deptIds = new ArrayList<>();
-                    for (Object id : deptIdsList) {
-                        if (id instanceof Long) {
-                            deptIds.add((Long) id);
-                        } else if (id instanceof Integer) {
-                            deptIds.add(((Integer) id).longValue());
-                        } else if (id instanceof String) {
-                            deptIds.add(Long.parseLong((String) id));
-                        }
-                    }
-                    if (!deptIds.isEmpty()) {
-                        predicates.add(root.get("deptId").in(deptIds));
-                    }
-                } else if (deptIdsObj instanceof String && !((String) deptIdsObj).isEmpty()) {
-                    // Handle JSON string case
-                    try {
-                        com.fasterxml.jackson.databind.ObjectMapper mapper =
-                            new com.fasterxml.jackson.databind.ObjectMapper();
-                        List<Long> deptIds = mapper.readValue(
-                            (String) deptIdsObj,
-                            mapper.getTypeFactory().constructCollectionType(List.class, Long.class)
-                        );
-                        if (!deptIds.isEmpty()) {
-                            predicates.add(root.get("deptId").in(deptIds));
-                        }
-                    } catch (Exception e) {
-                        // If parsing fails, fall back to single deptId
-                        Object deptId = scope.get("deptId");
-                        if (deptId != null) {
-                            Long deptIdVal;
-                            if (deptId instanceof Long) {
-                                deptIdVal = (Long) deptId;
-                            } else if (deptId instanceof Integer) {
-                                deptIdVal = ((Integer) deptId).longValue();
-                            } else if (deptId instanceof String) {
-                                deptIdVal = Long.parseLong((String) deptId);
-                            } else {
-                                deptIdVal = null;
-                            }
-                            if (deptIdVal != null) {
-                                predicates.add(cb.equal(root.get("deptId"), deptIdVal));
-                            }
-                        }
-                    }
-                } else {
-                    // Fallback to user's own deptId
-                    Object deptId = scope.get("deptId");
-                    if (deptId != null) {
-                        Long deptIdVal;
-                        if (deptId instanceof Long) {
-                            deptIdVal = (Long) deptId;
-                        } else if (deptId instanceof Integer) {
-                            deptIdVal = ((Integer) deptId).longValue();
-                        } else if (deptId instanceof String) {
-                            deptIdVal = Long.parseLong((String) deptId);
-                        } else {
-                            deptIdVal = null;
-                        }
-                        if (deptIdVal != null) {
-                            predicates.add(cb.equal(root.get("deptId"), deptIdVal));
-                        }
-                    }
-                }
+                return currentUserId != null
+                        ? cb.equal(root.get("createdBy"), currentUserId)
+                        : cb.disjunction();
             }
 
-            return cb.and(predicates.toArray(new Predicate[0]));
+            if (dataScope == DataScopeCalculator.SCOPE_DEPT
+                    || dataScope == DataScopeCalculator.SCOPE_DEPT_AND_CHILD
+                    || dataScope == DataScopeCalculator.SCOPE_CUSTOM) {
+                // 本部门 / 本部门及子部门 / 自定义部门：过滤 deptId IN (deptIds)
+                List<Long> deptIds = extractLongList(scope.get("deptIds"));
+                if (deptIds.isEmpty()) {
+                    // 兼容仅提供 deptId 的场景
+                    Long singleDeptId = extractLong(scope.get("deptId"));
+                    if (singleDeptId != null) {
+                        deptIds = List.of(singleDeptId);
+                    }
+                }
+                if (!deptIds.isEmpty()) {
+                    return root.get("deptId").in(deptIds);
+                }
+                // 没有可用部门时退化为仅本人，避免放行全量数据
+                return currentUserId != null
+                        ? cb.equal(root.get("createdBy"), currentUserId)
+                        : cb.disjunction();
+            }
+
+            // 未知范围按最小权限处理
+            return currentUserId != null
+                    ? cb.equal(root.get("createdBy"), currentUserId)
+                    : cb.disjunction();
         };
+    }
+
+    private Long extractLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value instanceof String str && !str.isBlank()) {
+            try {
+                return Long.parseLong(str.trim());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private List<Long> extractLongList(Object value) {
+        List<Long> result = new ArrayList<>();
+        if (value == null) {
+            return result;
+        }
+        if (value instanceof List<?> list) {
+            for (Object item : list) {
+                Long id = extractLong(item);
+                if (id != null) {
+                    result.add(id);
+                }
+            }
+        } else if (value instanceof String str && !str.isBlank()) {
+            String normalized = str.replace("[", "").replace("]", "").replace("\"", "");
+            for (String part : normalized.split(",")) {
+                Long id = extractLong(part);
+                if (id != null) {
+                    result.add(id);
+                }
+            }
+        }
+        return result;
     }
 }

@@ -17,6 +17,11 @@ import java.util.Collections;
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    /**
+     * 请求属性名：当前认证用户的ID，供拦截器/切面读取数据权限
+     */
+    public static final String USER_ID_ATTRIBUTE = "userId";
+
     private final JwtTokenProvider jwtTokenProvider;
 
     public JwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider) {
@@ -34,11 +39,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Long userId = jwtTokenProvider.getUserIdFromToken(token);
             UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(username, null, Collections.emptyList());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            // 设置 userId 到请求属性，供 DataScopeInterceptor 使用
             if (userId != null) {
-                request.setAttribute("userId", userId);
+                // 将userId写入安全上下文（details）与请求属性，供 DataScopeInterceptor / 数据权限使用
+                authentication.setDetails(userId);
+                request.setAttribute(USER_ID_ATTRIBUTE, userId);
             }
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
         filterChain.doFilter(request, response);

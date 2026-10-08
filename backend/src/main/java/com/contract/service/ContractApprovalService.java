@@ -1,10 +1,10 @@
 package com.contract.service;
 
+import com.contract.entity.BusinessFlow;
 import com.contract.entity.Contract;
-import com.contract.entity.ContractTypeWorkflowMapping;
 import com.contract.entity.WorkflowInstance;
+import com.contract.repository.BusinessFlowRepository;
 import com.contract.repository.ContractRepository;
-import com.contract.repository.ContractTypeWorkflowMappingRepository;
 import com.contract.repository.WorkflowInstanceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,9 @@ import java.util.Optional;
 
 /**
  * 合同审批服务
- * 负责合同审批与Flowable工作流引擎的集成
+ * 负责合同审批与Flowable工作流引擎的集成。
+ * <p>
+ * 流程定义解析统一走 BusinessFlow：businessKey -> processDefinitionKey -> 流程实例。
  */
 @Slf4j
 @Service
@@ -29,11 +31,14 @@ public class ContractApprovalService {
 
     private final ContractRepository contractRepository;
     private final WorkflowInstanceRepository workflowInstanceRepository;
-    private final ContractTypeWorkflowMappingRepository typeWorkflowMappingRepository;
+    private final BusinessFlowRepository businessFlowRepository;
     private final FlowableWorkflowService flowableWorkflowService;
     private final org.flowable.engine.TaskService taskService;
 
-    // 默认的合同审批流程定义Key
+    // 合同审批对应的业务流程标识（BusinessFlow.businessKey）
+    private static final String CONTRACT_APPROVAL_BUSINESS_KEY = "contract_approval";
+
+    // 兜底流程定义Key（BusinessFlow 未配置时使用）
     private static final String DEFAULT_CONTRACT_PROCESS_KEY = "contractApproval";
 
     /**
@@ -67,20 +72,13 @@ public class ContractApprovalService {
             throw new RuntimeException("该合同已有运行中的流程实例");
         }
 
-        // 4. 根据合同类型获取对应的流程定义Key
-        String processDefinitionKey = getProcessDefinitionKeyByContractType(contract.getType());
+        // 4. 统一通过 BusinessFlow 解析流程定义Key
+        String processDefinitionKey = resolveProcessDefinitionKey();
 
         // 5. 准备流程变量
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("contractId", contractId);
-        variables.put("contractTitle", contract.getTitle());
-        variables.put("contractNo", contract.getContractNo());
-        variables.put("contractAmount", contract.getAmount() != null ? contract.getAmount().toString() : "0");
-        variables.put("initiator", userId);
-        variables.put("contract_applicant", getApplicantUserId(contract));
-        variables.put("submitTime", LocalDateTime.now().toString());
+        Map<String, Object> variables = buildVariables(contract, userId);
 
-        // 6. 启动Flowable流程
+        // 6. 启动Flowable流程（startProcessInstance 内部统一将合同置为 pending）
         String businessKey = String.valueOf(contractId);
         Map<String, Object> processInstance = flowableWorkflowService.startProcessInstance(
                 processDefinitionKey,
@@ -90,25 +88,13 @@ public class ContractApprovalService {
 
         String processInstanceId = (String) processInstance.get("id");
 
-        // 7. 更新合同状态
-        contract.setStatus("pending");
-        contract.setUpdatedAt(LocalDateTime.now());
-        contractRepository.save(contract);
-
-        // 8. 创建本地流程实例记录
-        WorkflowInstance instance = new WorkflowInstance();
-        instance.setWorkflowId(1L); // 默认使用第一个流程定义
-        instance.setContractId(contractId);
-        instance.setProcessInstanceId(processInstanceId);
-        instance.setStatus("running");
-        instance.setStartUserId(userId);
-        instance.setStartTime(LocalDateTime.now());
-        workflowInstanceRepository.save(instance);
+        // 7. 创建本地流程实例记录
+        saveWorkflowInstance(contractId, processInstanceId, userId);
 
         log.info("合同提交审批成功: contractId={}, processInstanceId={}, processDefinitionKey={}",
                 contractId, processInstanceId, processDefinitionKey);
 
-        // 9. 返回结果
+        // 8. 返回结果
         Map<String, Object> result = new HashMap<>();
         result.put("contractId", contractId);
         result.put("processInstanceId", processInstanceId);
@@ -119,23 +105,56 @@ public class ContractApprovalService {
     }
 
     /**
-     * 根据合同类型获取流程定义Key
-     * 如果合同类型已配置但找不到映射，则抛出异常
+     * 解析合同审批使用的流程定义Key。
+     * <p>
+     * 统一从 BusinessFlow 读取：businessKey(contract_approval) -> processDefinitionKey。
+     * 未配置时回退到默认流程 Key，保证开箱可用。
      */
-    private String getProcessDefinitionKeyByContractType(String contractType) {
-        if (contractType == null || contractType.isEmpty()) {
-            return DEFAULT_CONTRACT_PROCESS_KEY;
+    private String resolveProcessDefinitionKey() {
+        return businessFlowRepository.findByBusinessKey(CONTRACT_APPROVAL_BUSINESS_KEY)
+                .filter(flow -> flow.getStatus() == null || flow.getStatus() == 1)
+                .map(BusinessFlow::getProcessDefinitionKey)
+                .filter(key -> key != null && !key.isBlank())
+                .orElse(DEFAULT_CONTRACT_PROCESS_KEY);
+    }
+
+    /**
+     * 构建流程变量（null 值不写入，避免 Flowable 变量校验失败）。
+     */
+    private Map<String, Object> buildVariables(Contract contract, Long userId) {
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("contractId", contract.getId());
+        putIfNotNull(variables, "contractTitle", contract.getTitle());
+        putIfNotNull(variables, "contractNo", contract.getContractNo());
+        putIfNotNull(variables, "contractAmount",
+                contract.getAmount() != null ? contract.getAmount().toString() : "0");
+        // 网关条件表达式可用的数值变量
+        putIfNotNull(variables, "amount",
+                contract.getAmount() != null ? contract.getAmount() : java.math.BigDecimal.ZERO);
+        putIfNotNull(variables, "type", contract.getType());
+        putIfNotNull(variables, "initiator", userId);
+        putIfNotNull(variables, "contract_applicant", getApplicantUserId(contract));
+        putIfNotNull(variables, "submitTime", LocalDateTime.now().toString());
+        return variables;
+    }
+
+    private void putIfNotNull(Map<String, Object> variables, String name, Object value) {
+        if (value != null) {
+            variables.put(name, value);
         }
+    }
 
-        Optional<ContractTypeWorkflowMapping> mapping = typeWorkflowMappingRepository
-                .findByContractTypeAndStatus(contractType, 1);
-
-        if (mapping.isPresent()) {
-            return mapping.get().getProcessDefinitionKey();
-        }
-
-        // 如果合同类型已配置但找不到映射，抛出异常
-        throw new RuntimeException("请先在系统配置中配置[" + contractType + "]的审批流程");
+    /**
+     * 创建本地流程实例记录（仅作为合同与 Flowable 实例的关联，不承载流程逻辑）。
+     */
+    private void saveWorkflowInstance(Long contractId, String processInstanceId, Long userId) {
+        WorkflowInstance instance = new WorkflowInstance();
+        instance.setContractId(contractId);
+        instance.setProcessInstanceId(processInstanceId);
+        instance.setStatus("running");
+        instance.setStartUserId(userId);
+        instance.setStartTime(LocalDateTime.now());
+        workflowInstanceRepository.save(instance);
     }
 
     /**
@@ -151,15 +170,27 @@ public class ContractApprovalService {
     }
 
     /**
-     * 提交合同审批（使用自定义流程）
+     * 提交合同审批（使用指定的流程定义）
      *
      * @param contractId 合同ID
      * @param userId 用户ID
-     * @param processDefinitionKey 自定义流程定义Key
+     * @param processDefinitionKey 指定的流程定义Key
+     * @param assignedLegalUser 可选：指定的法务审批人
      * @return 流程实例信息
      */
     @Transactional
-    public Map<String, Object> submitForApprovalWithProcess(Long contractId, Long userId, String processDefinitionKey) {
+    public Map<String, Object> submitForApprovalWithProcess(Long contractId, Long userId,
+                                                            String processDefinitionKey,
+                                                            String assignedLegalUser) {
+        if (processDefinitionKey == null || processDefinitionKey.isBlank()) {
+            throw new RuntimeException("流程定义Key不能为空");
+        }
+
+        // 校验流程定义真实存在，避免 "No static resource" / 流程不存在等模糊错误
+        if (flowableWorkflowService.getProcessDefinitionByKey(processDefinitionKey) == null) {
+            throw new RuntimeException("指定的流程定义不存在或未部署: " + processDefinitionKey);
+        }
+
         // 验证合同
         Contract contract = contractRepository.findById(contractId)
                 .orElseThrow(() -> new RuntimeException("合同不存在: " + contractId));
@@ -177,14 +208,7 @@ public class ContractApprovalService {
         }
 
         // 准备流程变量
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("contractId", contractId);
-        variables.put("contractTitle", contract.getTitle());
-        variables.put("contractNo", contract.getContractNo());
-        variables.put("contractAmount", contract.getAmount() != null ? contract.getAmount().toString() : "0");
-        variables.put("initiator", userId);
-        variables.put("contract_applicant", getApplicantUserId(contract));
-        variables.put("submitTime", LocalDateTime.now().toString());
+        Map<String, Object> variables = buildVariables(contract, userId);
 
         // 启动流程
         String businessKey = String.valueOf(contractId);
@@ -196,27 +220,22 @@ public class ContractApprovalService {
 
         String processInstanceId = (String) processInstance.get("id");
 
-        // 更新合同状态
-        contract.setStatus("pending");
-        contract.setUpdatedAt(LocalDateTime.now());
-        contractRepository.save(contract);
+        // 指定法务审批人
+        if (assignedLegalUser != null && !assignedLegalUser.isEmpty()) {
+            setTaskAssignee(processInstanceId, assignedLegalUser);
+        }
 
         // 创建本地流程实例记录
-        WorkflowInstance instance = new WorkflowInstance();
-        instance.setWorkflowId(1L);
-        instance.setContractId(contractId);
-        instance.setProcessInstanceId(processInstanceId);
-        instance.setStatus("running");
-        instance.setStartUserId(userId);
-        instance.setStartTime(LocalDateTime.now());
-        workflowInstanceRepository.save(instance);
+        saveWorkflowInstance(contractId, processInstanceId, userId);
 
         log.info("合同提交审批成功: contractId={}, processDefinitionKey={}", contractId, processDefinitionKey);
 
         Map<String, Object> result = new HashMap<>();
         result.put("contractId", contractId);
         result.put("processInstanceId", processInstanceId);
+        result.put("processDefinitionKey", processDefinitionKey);
         result.put("status", "pending");
+        result.put("message", "审批流程已启动");
         return result;
     }
 
@@ -396,18 +415,11 @@ public class ContractApprovalService {
             throw new RuntimeException("只有草稿状态的合同才能提交审批");
         }
 
-        // 获取流程定义Key
-        String processDefinitionKey = getProcessDefinitionKeyByContractType(contract.getType());
+        // 统一通过 BusinessFlow 解析流程定义Key
+        String processDefinitionKey = resolveProcessDefinitionKey();
 
-        // 启动流程
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("contractId", contractId);
-        variables.put("contractTitle", contract.getTitle());
-        variables.put("contractNo", contract.getContractNo());
-        variables.put("contractAmount", contract.getAmount() != null ? contract.getAmount().toString() : "0");
-        variables.put("initiator", contract.getCreatedBy());
-        variables.put("contract_applicant", getApplicantUserId(contract));
-        variables.put("submitTime", LocalDateTime.now().toString());
+        // 启动流程（startProcessInstance 内部统一将合同置为 pending）
+        Map<String, Object> variables = buildVariables(contract, contract.getCreatedBy());
 
         String businessKey = String.valueOf(contractId);
         Map<String, Object> processInstance = flowableWorkflowService.startProcessInstance(
@@ -423,24 +435,13 @@ public class ContractApprovalService {
             setTaskAssignee(processInstanceId, assignedLegalUser);
         }
 
-        // 更新合同状态
-        contract.setStatus("pending");
-        contract.setUpdatedAt(LocalDateTime.now());
-        contractRepository.save(contract);
-
         // 创建本地流程实例记录
-        WorkflowInstance instance = new WorkflowInstance();
-        instance.setWorkflowId(1L);
-        instance.setContractId(contractId);
-        instance.setProcessInstanceId(processInstanceId);
-        instance.setStatus("running");
-        instance.setStartUserId(contract.getCreatedBy());
-        instance.setStartTime(LocalDateTime.now());
-        workflowInstanceRepository.save(instance);
+        saveWorkflowInstance(contractId, processInstanceId, contract.getCreatedBy());
 
         Map<String, Object> result = new HashMap<>();
         result.put("contractId", contractId);
         result.put("processInstanceId", processInstanceId);
+        result.put("processDefinitionKey", processDefinitionKey);
         result.put("status", "pending");
         return result;
     }

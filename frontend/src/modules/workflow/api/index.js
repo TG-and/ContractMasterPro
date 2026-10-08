@@ -4,6 +4,7 @@
  * 并提供Mock数据后备方案
  */
 import * as workflowApi from '@/api/workflow'
+import request from '@/utils/request'
 
 // Mock数据
 const mockWorkflows = [
@@ -283,8 +284,8 @@ const mockBusinessFlow = [
     businessKey: 'contract_approval',
     businessName: '合同审批',
     description: '普通合同的审批流程',
-    processDefinitionId: 'standard_approval',
-    processDefinitionName: '标准审批流程',
+    processDefinitionKey: 'contractApproval',
+    processDefinitionName: '合同审批流程',
     processDefinitionVersion: 1,
     status: 1
   },
@@ -293,7 +294,7 @@ const mockBusinessFlow = [
     businessKey: 'contract_template_approval',
     businessName: '合同模板审批',
     description: '合同模板的审批流程',
-    processDefinitionId: 'template_approval',
+    processDefinitionKey: 'templateApproval',
     processDefinitionName: '模板审批流程',
     processDefinitionVersion: 1,
     status: 1
@@ -301,26 +302,26 @@ const mockBusinessFlow = [
 ]
 
 export const getBusinessFlowList = withMockBackup(
-  () => request.get('/api/business-flow'),
+  () => request.get('/business-flow'),
   () => ({ data: mockBusinessFlow })
 )
 
 export const getBusinessFlow = withMockBackup(
-  (id) => request.get(`/api/business-flow/${id}`),
+  (id) => request.get(`/business-flow/${id}`),
   (id) => ({ data: mockBusinessFlow.find(b => b.id === id) })
 )
 
 export const saveBusinessFlow = withMockBackup(
-  (id, data) => id ? request.put(`/api/business-flow/${id}`, data) : request.post('/api/business-flow', data),
+  (id, data) => id ? request.put(`/business-flow/${id}`, data) : request.post('/business-flow', data),
   (id, data) => ({ success: true, data: { id: id || Date.now(), ...data } })
 )
 
 export const deleteBusinessFlow = withMockBackup(
-  (id) => request.delete(`/api/business-flow/${id}`),
+  (id) => request.delete(`/business-flow/${id}`),
   () => ({ success: true })
 )
 
 export const toggleBusinessFlowStatus = withMockBackup(
-  (id, status) => request.put(`/api/business-flow/${id}/status`, { status }),
+  (id, status) => request.put(`/business-flow/${id}/status`, { status }),
   (id, status) => ({ success: true })
 )

@@ -15,7 +15,11 @@ public class WorkflowInstance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "workflow_id", nullable = false)
+    /**
+     * 关联的自定义流程定义ID。
+     * 流程统一由 Flowable 驱动后该字段不再必填，仅保留用于历史数据兼容。
+     */
+    @Column(name = "workflow_id")
     private Long workflowId;
 
     @Column(name = "contract_id", nullable = false)

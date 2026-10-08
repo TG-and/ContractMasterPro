@@ -56,7 +56,8 @@ public class ContractApprovalController {
             Map<String, Object> result = contractApprovalService.submitForApprovalWithProcess(
                     contractId,
                     request.getUserId(),
-                    request.getProcessDefinitionKey()
+                    request.getProcessDefinitionKey(),
+                    request.getAssignedLegalUser()
             );
             return ResponseEntity.ok(result);
         } catch (Exception e) {
@@ -252,6 +253,7 @@ public class ContractApprovalController {
     public static class SubmitWithProcessRequest {
         private Long userId;
         private String processDefinitionKey;
+        private String assignedLegalUser;
     }
 
     @Data

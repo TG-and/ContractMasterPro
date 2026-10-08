@@ -1,5 +1,6 @@
 package com.contract.interceptor;
 
+import com.contract.config.JwtAuthenticationFilter;
 import com.contract.entity.SysDept;
 import com.contract.entity.SysRole;
 import com.contract.entity.SysUser;
@@ -9,6 +10,8 @@ import com.contract.service.SysRoleService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -16,7 +19,10 @@ import java.util.*;
 
 /**
  * 数据权限拦截器
- * 在请求处理前计算当前用户的数据权限范围
+ * 在请求处理前计算当前用户的数据权限范围，并放入 ThreadLocal 供 Service 层查询过滤使用。
+ *
+ * data_scope 取值：
+ * 1=全部、2=本部门、3=本部门及子部门、4=仅本人、5=自定义（data_dept_ids）
  */
 @Component
 @RequiredArgsConstructor
@@ -37,11 +43,9 @@ public class DataScopeInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        // 从请求头获取当前用户ID (由JWT过滤器设置)
-        String userId = request.getHeader("X-User-Id");
+        Long userId = resolveCurrentUserId(request);
         if (userId != null) {
-            Map<String, Object> dataScope = calculateDataScope(Long.parseLong(userId));
-            DATA_SCOPE_HOLDER.set(dataScope);
+            DATA_SCOPE_HOLDER.set(calculateDataScope(userId));
         }
         return true;
     }
@@ -51,66 +55,118 @@ public class DataScopeInterceptor implements HandlerInterceptor {
         DATA_SCOPE_HOLDER.remove();
     }
 
+    /**
+     * 从请求属性 / 安全上下文解析当前用户ID。
+     * JwtAuthenticationFilter 会把 userId 写入请求属性（USER_ID_ATTRIBUTE）与认证信息的 details。
+     */
+    private Long resolveCurrentUserId(HttpServletRequest request) {
+        Long userId = toLong(request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE));
+        if (userId != null) {
+            return userId;
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null) {
+            userId = toLong(authentication.getDetails());
+            if (userId != null) {
+                return userId;
+            }
+        }
+
+        // 兼容旧的网关头传递方式
+        return toLong(request.getHeader("X-User-Id"));
+    }
+
     private Map<String, Object> calculateDataScope(Long userId) {
         Map<String, Object> scope = new HashMap<>();
+        scope.put("userId", userId);
 
         Optional<SysUser> userOpt = userRepository.findById(userId);
         if (userOpt.isEmpty()) {
-            scope.put("dataScope", DATA_SCOPE_ALL); // 默认全部数据
+            // 用户不存在时按最小权限处理，避免越权
+            scope.put("dataScope", DATA_SCOPE_SELF);
+            scope.put("deptId", null);
+            scope.put("deptIds", Collections.emptyList());
             return scope;
         }
 
         SysUser user = userOpt.get();
-        List<Long> roleIds = user.getRoleIds();
-        if (roleIds == null || roleIds.isEmpty()) {
-            // 兼容旧版单角色
-            if (user.getRoleId() != null) {
-                roleIds = Collections.singletonList(user.getRoleId());
-            } else {
-                scope.put("dataScope", DATA_SCOPE_ALL);
-                return scope;
-            }
-        }
-
-        // 聚合所有角色的数据权限范围
-        int maxDataScope = DATA_SCOPE_ALL; // 默认为最大权限
-        Set<Long> allDeptIds = new HashSet<>();
         Long userDeptId = user.getDeptId();
+        List<Long> roleIds = resolveRoleIds(user);
+
+        boolean hasAll = false;
+        boolean hasDept = false;
+        boolean hasDeptAndChildren = false;
+        boolean hasSelf = false;
+        boolean hasCustom = false;
+        Set<Long> accessibleDeptIds = new LinkedHashSet<>();
 
         for (Long roleId : roleIds) {
             Optional<SysRole> roleOpt = roleService.getRoleById(roleId);
-            if (roleOpt.isPresent()) {
-                SysRole role = roleOpt.get();
-                int roleDataScope = role.getDataScope() != null ? role.getDataScope() : DATA_SCOPE_ALL;
+            if (roleOpt.isEmpty()) {
+                continue;
+            }
+            SysRole role = roleOpt.get();
+            int roleDataScope = role.getDataScope() != null ? role.getDataScope() : DATA_SCOPE_ALL;
 
-                // 取最大权限范围
-                if (roleDataScope > maxDataScope) {
-                    maxDataScope = roleDataScope;
+            switch (roleDataScope) {
+                case DATA_SCOPE_ALL -> hasAll = true;
+                case DATA_SCOPE_DEPT -> {
+                    hasDept = true;
+                    if (userDeptId != null) {
+                        accessibleDeptIds.add(userDeptId);
+                    }
                 }
-
-                // 聚合自定义部门ID
-                if (role.getDataDeptIds() != null && !role.getDataDeptIds().isEmpty()) {
-                    allDeptIds.addAll(parseDeptIds(role.getDataDeptIds()));
+                case DATA_SCOPE_DEPT_AND_CHILDREN -> {
+                    hasDeptAndChildren = true;
+                    if (userDeptId != null) {
+                        accessibleDeptIds.add(userDeptId);
+                        accessibleDeptIds.addAll(getChildDeptIds(userDeptId));
+                    }
                 }
+                case DATA_SCOPE_CUSTOM -> {
+                    hasCustom = true;
+                    if (role.getDataDeptIds() != null && !role.getDataDeptIds().isBlank()) {
+                        accessibleDeptIds.addAll(parseDeptIds(role.getDataDeptIds()));
+                    }
+                }
+                case DATA_SCOPE_SELF -> hasSelf = true;
+                default -> hasSelf = true;
             }
         }
 
-        scope.put("dataScope", maxDataScope);
-        scope.put("userId", userId);
+        // 取权限最宽松的范围（1 > 3 > 2/5 > 4），无有效角色时按仅本人处理
+        int effectiveScope;
+        if (hasAll) {
+            effectiveScope = DATA_SCOPE_ALL;
+        } else if (hasDeptAndChildren) {
+            effectiveScope = DATA_SCOPE_DEPT_AND_CHILDREN;
+        } else if (hasDept) {
+            effectiveScope = DATA_SCOPE_DEPT;
+        } else if (hasCustom) {
+            effectiveScope = DATA_SCOPE_CUSTOM;
+        } else if (hasSelf) {
+            effectiveScope = DATA_SCOPE_SELF;
+        } else {
+            effectiveScope = DATA_SCOPE_SELF;
+        }
+
+        scope.put("dataScope", effectiveScope);
         scope.put("deptId", userDeptId);
-
-        // 根据数据范围处理部门ID
-        if (maxDataScope == DATA_SCOPE_DEPT_AND_CHILDREN && userDeptId != null) {
-            // 递归获取子部门
-            List<Long> childDeptIds = getChildDeptIds(userDeptId);
-            allDeptIds.addAll(childDeptIds);
-        }
-
-        if (!allDeptIds.isEmpty()) {
-            scope.put("deptIds", new ArrayList<>(allDeptIds));
-        }
-
+        scope.put("deptIds", new ArrayList<>(accessibleDeptIds));
         return scope;
+    }
+
+    private List<Long> resolveRoleIds(SysUser user) {
+        List<Long> roleIds = user.getRoleIds();
+        if (roleIds != null && !roleIds.isEmpty()) {
+            return roleIds;
+        }
+        // 兼容旧版单角色
+        if (user.getRoleId() != null) {
+            return Collections.singletonList(user.getRoleId());
+        }
+        return Collections.emptyList();
     }
 
     /**
@@ -127,48 +183,36 @@ public class DataScopeInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 解析部门ID字符串（支持JSON数组格式）
+     * 解析部门ID字符串（支持JSON数组格式与逗号分隔格式）
      */
     private Set<Long> parseDeptIds(String deptIdsStr) {
         Set<Long> result = new HashSet<>();
-        if (deptIdsStr == null || deptIdsStr.isEmpty()) {
+        if (deptIdsStr == null || deptIdsStr.isBlank()) {
             return result;
         }
-        // 尝试JSON数组格式 [1,2,3]
-        if (deptIdsStr.trim().startsWith("[")) {
+        String normalized = deptIdsStr.replace("[", "").replace("]", "").replace("\"", "");
+        for (String part : normalized.split(",")) {
             try {
-                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-                List<Long> ids = mapper.readValue(deptIdsStr, List.class);
-                for (Object id : ids) {
-                    if (id instanceof Integer) {
-                        result.add(((Integer) id).longValue());
-                    } else if (id instanceof Long) {
-                        result.add((Long) id);
-                    } else if (id instanceof String) {
-                        result.add(Long.parseLong((String) id));
-                    }
-                }
-            } catch (Exception e) {
-                // 解析失败，尝试逗号分隔格式
-                String[] parts = deptIdsStr.replace("[", "").replace("]", "").split(",");
-                for (String part : parts) {
-                    try {
-                        result.add(Long.parseLong(part.trim()));
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
-            }
-        } else {
-            // 逗号分隔格式
-            String[] parts = deptIdsStr.split(",");
-            for (String part : parts) {
-                try {
-                    result.add(Long.parseLong(part.trim()));
-                } catch (NumberFormatException ignored) {
-                }
+                result.add(Long.parseLong(part.trim()));
+            } catch (NumberFormatException ignored) {
+                // 忽略非法片段
             }
         }
         return result;
+    }
+
+    private Long toLong(Object value) {
+        if (value instanceof Number) {
+            return ((Number) value).longValue();
+        }
+        if (value instanceof String str && !str.isBlank()) {
+            try {
+                return Long.parseLong(str.trim());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
     }
 
     public static Map<String, Object> getCurrentDataScope() {

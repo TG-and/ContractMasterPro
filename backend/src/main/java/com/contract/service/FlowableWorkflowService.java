@@ -143,6 +143,45 @@ public class FlowableWorkflowService {
     }
 
     /**
+     * 转换 Vue Flow 设计并部署，同时保证流程 key 与 BusinessFlow 映射一致。
+     * <p>
+     * 部署成功后按 businessKey（默认取 processKey）维护一条
+     * {@code businessKey -> processDefinitionKey} 映射，业务侧即可通过 BusinessFlow 启动流程。
+     */
+    @Transactional
+    public Map<String, Object> convertAndDeploy(String processKey, String processName,
+                                                List<Map<String, Object>> nodes,
+                                                List<Map<String, Object>> edges,
+                                                String businessKey) {
+        String bpmnXml = convertVueFlowToBpmnXml(processKey, processName, nodes, edges);
+        Deployment deployment = deployProcess(processName, processKey, bpmnXml);
+
+        String resolvedBusinessKey = (businessKey == null || businessKey.isBlank())
+                ? processKey : businessKey.trim();
+        BusinessFlow businessFlow = businessFlowRepository.findByBusinessKey(resolvedBusinessKey)
+                .orElseGet(BusinessFlow::new);
+        businessFlow.setBusinessKey(resolvedBusinessKey);
+        businessFlow.setBusinessName(processName != null && !processName.isBlank()
+                ? processName : resolvedBusinessKey);
+        businessFlow.setProcessDefinitionKey(processKey);
+        businessFlow.setProcessDefinitionName(processName);
+        businessFlow.setStatus(1);
+        businessFlowRepository.save(businessFlow);
+
+        log.info("业务流程映射已同步: businessKey={}, processDefinitionKey={}",
+                resolvedBusinessKey, processKey);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("deploymentId", deployment.getId());
+        result.put("name", deployment.getName());
+        result.put("key", deployment.getKey());
+        result.put("deploymentTime", deployment.getDeploymentTime());
+        result.put("businessKey", resolvedBusinessKey);
+        result.put("bpmnXml", bpmnXml);
+        return result;
+    }
+
+    /**
      * 删除流程定义
      */
     @Transactional
@@ -595,8 +634,7 @@ public class FlowableWorkflowService {
 
         log.info("任务完成成功: taskId={}, processInstanceId={}", taskId, task.getProcessInstanceId());
 
-        // 检查流程是否结束，如果结束则更新合同状态
-        checkAndUpdateContractStatus(task.getProcessInstanceId());
+        // 合同状态由 ProcessEndListener 在流程真正结束时统一更新，这里不再重复更新。
 
         Map<String, Object> result = new HashMap<>();
         result.put("taskId", taskId);
@@ -636,21 +674,9 @@ public class FlowableWorkflowService {
         variables.put("comment", comment);
         variables.put("approver", userId);
 
-        // 驳回时直接终止流程
+        // 驳回时完成任务，由 BPMN 路由到驳回结束事件
+        // （结束事件挂载 ProcessEndListener，统一将合同置为 rejected）
         taskService.complete(taskId, variables);
-
-        // 更新合同状态为已拒绝
-        String businessKey = runtimeService.createProcessInstanceQuery()
-                .processInstanceId(task.getProcessInstanceId())
-                .singleResult() != null ?
-                runtimeService.createProcessInstanceQuery()
-                        .processInstanceId(task.getProcessInstanceId())
-                        .singleResult().getBusinessKey() : null;
-
-        if (businessKey != null && businessKey.matches("\\d+")) {
-            Long contractId = Long.parseLong(businessKey);
-            updateContractStatus(contractId, "rejected");
-        }
 
         log.info("任务驳回成功: taskId={}, processInstanceId={}", taskId, task.getProcessInstanceId());
 
@@ -783,12 +809,22 @@ public class FlowableWorkflowService {
     }
 
     /**
-     * 转换Vue Flow节点为BPMN XML
-     * 这是一个简化版本的转换，实际生产环境可能需要更复杂的逻辑
+     * 转换Vue Flow节点为BPMN XML。
+     * <p>
+     * 关键约束：
+     * <ul>
+     *     <li>只引用真实存在的监听器：静态候选人在 userTask 上直接声明，
+     *     动态审批人使用 {@code delegateExpression="${taskAssignListener}"}；
+     *     结束事件挂载 {@code delegateExpression="${processEndListener}"}。</li>
+     *     <li>不再生成 {@code ${xxx_assignee}} 这类未定义变量，避免任务创建时空指针。</li>
+     *     <li>流程 id 使用传入的 processKey，保证与 BusinessFlow.processDefinitionKey 一致。</li>
+     * </ul>
      */
     public String convertVueFlowToBpmnXml(String processKey, String processName,
                                           List<Map<String, Object>> nodes,
                                           List<Map<String, Object>> edges) {
+        String safeProcessKey = sanitizeIdentifier(processKey, "process_" + System.currentTimeMillis());
+
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         xml.append("<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" ");
@@ -802,128 +838,143 @@ public class FlowableWorkflowService {
         xml.append("targetNamespace=\"http://www.flowable.org/processdef\">\n");
 
         // 生成process节点
-        xml.append("  <process id=\"").append(processKey).append("\" name=\"").append(processName).append("\" isExecutable=\"true\">\n");
+        xml.append("  <process id=\"").append(safeProcessKey).append("\" name=\"")
+                .append(escapeXml(processName)).append("\" isExecutable=\"true\">\n");
 
         // 生成节点
         Map<String, String> nodeIds = new HashMap<>();
         int nodeCounter = 1;
+        boolean hasEndEvent = false;
 
-        for (Map<String, Object> node : nodes) {
-            String nodeId = (String) node.get("id");
-            String nodeType = (String) node.get("type");
-            String label = (String) ((Map<String, Object>) node.get("data")).getOrDefault("label", nodeType);
-
-            // 跳过连线节点
-            if ("default".equals(nodeType) || nodeType.contains("Input") || nodeType.contains("Output") || nodeType.contains("Group")) {
-                continue;
-            }
-
-            // 为每个节点生成唯一ID
-            String bpmnNodeId = nodeId + "_" + nodeCounter;
-            nodeIds.put(nodeId, bpmnNodeId);
-
-            if ("start".equals(nodeType)) {
-                xml.append("    <startEvent id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
-            } else if ("end".equals(nodeType)) {
-                xml.append("    <endEvent id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
-            } else if ("approval".equals(nodeType) || "counterSign".equals(nodeType) || "orSign".equals(nodeType)) {
-                // 用户任务
-                xml.append("    <userTask id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\" ");
-                xml.append("flowable:assignee=\"${").append(processKey).append("_assignee}\" ");
-                xml.append("flowable:dueDate=\"${").append(processKey).append("_dueDate}\">\n");
-
-                // 添加扩展元素
-                Map<String, Object> data = (Map<String, Object>) node.get("data");
-                if (data != null) {
-                    String approverType = (String) data.getOrDefault("approverType", "user");
-                    xml.append("      <extensionElements>\n");
-                    xml.append("        <flowable:taskListener event=\"create\" class=\"com.contract.listener.TaskAssignListener\"/>\n");
-                    xml.append("        <flowable:variable name=\"approverType\" value=\"").append(approverType).append("\"/>\n");
-
-                    if ("role".equals(approverType)) {
-                        List<String> roles = (List<String>) data.get("roles");
-                        if (roles != null && !roles.isEmpty()) {
-                            xml.append("        <flowable:variable name=\"candidateRoles\" value=\"").append(String.join(",", roles)).append("\"/>\n");
-                        }
-                    } else {
-                        List<String> approvers = (List<String>) data.get("approvers");
-                        if (approvers != null && !approvers.isEmpty()) {
-                            xml.append("        <flowable:variable name=\"candidateUsers\" value=\"").append(String.join(",", approvers)).append("\"/>\n");
-                        }
-                    }
-                    xml.append("      </extensionElements>\n");
+        if (nodes != null) {
+            for (Map<String, Object> node : nodes) {
+                if (node == null) {
+                    continue;
                 }
-                xml.append("    </userTask>\n");
-            } else if ("condition".equals(nodeType)) {
-                // 排他网关
-                xml.append("    <exclusiveGateway id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
-            } else {
-                // 默认用户任务
-                xml.append("    <userTask id=\"").append(bpmnNodeId).append("\" name=\"").append(label).append("\"/>\n");
+                String nodeId = asString(node.get("id"));
+                String nodeType = asString(node.get("type"));
+
+                // 跳过连线/分组等非 BPMN 节点
+                if (nodeId == null || isIgnoredNode(nodeType)) {
+                    continue;
+                }
+
+                Map<String, Object> data = asMap(node.get("data"));
+                String label = asString(data.get("label"));
+                if (label == null || label.isEmpty()) {
+                    label = nodeType;
+                }
+
+                // 为每个节点生成唯一且合法的 ID
+                String bpmnNodeId = sanitizeIdentifier(nodeId + "_" + nodeCounter, "node_" + nodeCounter);
+                nodeIds.put(nodeId, bpmnNodeId);
+
+                if ("start".equals(nodeType)) {
+                    xml.append("    <startEvent id=\"").append(bpmnNodeId).append("\" name=\"")
+                            .append(escapeXml(label)).append("\"/>\n");
+                } else if ("end".equals(nodeType)) {
+                    hasEndEvent = true;
+                    xml.append("    <endEvent id=\"").append(bpmnNodeId).append("\" name=\"")
+                            .append(escapeXml(label)).append("\">\n");
+                    xml.append("      <extensionElements>\n");
+                    // 引用真实存在的 Spring Bean，流程结束时统一更新合同状态
+                    xml.append("        <flowable:executionListener event=\"end\" delegateExpression=\"${processEndListener}\"/>\n");
+                    xml.append("      </extensionElements>\n");
+                    xml.append("    </endEvent>\n");
+                } else if ("approval".equals(nodeType) || "counterSign".equals(nodeType) || "orSign".equals(nodeType)) {
+                    appendUserTask(xml, bpmnNodeId, label, data);
+                } else if ("condition".equals(nodeType) || "gateway".equals(nodeType)) {
+                    // 排他网关
+                    xml.append("    <exclusiveGateway id=\"").append(bpmnNodeId).append("\" name=\"")
+                            .append(escapeXml(label)).append("\"/>\n");
+                } else {
+                    // 默认用户任务
+                    appendUserTask(xml, bpmnNodeId, label, data);
+                }
+                nodeCounter++;
             }
-            nodeCounter++;
+        }
+
+        if (!hasEndEvent) {
+            log.warn("Vue Flow 转 BPMN 后未发现结束事件，合同状态将无法由 ProcessEndListener 自动更新: processKey={}", safeProcessKey);
         }
 
         // 生成顺序流（连线）
-        for (Map<String, Object> edge : edges) {
-            String sourceId = (String) edge.get("source");
-            String targetId = (String) edge.get("target");
-            String label = (String) edge.getOrDefault("label", "");
+        if (edges != null) {
+            for (Map<String, Object> edge : edges) {
+                if (edge == null) {
+                    continue;
+                }
+                String sourceId = asString(edge.get("source"));
+                String targetId = asString(edge.get("target"));
+                String label = asString(edge.get("label"));
 
-            String bpmnSourceId = nodeIds.get(sourceId);
-            String bpmnTargetId = nodeIds.get(targetId);
+                String bpmnSourceId = nodeIds.get(sourceId);
+                String bpmnTargetId = nodeIds.get(targetId);
+                if (bpmnSourceId == null || bpmnTargetId == null) {
+                    continue;
+                }
 
-            if (bpmnSourceId != null && bpmnTargetId != null) {
-                xml.append("    <sequenceFlow id=\"flow_").append(sourceId).append("_").append(targetId)
-                    .append("\" sourceRef=\"").append(bpmnSourceId)
-                    .append("\" targetRef=\"").append(bpmnTargetId).append("\"");
+                xml.append("    <sequenceFlow id=\"flow_").append(sanitizeIdentifier(sourceId, "s"))
+                        .append("_").append(sanitizeIdentifier(targetId, "t"))
+                        .append("\" sourceRef=\"").append(bpmnSourceId)
+                        .append("\" targetRef=\"").append(bpmnTargetId).append("\"");
 
                 if (label != null && !label.isEmpty()) {
-                    xml.append(" name=\"").append(label).append("\"");
+                    xml.append(" name=\"").append(escapeXml(label)).append("\"");
                 }
 
                 // 添加条件表达式
-                Map<String, Object> data = (Map<String, Object>) edge.get("data");
-                if (data != null && data.get("conditionType") != null) {
-                    String conditionType = (String) data.get("conditionType");
-                    if (conditionType != null && !conditionType.isEmpty()) {
-                        String conditionExpr = buildConditionExpression(data);
-                        xml.append(">\n      <conditionExpression xsi:type=\"tFormalExpression\">").append(conditionExpr).append("</conditionExpression>\n    </sequenceFlow>\n");
-                        continue;
-                    }
+                Map<String, Object> data = asMap(edge.get("data"));
+                String conditionType = asString(data.get("conditionType"));
+                if (conditionType != null && !conditionType.isEmpty()) {
+                    String conditionExpr = buildConditionExpression(data);
+                    xml.append(">\n      <conditionExpression xsi:type=\"tFormalExpression\">")
+                            .append(escapeXml(conditionExpr)).append("</conditionExpression>\n    </sequenceFlow>\n");
+                } else {
+                    xml.append("/>\n");
                 }
-                xml.append("/>\n");
             }
         }
 
         xml.append("  </process>\n");
 
         // 生成BPMNDI
-        xml.append("  <bpmndi:BPMNDiagram id=\"BPMNDiagram_").append(processKey).append("\">\n");
-        xml.append("    <bpmndi:BPMNPlane id=\"BPMNPlane_").append(processKey).append("\" bpmnElement=\"").append(processKey).append("\">\n");
+        xml.append("  <bpmndi:BPMNDiagram id=\"BPMNDiagram_").append(safeProcessKey).append("\">\n");
+        xml.append("    <bpmndi:BPMNPlane id=\"BPMNPlane_").append(safeProcessKey)
+                .append("\" bpmnElement=\"").append(safeProcessKey).append("\">\n");
 
         // 生成DI节点
         int x = 100;
         int y = 100;
-        for (Map<String, Object> node : nodes) {
-            String nodeType = (String) node.get("type");
-            if ("default".equals(nodeType) || nodeType.contains("Input") || nodeType.contains("Output") || nodeType.contains("Group")) {
-                continue;
-            }
-
-            String nodeId = (String) node.get("id");
-            String bpmnNodeId = nodeIds.get(nodeId);
-            if (bpmnNodeId != null) {
-                Map<String, Object> position = (Map<String, Object>) node.get("position");
-                if (position != null) {
-                    x = ((Number) position.getOrDefault("x", x)).intValue();
-                    y = ((Number) position.getOrDefault("y", y)).intValue();
+        if (nodes != null) {
+            for (Map<String, Object> node : nodes) {
+                if (node == null) {
+                    continue;
                 }
-                xml.append("      <bpmndi:BPMNShape id=\"DI_").append(bpmnNodeId).append("\" bpmnElement=\"")
-                   .append(bpmnNodeId).append("\">\n");
-                xml.append("        <omgdc:Bounds x=\"").append(x).append("\" y=\"").append(y)
-                   .append("\" width=\"80\" height=\"56\"/>\n");
-                xml.append("      </bpmndi:BPMNShape>\n");
+                String nodeType = asString(node.get("type"));
+                if (isIgnoredNode(nodeType)) {
+                    continue;
+                }
+
+                String nodeId = asString(node.get("id"));
+                String bpmnNodeId = nodeIds.get(nodeId);
+                if (bpmnNodeId != null) {
+                    Map<String, Object> position = asMap(node.get("position"));
+                    Object posX = position.get("x");
+                    Object posY = position.get("y");
+                    if (posX instanceof Number number) {
+                        x = number.intValue();
+                    }
+                    if (posY instanceof Number number) {
+                        y = number.intValue();
+                    }
+                    xml.append("      <bpmndi:BPMNShape id=\"DI_").append(bpmnNodeId).append("\" bpmnElement=\"")
+                            .append(bpmnNodeId).append("\">\n");
+                    xml.append("        <omgdc:Bounds x=\"").append(x).append("\" y=\"").append(y)
+                            .append("\" width=\"80\" height=\"56\"/>\n");
+                    xml.append("      </bpmndi:BPMNShape>\n");
+                }
             }
         }
         xml.append("    </bpmndi:BPMNPlane>\n");
@@ -931,6 +982,102 @@ public class FlowableWorkflowService {
         xml.append("</definitions>");
 
         return xml.toString();
+    }
+
+    /**
+     * 生成 userTask：优先使用 BPMN 原生候选人属性；未配置审批人时挂载动态分配监听器。
+     */
+    private void appendUserTask(StringBuilder xml, String bpmnNodeId, String label, Map<String, Object> data) {
+        String candidateGroups = joinValues(data.get("roles"));
+        String candidateUsers = joinValues(data.get("approvers"));
+
+        xml.append("    <userTask id=\"").append(bpmnNodeId).append("\" name=\"")
+                .append(escapeXml(label)).append("\"");
+        if (!candidateGroups.isEmpty()) {
+            xml.append(" flowable:candidateGroups=\"").append(escapeXml(candidateGroups)).append("\"");
+        } else if (!candidateUsers.isEmpty()) {
+            xml.append(" flowable:candidateUsers=\"").append(escapeXml(candidateUsers)).append("\"");
+        }
+        xml.append(">\n");
+
+        // 未显式配置审批人时，使用真实存在的动态分配监听器（从流程变量读取）
+        if (candidateGroups.isEmpty() && candidateUsers.isEmpty()) {
+            xml.append("      <extensionElements>\n");
+            xml.append("        <flowable:taskListener event=\"create\" delegateExpression=\"${taskAssignListener}\"/>\n");
+            xml.append("      </extensionElements>\n");
+        }
+        xml.append("    </userTask>\n");
+    }
+
+    private boolean isIgnoredNode(String nodeType) {
+        if (nodeType == null) {
+            return true;
+        }
+        return "default".equals(nodeType)
+                || nodeType.contains("Input")
+                || nodeType.contains("Output")
+                || nodeType.contains("Group");
+    }
+
+    private Map<String, Object> asMap(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<String, Object> result = new HashMap<>();
+            map.forEach((k, v) -> result.put(String.valueOf(k), v));
+            return result;
+        }
+        return new HashMap<>();
+    }
+
+    private String asString(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    /**
+     * 将前端传入的数组/逗号字符串统一拼接为逗号分隔字符串。
+     */
+    private String joinValues(Object value) {
+        if (value == null) {
+            return "";
+        }
+        if (value instanceof Iterable<?> iterable) {
+            List<String> values = new ArrayList<>();
+            for (Object item : iterable) {
+                if (item != null && !String.valueOf(item).isBlank()) {
+                    values.add(String.valueOf(item).trim());
+                }
+            }
+            return String.join(",", values);
+        }
+        return String.valueOf(value).trim();
+    }
+
+    /**
+     * 生成合法的 BPMN id（NCName）：仅保留字母/数字/下划线/中划线，首字符不能是数字。
+     */
+    private String sanitizeIdentifier(String raw, String fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        String cleaned = raw.trim().replaceAll("[^A-Za-z0-9_\\-]", "_");
+        if (cleaned.isEmpty()) {
+            return fallback;
+        }
+        char first = cleaned.charAt(0);
+        if (!Character.isLetter(first) && first != '_') {
+            cleaned = "p_" + cleaned;
+        }
+        return cleaned;
+    }
+
+    private String escapeXml(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
     }
 
     /**
@@ -1073,39 +1220,9 @@ public class FlowableWorkflowService {
         if (contractOpt.isPresent()) {
             Contract contract = contractOpt.get();
             contract.setStatus(status);
+            contract.setUpdatedAt(java.time.LocalDateTime.now());
             contractRepository.save(contract);
             log.info("合同状态更新成功: contractId={}, status={}", contractId, status);
-        }
-    }
-
-    private void checkAndUpdateContractStatus(String processInstanceId) {
-        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
-                .processInstanceId(processInstanceId)
-                .singleResult();
-
-        if (processInstance == null) {
-            // 流程已结束，从历史记录中获取businessKey
-            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery()
-                    .processInstanceId(processInstanceId)
-                    .singleResult();
-
-            if (historicProcessInstance != null && historicProcessInstance.getBusinessKey() != null) {
-                String businessKey = historicProcessInstance.getBusinessKey();
-                if (businessKey.matches("\\d+")) {
-                    Long contractId = Long.parseLong(businessKey);
-                    // 检查流程是否被拒绝
-                    Boolean approved = (Boolean) historyService.createHistoricVariableInstanceQuery()
-                            .processInstanceId(processInstanceId)
-                            .variableName("approved")
-                            .singleResult().getValue();
-
-                    if (approved != null && approved) {
-                        updateContractStatus(contractId, "approved");
-                    } else {
-                        updateContractStatus(contractId, "rejected");
-                    }
-                }
-            }
         }
     }
 

@@ -39,9 +39,7 @@ public class ContractApprovalController {
             );
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -61,9 +59,7 @@ public class ContractApprovalController {
             );
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -82,9 +78,7 @@ public class ContractApprovalController {
                     "message", "审批已取消"
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -96,9 +90,7 @@ public class ContractApprovalController {
         try {
             return ResponseEntity.ok(contractApprovalService.getApprovalProgress(contractId));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -109,7 +101,8 @@ public class ContractApprovalController {
     public ResponseEntity<Map<String, Object>> getApprovalHistory(@PathVariable Long contractId) {
         try {
             // 获取本地流程实例记录
-            Optional<WorkflowInstance> instanceOpt = workflowInstanceRepository.findByContractId(contractId);
+            // 获取本地流程实例记录（取最新一条，兼容取消后重新提交）
+            Optional<WorkflowInstance> instanceOpt = workflowInstanceRepository.findTopByContractIdOrderByIdDesc(contractId);
 
             Map<String, Object> result = new HashMap<>();
             result.put("contractId", contractId);
@@ -138,9 +131,7 @@ public class ContractApprovalController {
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -168,9 +159,7 @@ public class ContractApprovalController {
                     "history", historyList
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -187,9 +176,7 @@ public class ContractApprovalController {
                     "message", "合同已批准"
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -208,9 +195,7 @@ public class ContractApprovalController {
                     "message", "合同已拒绝"
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -236,13 +221,25 @@ public class ContractApprovalController {
                     "rejectedCount", rejectedCount
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "error", e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
     // ==================== 请求体类 ====================
+
+    /**
+     * 构造允许 null 值的错误响应体。
+     * <p>不能用 {@code Map.of("error", e.getMessage())}：异常 message 可能为 null，
+     * 会在异常处理阶段再次抛出 NullPointerException。</p>
+     */
+    private Map<String, Object> errorBody(Exception e) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("success", false);
+        body.put("error", e.getMessage() != null && !e.getMessage().isBlank()
+                ? e.getMessage()
+                : e.getClass().getSimpleName());
+        return body;
+    }
 
     @Data
     public static class SubmitRequest {

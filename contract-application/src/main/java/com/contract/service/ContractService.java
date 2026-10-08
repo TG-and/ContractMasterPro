@@ -334,8 +334,10 @@ public class ContractService {
      * - type=1 (全部): 无过滤
      * - type=4 (仅本人): 过滤 createdBy == userId
      * - type=2/3 (本部门/本部门及子部门): 过滤 deptId IN (deptIds)
+     *
+     * <p>public 以供业务侧其他统计/报表复用，保证统计同样受数据权限约束。</p>
      */
-    private Specification<Contract> buildDataScopeSpecification() {
+    public Specification<Contract> buildDataScopeSpecification() {
         return (root, query, cb) -> {
             Map<String, Object> scope = dataScopeCalculator.getCurrentDataScope();
             int dataScope = scope.get("dataScope") instanceof Number number

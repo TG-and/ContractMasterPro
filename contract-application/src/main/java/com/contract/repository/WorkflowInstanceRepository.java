@@ -19,6 +19,13 @@ public interface WorkflowInstanceRepository extends JpaRepository<WorkflowInstan
     Optional<WorkflowInstance> findByContractId(Long contractId);
 
     /**
+     * 根据合同ID查询<b>最新</b>一条流程实例。
+     * <p>同一合同可能因「取消后重新提交」存在多条历史记录，
+     * 用该方法避免非唯一结果导致 500。</p>
+     */
+    Optional<WorkflowInstance> findTopByContractIdOrderByIdDesc(Long contractId);
+
+    /**
      * 根据合同ID查询运行中的流程实例
      */
     Optional<WorkflowInstance> findByContractIdAndStatus(Long contractId, String status);

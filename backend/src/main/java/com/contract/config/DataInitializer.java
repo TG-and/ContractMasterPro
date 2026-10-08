@@ -2,12 +2,14 @@ package com.contract.config;
 
 import com.contract.entity.Contract;
 import com.contract.repository.ContractRepository;
+import com.platform.system.entity.SysDept;
 import com.platform.system.entity.SysDictData;
 import com.platform.system.entity.SysDictType;
 import com.platform.system.entity.SysMenu;
 import com.platform.system.entity.SysRole;
 import com.platform.system.entity.SysRoleMenu;
 import com.platform.system.entity.SysUser;
+import com.platform.system.repository.SysDeptRepository;
 import com.platform.system.repository.SysDictDataRepository;
 import com.platform.system.repository.SysDictTypeRepository;
 import com.platform.system.repository.SysMenuRepository;
@@ -40,6 +42,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final SysRoleRepository sysRoleRepository;
+    private final SysDeptRepository sysDeptRepository;
     private final SysMenuRepository sysMenuRepository;
     private final SysRoleMenuRepository sysRoleMenuRepository;
     private final ContractRepository contractRepository;
@@ -58,6 +61,9 @@ public class DataInitializer implements CommandLineRunner {
 
         // 初始化用户
         initUsers();
+
+        // 初始化部门（依赖用户，用于动态审批人的「部门负责人」链路）
+        initDepartments();
 
         // 初始化角色菜单权限
         initRoleMenus();
@@ -585,6 +591,62 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("默认用户已创建: admin, legal, business, finance, zhangsan, manager");
         }
+    }
+
+    /**
+     * 初始化部门树并回填用户部门。
+     * <p>用于「部门负责人 → 上级部门负责人 → 兜底角色」动态审批人策略：
+     * 研发部负责人=manager，总公司负责人=business；zhangsan 隶属研发部。</p>
+     */
+    private void initDepartments() {
+        if (sysDeptRepository.count() > 0) {
+            return;
+        }
+
+        Long adminId = userId("admin");
+        Long legalId = userId("legal");
+        Long businessId = userId("business");
+        Long financeId = userId("finance");
+        Long zhangsanId = userId("zhangsan");
+        Long managerId = userId("manager");
+
+        SysDept company = saveDept("总公司", 0L, 1, businessId);
+        SysDept rd = saveDept("研发部", company.getId(), 1, managerId);
+        SysDept legalDept = saveDept("法务部", company.getId(), 2, legalId);
+        SysDept financeDept = saveDept("财务部", company.getId(), 3, financeId);
+
+        assignDept(adminId, company.getId());
+        assignDept(businessId, company.getId());
+        assignDept(zhangsanId, rd.getId());
+        assignDept(managerId, rd.getId());
+        assignDept(legalId, legalDept.getId());
+        assignDept(financeId, financeDept.getId());
+
+        log.info("默认部门已创建: 总公司, 研发部, 法务部, 财务部");
+    }
+
+    private SysDept saveDept(String name, Long parentId, Integer sort, Long leaderUserId) {
+        SysDept dept = new SysDept();
+        dept.setName(name);
+        dept.setParentId(parentId);
+        dept.setSort(sort);
+        dept.setStatus(1);
+        dept.setLeaderUserId(leaderUserId);
+        return sysDeptRepository.save(dept);
+    }
+
+    private void assignDept(Long userId, Long deptId) {
+        if (userId == null || deptId == null) {
+            return;
+        }
+        userRepository.findById(userId).ifPresent(user -> {
+            user.setDeptId(deptId);
+            userRepository.save(user);
+        });
+    }
+
+    private Long userId(String username) {
+        return userRepository.findByUsername(username).map(SysUser::getId).orElse(null);
     }
 
     private void initRoleMenus() {

@@ -156,8 +156,8 @@ contract-management-system/
 
 ### System
 - `GET /api/system/users` - List users
-- `GET /api/system/roles` - List roles
-- `GET /api/system/menus` - List menus
+- `GET /api/roles` - List roles
+- `GET /api/menus` - List menus
 - `GET /api/system/logs` - List operation logs
 
 ## Workflow Designer

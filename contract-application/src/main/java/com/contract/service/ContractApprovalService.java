@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -289,38 +290,49 @@ public class ContractApprovalService {
      */
     public Map<String, Object> getApprovalProgress(Long contractId) {
         Optional<WorkflowInstance> instanceOpt = workflowInstanceRepository
-                .findByContractId(contractId);
+                .findTopByContractIdOrderByIdDesc(contractId);
+
+        // 注意：endTime / currentNodeId 等在流程进行中为 null，
+        // 必须使用允许 null 值的容器（HashMap），不能用 Map.of。
+        Map<String, Object> result = new HashMap<>();
+        result.put("contractId", contractId);
 
         if (instanceOpt.isEmpty()) {
-            return Map.of(
-                    "contractId", contractId,
-                    "hasProcess", false,
-                    "message", "该合同尚未提交审批"
-            );
+            result.put("hasProcess", false);
+            result.put("status", null);
+            result.put("message", "该合同尚未提交审批");
+            return result;
         }
 
         WorkflowInstance instance = instanceOpt.get();
+        result.put("hasProcess", true);
+        result.put("status", instance.getStatus());
+        result.put("startTime", instance.getStartTime());
+        result.put("endTime", instance.getEndTime());
+        result.put("startUserId", instance.getStartUserId());
+        result.put("processInstanceId", instance.getProcessInstanceId());
+        result.put("currentNodeId", instance.getCurrentNodeId());
 
         // 获取Flowable流程实例信息
         Map<String, Object> flowableProcess = null;
-        if ("running".equals(instance.getStatus()) && instance.getProcessInstanceId() != null) {
-            // 获取运行中的任务
-            var tasks = flowableWorkflowService.getProcessInstanceTasks(instance.getProcessInstanceId());
-            flowableProcess = Map.of(
-                    "processInstanceId", instance.getProcessInstanceId(),
-                    "currentNodeId", instance.getCurrentNodeId() != null ? instance.getCurrentNodeId() : "审批中",
-                    "tasks", tasks
-            );
-        }
+        List<Map<String, Object>> tasks = Collections.emptyList();
+        if (instance.getProcessInstanceId() != null) {
+            tasks = flowableWorkflowService.getProcessInstanceTasks(instance.getProcessInstanceId());
 
-        return Map.of(
-                "contractId", contractId,
-                "hasProcess", true,
-                "status", instance.getStatus(),
-                "startTime", instance.getStartTime(),
-                "endTime", instance.getEndTime(),
-                "processInstance", flowableProcess
-        );
+            flowableProcess = new HashMap<>();
+            flowableProcess.put("processInstanceId", instance.getProcessInstanceId());
+            flowableProcess.put("currentNodeId", instance.getCurrentNodeId());
+            flowableProcess.put("tasks", tasks);
+
+            // 已结束的流程，补充历史任务，便于前端展示完整审批轨迹
+            if (!"running".equals(instance.getStatus())) {
+                flowableProcess.put("historicTasks",
+                        flowableWorkflowService.getHistoricTasks(instance.getProcessInstanceId()));
+            }
+        }
+        result.put("tasks", tasks);
+        result.put("processInstance", flowableProcess);
+        return result;
     }
 
     /**

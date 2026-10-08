@@ -16,15 +16,12 @@
     "playwright:install": "playwright install"
   },
   "dependencies": {
-    "@ant-design/icons-vue": "^7.0.0",
-    "@arco-design/web-vue": "^2.57.0",
     "@element-plus/icons-vue": "^2.3.0",
     "@epic-designer/element-plus": "^1.1.8",
     "@form-create/designer": "^1.3.0",
     "@vue-flow/background": "^1.3.0",
     "@vue-flow/controls": "^1.1.0",
     "@vue-flow/core": "^1.33.0",
-    "ant-design-vue": "^4.1.0",
     "axios": "^1.6.0",
     "bpmn-js": "^18.13.1",
     "bpmn-js-properties-panel": "^5.53.0",

@@ -44,11 +44,7 @@ export default defineConfig({
           // PDF 处理
           'pdf': ['pdfjs-dist'],
           // Vue Flow 工作流
-          'vue-flow': ['@vue-flow/core', '@vue-flow/controls', '@vue-flow/background'],
-          // Arco Design
-          'arco-design': ['@arco-design/web-vue', '@ant-design/icons-vue'],
-          // Ant Design Vue
-          'ant-design-vue': ['ant-design-vue']
+          'vue-flow': ['@vue-flow/core', '@vue-flow/controls', '@vue-flow/background']
         }
       }
     },

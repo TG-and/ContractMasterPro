@@ -1,7 +1,9 @@
 package com.platform.system.controller;
 
 import com.platform.common.annotation.RequiresPermissions;
+import com.platform.common.dto.ApiResponse;
 import com.platform.system.entity.SysUser;
+import com.platform.system.service.SysMenuService;
 import com.platform.system.service.UserService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 系统管理控制器
@@ -23,6 +26,7 @@ import java.util.Map;
 public class SystemController {
 
     private final UserService userService;
+    private final SysMenuService sysMenuService;
 
     /**
      * 获取用户列表
@@ -297,6 +301,23 @@ public class SystemController {
         stats.put("active", userService.countActiveUsers());
         stats.put("inactive", userService.countInactiveUsers());
         return ResponseEntity.ok(stats);
+    }
+
+    /**
+     * 获取全部按钮级权限（只读，以 sys_menu.permission 为权威来源）
+     */
+    @GetMapping("/permissions/button")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getButtonPermissions() {
+        List<Map<String, Object>> permissions = sysMenuService.getButtonMenus().stream()
+                .map(menu -> {
+                    Map<String, Object> item = new HashMap<>();
+                    item.put("code", menu.getPermission());
+                    item.put("name", menu.getName());
+                    item.put("sort", menu.getSort());
+                    return item;
+                })
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(ApiResponse.success(permissions));
     }
 
     @Data

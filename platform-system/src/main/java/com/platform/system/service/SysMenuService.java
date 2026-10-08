@@ -49,6 +49,16 @@ public class SysMenuService {
     }
 
     /**
+     * 获取所有按钮级权限（type=button 且权限码非空），以 sys_menu.permission 为权威来源
+     */
+    public List<SysMenu> getButtonMenus() {
+        return sysMenuRepository.findAllByOrderBySortAsc().stream()
+                .filter(menu -> "button".equals(menu.getType()))
+                .filter(menu -> menu.getPermission() != null && !menu.getPermission().isBlank())
+                .collect(Collectors.toList());
+    }
+
+    /**
      * 获取所有启用的菜单
      */
     public List<SysMenu> getEnabledMenus() {

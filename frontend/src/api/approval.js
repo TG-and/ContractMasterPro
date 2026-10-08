@@ -6,7 +6,7 @@ import request from '@/utils/request'
 // 获取当前用户的待办审批任务
 export function getTodoList(params) {
   return request({
-    url: '/api/approval/todo',
+    url: '/approval/todo',
     method: 'get',
     params
   })
@@ -15,7 +15,7 @@ export function getTodoList(params) {
 // 获取当前用户的已办审批任务
 export function getDoneList(params) {
   return request({
-    url: '/api/approval/done',
+    url: '/approval/done',
     method: 'get',
     params
   })
@@ -24,7 +24,7 @@ export function getDoneList(params) {
 // 获取审批任务详情
 export function getApprovalDetail(taskId) {
   return request({
-    url: `/api/approval/${taskId}`,
+    url: `/approval/${taskId}`,
     method: 'get'
   })
 }
@@ -32,7 +32,7 @@ export function getApprovalDetail(taskId) {
 // 审批通过
 export function approve(taskId, data) {
   return request({
-    url: `/api/approval/${taskId}/approve`,
+    url: `/approval/${taskId}/approve`,
     method: 'post',
     data
   })
@@ -41,7 +41,7 @@ export function approve(taskId, data) {
 // 审批拒绝
 export function reject(taskId, data) {
   return request({
-    url: `/api/approval/${taskId}/reject`,
+    url: `/approval/${taskId}/reject`,
     method: 'post',
     data
   })
@@ -50,7 +50,7 @@ export function reject(taskId, data) {
 // 审批退回
 export function returnTask(taskId, data) {
   return request({
-    url: `/api/approval/${taskId}/return`,
+    url: `/approval/${taskId}/return`,
     method: 'post',
     data
   })
@@ -59,7 +59,7 @@ export function returnTask(taskId, data) {
 // 转办任务
 export function transfer(taskId, data) {
   return request({
-    url: `/api/approval/${taskId}/transfer`,
+    url: `/approval/${taskId}/transfer`,
     method: 'post',
     data
   })
@@ -68,7 +68,7 @@ export function transfer(taskId, data) {
 // 委派任务
 export function delegate(taskId, data) {
   return request({
-    url: `/api/approval/${taskId}/delegate`,
+    url: `/approval/${taskId}/delegate`,
     method: 'post',
     data
   })
@@ -77,7 +77,7 @@ export function delegate(taskId, data) {
 // 获取审批历史
 export function getApprovalHistory(businessKey) {
   return request({
-    url: `/api/approval/history/${businessKey}`,
+    url: `/approval/history/${businessKey}`,
     method: 'get'
   })
 }
@@ -85,7 +85,7 @@ export function getApprovalHistory(businessKey) {
 // 获取审批流程图
 export function getApprovalProcessDiagram(businessKey) {
   return request({
-    url: `/api/approval/process-diagram/${businessKey}`,
+    url: `/approval/process-diagram/${businessKey}`,
     method: 'get'
   })
 }
@@ -95,7 +95,7 @@ export function getApprovalProcessDiagram(businessKey) {
 // 提交合同审批
 export function submitContract(contractId) {
   return request({
-    url: `/api/contract-approval/submit/${contractId}`,
+    url: `/contract-approval/submit/${contractId}`,
     method: 'post'
   })
 }
@@ -103,7 +103,7 @@ export function submitContract(contractId) {
 // 撤销合同审批
 export function cancelContract(contractId) {
   return request({
-    url: `/api/contract-approval/cancel/${contractId}`,
+    url: `/contract-approval/cancel/${contractId}`,
     method: 'post'
   })
 }
@@ -111,7 +111,7 @@ export function cancelContract(contractId) {
 // 获取合同审批状态
 export function getContractApprovalStatus(contractId) {
   return request({
-    url: `/api/contract-approval/status/${contractId}`,
+    url: `/contract-approval/status/${contractId}`,
     method: 'get'
   })
 }
@@ -121,7 +121,7 @@ export function getContractApprovalStatus(contractId) {
 // 获取可用的审批流程
 export function getApprovalProcesses() {
   return request({
-    url: '/api/contract-approval/processes',
+    url: '/contract-approval/processes',
     method: 'get'
   })
 }
@@ -129,7 +129,7 @@ export function getApprovalProcesses() {
 // 设置合同审批流程
 export function setApprovalProcess(contractId, processDefinitionKey) {
   return request({
-    url: `/api/contract-approval/set-process/${contractId}`,
+    url: `/contract-approval/set-process/${contractId}`,
     method: 'post',
     data: { processDefinitionKey }
   })

@@ -132,7 +132,7 @@ onMounted(() => {
 
 async function loadDictTypes() {
   try {
-    const res = await request.get('/api/dict/types')
+    const res = await request.get('/dict/types')
     dictTypes.value = res.data || []
   } catch (e) {
     console.error('加载字典类型失败', e)
@@ -142,7 +142,7 @@ async function loadDictTypes() {
 async function loadDictData() {
   if (!selectedDictId.value) return
   try {
-    const res = await request.get(`/api/dict/data/${selectedDictId.value}`)
+    const res = await request.get(`/dict/data/${selectedDictId.value}`)
     dictDataList.value = res.data || []
   } catch (e) {
     console.error('加载字典数据失败', e)
@@ -169,7 +169,7 @@ function handleEditType(row) {
 
 async function handleSaveType() {
   try {
-    await request.post('/api/dict/types', typeForm)
+    await request.post('/dict/types', typeForm)
     ElMessage.success('保存成功')
     typeDialogVisible.value = false
     loadDictTypes()
@@ -181,7 +181,7 @@ async function handleSaveType() {
 async function handleDeleteType(row) {
   try {
     await ElMessageBox.confirm('确定删除该字典吗？', '提示', { type: 'warning' })
-    await request.delete(`/api/dict/types/${row.id}`)
+    await request.delete(`/dict/types/${row.id}`)
     ElMessage.success('删除成功')
     loadDictTypes()
   } catch (e) {
@@ -217,7 +217,7 @@ function handleEditData(row) {
 
 async function handleSaveData() {
   try {
-    await request.post('/api/dict/data', dataForm)
+    await request.post('/dict/data', dataForm)
     ElMessage.success('保存成功')
     dataDialogVisible.value = false
     loadDictData()
@@ -229,7 +229,7 @@ async function handleSaveData() {
 async function handleDeleteData(row) {
   try {
     await ElMessageBox.confirm('确定删除该数据吗？', '提示', { type: 'warning' })
-    await request.delete(`/api/dict/data/${row.id}`)
+    await request.delete(`/dict/data/${row.id}`)
     ElMessage.success('删除成功')
     loadDictData()
   } catch (e) {

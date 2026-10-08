@@ -124,7 +124,7 @@ const loadData = async () => {
     const { getButtonPermissions } = await import('@/api/system')
     try {
       const btnRes = await getButtonPermissions()
-      availablePermissions.value = btnRes.data || []
+      availablePermissions.value = btnRes.data || btnRes || []
     } catch (e) {
       console.warn('获取按钮权限失败:', e)
       availablePermissions.value = []

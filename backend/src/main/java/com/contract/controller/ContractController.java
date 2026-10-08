@@ -1,5 +1,6 @@
 package com.contract.controller;
 
+import com.contract.annotation.DataScope;
 import com.contract.config.JwtTokenProvider;
 import com.contract.entity.Contract;
 import com.contract.entity.SysUser;
@@ -69,6 +70,7 @@ public class ContractController {
      * 获取合同列表（分页）
      */
     @GetMapping
+    @DataScope
     public ResponseEntity<Page<Contract>> list(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -93,6 +95,7 @@ public class ContractController {
      * 高级搜索（分页）
      */
     @GetMapping("/search/advanced")
+    @DataScope
     public ResponseEntity<Page<Contract>> advancedSearch(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -128,6 +131,7 @@ public class ContractController {
      * 获取所有合同列表（不分页）
      */
     @GetMapping("/all")
+    @DataScope
     public ResponseEntity<List<Contract>> getAllContracts() {
         return ResponseEntity.ok(contractService.findAll());
     }
@@ -136,6 +140,7 @@ public class ContractController {
      * 根据状态获取合同列表
      */
     @GetMapping("/status/{status}")
+    @DataScope
     public ResponseEntity<List<Contract>> getByStatus(@PathVariable String status) {
         return ResponseEntity.ok(contractService.findByStatus(status));
     }
@@ -144,6 +149,7 @@ public class ContractController {
      * 根据类型获取合同列表
      */
     @GetMapping("/type/{type}")
+    @DataScope
     public ResponseEntity<List<Contract>> getByType(@PathVariable String type) {
         return ResponseEntity.ok(contractService.findByType(type));
     }
@@ -152,6 +158,7 @@ public class ContractController {
      * 根据创建人获取合同列表
      */
     @GetMapping("/creator/{userId}")
+    @DataScope
     public ResponseEntity<List<Contract>> getByCreator(@PathVariable Long userId) {
         return ResponseEntity.ok(contractService.findByCreatedBy(userId));
     }
@@ -160,6 +167,7 @@ public class ContractController {
      * 根据日期范围查询合同
      */
     @GetMapping("/date-range")
+    @DataScope
     public ResponseEntity<List<Contract>> getByDateRange(
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate,
@@ -174,6 +182,7 @@ public class ContractController {
      * 搜索合同
      */
     @GetMapping("/search")
+    @DataScope
     public ResponseEntity<List<Contract>> search(@RequestParam String keyword) {
         return ResponseEntity.ok(contractService.search(keyword));
     }
@@ -268,6 +277,7 @@ public class ContractController {
      * 导出合同（返回合同数据供前端下载）
      */
     @GetMapping("/export")
+    @DataScope
     public ResponseEntity<List<Contract>> exportContracts(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String type,

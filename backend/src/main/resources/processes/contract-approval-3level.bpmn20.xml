@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef">
+
+    <!-- 合同审批流程 - 3级审批 -->
+    <process id="contractApproval3Level" name="合同审批流程(3级)" isExecutable="true">
+        <documentation>合同审批流程 - 3级审批（部门经理+法务+总经理）</documentation>
+
+        <startEvent id="startEvent" name="开始"/>
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="deptManagerApproval"/>
+
+        <!-- 部门经理审批 -->
+        <userTask id="deptManagerApproval" name="部门经理审批">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${contractApprovalTaskListener}">
+                    <flowable:field name="taskType">
+                        <flowable:string value="deptManagerApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
+        </userTask>
+
+        <sequenceFlow id="flow2" sourceRef="deptManagerApproval" targetRef="decision1"/>
+        <exclusiveGateway id="decision1" name="部门经理审批结果"/>
+
+        <sequenceFlow id="flow3" sourceRef="decision1" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flow4" sourceRef="decision1" targetRef="legalApproval">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 法务审批 -->
+        <userTask id="legalApproval" name="法务审核"
+                  flowable:candidateGroups="legal">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${contractApprovalTaskListener}">
+                    <flowable:field name="taskType">
+                        <flowable:string value="legalApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
+        </userTask>
+
+        <sequenceFlow id="flow5" sourceRef="legalApproval" targetRef="decision2"/>
+        <exclusiveGateway id="decision2" name="法务审批结果"/>
+
+        <sequenceFlow id="flow6" sourceRef="decision2" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flow7" sourceRef="decision2" targetRef="gmApproval">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- 总经理审批 -->
+        <userTask id="gmApproval" name="总经理审批"
+                  flowable:candidateGroups="general_manager">
+            <extensionElements>
+                <flowable:taskListener event="create" delegateExpression="${contractApprovalTaskListener}">
+                    <flowable:field name="taskType">
+                        <flowable:string value="gmApproval"/>
+                    </flowable:field>
+                </flowable:taskListener>
+            </extensionElements>
+        </userTask>
+
+        <sequenceFlow id="flow8" sourceRef="gmApproval" targetRef="decision3"/>
+        <exclusiveGateway id="decision3" name="总经理审批结果"/>
+
+        <sequenceFlow id="flow9" sourceRef="decision3" targetRef="endEventReject">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flow10" sourceRef="decision3" targetRef="endEventApprove">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+
+        <endEvent id="endEventApprove" name="审批通过">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${processEndListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <endEvent id="endEventReject" name="审批驳回">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${processEndListener}"/>
+            </extensionElements>
+        </endEvent>
+    </process>
+</definitions>

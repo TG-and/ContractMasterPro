@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: contract-management
+  datasource:
+    # H2内存数据库 - 开发测试用
+    url: jdbc:h2:mem:contract_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: false  # 生产环境必须禁用H2控制台
+  jpa:
+    hibernate:
+      ddl-auto: update  # 自动更新表结构
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+flowable:
+  async-executor-activate: true  # 启用异步执行器
+  database-schema-update: true    # 自动更新流程引擎表
+
+jwt:
+  # JWT密钥 - 必须通过环境变量设置，生产环境使用随机64位字符串
+  secret: ${JWT_SECRET:contract-master-pro-secret-key-2024-secure-random-string-min-64-chars}
+  # Token过期时间（毫秒）- 默认2小时
+  expiration: ${JWT_EXPIRATION:7200000}
+
+# 安全配置
+security:
+  # IP白名单（生产环境配置）
+  ip:
+    whitelist: ${IP_WHITELIST:127.0.0.1,localhost}
+  # 登录失败锁定配置
+  login:
+    max-attempts: 5
+    lock-duration: 300000  # 5分钟

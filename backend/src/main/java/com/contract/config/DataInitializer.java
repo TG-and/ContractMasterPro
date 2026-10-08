@@ -149,7 +149,40 @@ public class DataInitializer implements CommandLineRunner {
             approval.setPermission("approval:view");
             sysMenuRepository.save(approval);
 
-            // 4.1 审批中心子按钮
+            // 4.1 待办任务
+            SysMenu approvalTodo = new SysMenu();
+            approvalTodo.setName("待办任务");
+            approvalTodo.setPath("/approval/todo");
+            approvalTodo.setIcon("ClockCircleOutlined");
+            approvalTodo.setType("page");
+            approvalTodo.setPermission("approval:todo");
+            approvalTodo.setParentId(approval.getId());
+            approvalTodo.setSort(1);
+            sysMenuRepository.save(approvalTodo);
+
+            // 4.2 已办任务
+            SysMenu approvalDone = new SysMenu();
+            approvalDone.setName("已办任务");
+            approvalDone.setPath("/approval/done");
+            approvalDone.setIcon("CheckOutlined");
+            approvalDone.setType("page");
+            approvalDone.setPermission("approval:done");
+            approvalDone.setParentId(approval.getId());
+            approvalDone.setSort(2);
+            sysMenuRepository.save(approvalDone);
+
+            // 4.3 我的申请
+            SysMenu approvalTasks = new SysMenu();
+            approvalTasks.setName("我的申请");
+            approvalTasks.setPath("/approval/tasks");
+            approvalTasks.setIcon("FileSearchOutlined");
+            approvalTasks.setType("page");
+            approvalTasks.setPermission("approval:tasks");
+            approvalTasks.setParentId(approval.getId());
+            approvalTasks.setSort(3);
+            sysMenuRepository.save(approvalTasks);
+
+            // 4.4 审批中心子按钮
             addButtonMenus(approval.getId(), "approval");
 
             // 5. AI助手
@@ -163,6 +196,28 @@ public class DataInitializer implements CommandLineRunner {
             ai.setPermission("ai:view");
             sysMenuRepository.save(ai);
 
+            // 5.1 智能审核
+            SysMenu aiReview = new SysMenu();
+            aiReview.setName("智能审核");
+            aiReview.setPath("/ai/review");
+            aiReview.setIcon("ScanOutlined");
+            aiReview.setType("page");
+            aiReview.setPermission("ai:review");
+            aiReview.setParentId(ai.getId());
+            aiReview.setSort(1);
+            sysMenuRepository.save(aiReview);
+
+            // 5.2 审核历史
+            SysMenu aiHistory = new SysMenu();
+            aiHistory.setName("审核历史");
+            aiHistory.setPath("/ai/history");
+            aiHistory.setIcon("HistoryOutlined");
+            aiHistory.setType("page");
+            aiHistory.setPermission("ai:history");
+            aiHistory.setParentId(ai.getId());
+            aiHistory.setSort(2);
+            sysMenuRepository.save(aiHistory);
+
             // 6. 统计报表
             SysMenu reports = new SysMenu();
             reports.setName("统计报表");
@@ -174,18 +229,51 @@ public class DataInitializer implements CommandLineRunner {
             reports.setPermission("report:view");
             sysMenuRepository.save(reports);
 
-            // 7. 系统管理
+            // 7. 流程管理
+            SysMenu workflow = new SysMenu();
+            workflow.setName("流程管理");
+            workflow.setPath("/workflow");
+            workflow.setIcon("FlowChartOutlined");
+            workflow.setType("page");
+            workflow.setSort(7);
+            workflow.setParentId(0L);
+            workflow.setPermission("workflow:view");
+            sysMenuRepository.save(workflow);
+
+            // 7.1 流程设计
+            SysMenu workflowDesigner = new SysMenu();
+            workflowDesigner.setName("流程设计");
+            workflowDesigner.setPath("/workflow/designer");
+            workflowDesigner.setIcon("EditOutlined");
+            workflowDesigner.setType("page");
+            workflowDesigner.setPermission("workflow:designer");
+            workflowDesigner.setParentId(workflow.getId());
+            workflowDesigner.setSort(1);
+            sysMenuRepository.save(workflowDesigner);
+
+            // 7.2 业务流程
+            SysMenu businessFlow = new SysMenu();
+            businessFlow.setName("业务流程");
+            businessFlow.setPath("/workflow/business-flow");
+            businessFlow.setIcon("ApartmentOutlined");
+            businessFlow.setType("page");
+            businessFlow.setPermission("workflow:business");
+            businessFlow.setParentId(workflow.getId());
+            businessFlow.setSort(2);
+            sysMenuRepository.save(businessFlow);
+
+            // 8. 系统管理
             SysMenu system = new SysMenu();
             system.setName("系统管理");
             system.setPath("/system");
             system.setIcon("SettingOutlined");
             system.setType("page");
-            system.setSort(7);
+            system.setSort(8);
             system.setParentId(0L);
             system.setPermission("system:view");
             sysMenuRepository.save(system);
 
-            // 7.1 用户管理
+            // 8.1 用户管理
             SysMenu users = new SysMenu();
             users.setName("用户管理");
             users.setPath("/system/users");
@@ -196,7 +284,7 @@ public class DataInitializer implements CommandLineRunner {
             users.setSort(1);
             sysMenuRepository.save(users);
 
-            // 7.2 角色管理
+            // 8.2 角色管理
             SysMenu roles = new SysMenu();
             roles.setName("角色管理");
             roles.setPath("/system/roles");
@@ -207,7 +295,18 @@ public class DataInitializer implements CommandLineRunner {
             roles.setSort(2);
             sysMenuRepository.save(roles);
 
-            // 7.3 菜单管理
+            // 8.3 部门管理
+            SysMenu departments = new SysMenu();
+            departments.setName("部门管理");
+            departments.setPath("/system/departments");
+            departments.setIcon("ApartmentOutlined");
+            departments.setType("page");
+            departments.setPermission("system:department");
+            departments.setParentId(system.getId());
+            departments.setSort(3);
+            sysMenuRepository.save(departments);
+
+            // 8.4 菜单管理
             SysMenu menus = new SysMenu();
             menus.setName("菜单管理");
             menus.setPath("/system/menus");
@@ -215,19 +314,85 @@ public class DataInitializer implements CommandLineRunner {
             menus.setType("page");
             menus.setPermission("system:menu");
             menus.setParentId(system.getId());
-            menus.setSort(3);
+            menus.setSort(4);
             sysMenuRepository.save(menus);
 
-            // 7.4 流程管理
-            SysMenu workflows = new SysMenu();
-            workflows.setName("流程管理");
-            workflows.setPath("/system/workflows");
-            workflows.setIcon("FlowChartOutlined");
-            workflows.setType("page");
-            workflows.setPermission("system:workflow");
-            workflows.setParentId(system.getId());
-            workflows.setSort(4);
-            sysMenuRepository.save(workflows);
+            // 8.5 权限管理
+            SysMenu permissions = new SysMenu();
+            permissions.setName("权限管理");
+            permissions.setPath("/system/permissions");
+            permissions.setIcon("LockOutlined");
+            permissions.setType("page");
+            permissions.setPermission("system:permission");
+            permissions.setParentId(system.getId());
+            permissions.setSort(5);
+            sysMenuRepository.save(permissions);
+
+            // 8.6 岗位管理
+            SysMenu posts = new SysMenu();
+            posts.setName("岗位管理");
+            posts.setPath("/system/posts");
+            posts.setIcon("IdcardOutlined");
+            posts.setType("page");
+            posts.setPermission("system:post");
+            posts.setParentId(system.getId());
+            posts.setSort(6);
+            sysMenuRepository.save(posts);
+
+            // 8.7 日志管理
+            SysMenu logs = new SysMenu();
+            logs.setName("日志管理");
+            logs.setPath("/system/logs");
+            logs.setIcon("FileSearchOutlined");
+            logs.setType("page");
+            logs.setPermission("system:log");
+            logs.setParentId(system.getId());
+            logs.setSort(7);
+            sysMenuRepository.save(logs);
+
+            // 8.8 系统设置
+            SysMenu config = new SysMenu();
+            config.setName("系统设置");
+            config.setPath("/system/config");
+            config.setIcon("ToolOutlined");
+            config.setType("page");
+            config.setPermission("system:config");
+            config.setParentId(system.getId());
+            config.setSort(8);
+            sysMenuRepository.save(config);
+
+            // 9. 平台管理
+            SysMenu platform = new SysMenu();
+            platform.setName("平台管理");
+            platform.setPath("/platform");
+            platform.setIcon("AppstoreOutlined");
+            platform.setType("page");
+            platform.setSort(9);
+            platform.setParentId(0L);
+            platform.setPermission("platform:view");
+            sysMenuRepository.save(platform);
+
+            // 9.1 数据字典
+            SysMenu dict = new SysMenu();
+            dict.setName("数据字典");
+            dict.setPath("/platform/dict");
+            dict.setIcon("BookOutlined");
+            dict.setType("page");
+            dict.setPermission("platform:dict");
+            dict.setParentId(platform.getId());
+            dict.setSort(1);
+            sysMenuRepository.save(dict);
+
+            // 9.2 表单设计器
+            SysMenu formDesigner = new SysMenu();
+            formDesigner.setName("表单设计器");
+            formDesigner.setPath("/platform/form-designer");
+            formDesigner.setIcon("FormOutlined");
+            formDesigner.setType("page");
+            formDesigner.setPermission("platform:form");
+            formDesigner.setParentId(platform.getId());
+            formDesigner.setSort(2);
+            sysMenuRepository.save(formDesigner);
 
             log.info("默认菜单已创建");
         }

@@ -264,53 +264,47 @@
             <el-form-item label="连线名称">
               <el-input v-model="selectedEdge.label" placeholder="请输入连线名称" />
             </el-form-item>
+            <!-- Condition Type -->
             <el-form-item label="条件类型">
-              <el-select v-model="selectedEdge.data.conditionType" placeholder="请选择" style="width: 100%">
-                <el-option value="" label="无条件" />
-                <el-option value="amount" label="金额条件" />
-                <el-option value="type" label="类型条件" />
-                <el-option value="expression" label="表达式" />
+              <el-select v-model="selectedEdge.data.conditionType" placeholder="请选择">
+                <el-option label="无条件" value="" />
+                <el-option label="金额条件" value="amount" />
+                <el-option label="类型条件" value="type" />
+                <el-option label="表达式" value="expression" />
               </el-select>
             </el-form-item>
 
+            <!-- Amount Condition -->
             <template v-if="selectedEdge.data.conditionType === 'amount'">
-              <el-form-item label="金额条件">
-                <div style="display: flex; gap: 8px;">
-                  <el-select v-model="selectedEdge.data.amountOperator" style="width: 100px;">
-                    <el-option value=">">大于</el-option>
-                    <el-option value=">=">大于等于</el-option>
-                    <el-option value="<">小于</el-option>
-                    <el-option value="<=">小于等于</el-option>
-                    <el-option value="==">等于</el-option>
-                  </el-select>
-                  <el-input-number
-                    v-model="selectedEdge.data.amountValue"
-                    :min="0"
-                    :step="10000"
-                    style="width: 100%"
-                  />
-                </div>
+              <el-form-item label="运算符">
+                <el-select v-model="selectedEdge.data.amountOperator">
+                  <el-option label="大于" value="gt" />
+                  <el-option label="小于" value="lt" />
+                  <el-option label="大于等于" value="gte" />
+                  <el-option label="小于等于" value="lte" />
+                  <el-option label="等于" value="eq" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="金额">
+                <el-input-number v-model="selectedEdge.data.amountValue" :min="0" />
               </el-form-item>
             </template>
 
+            <!-- Type Condition -->
             <template v-if="selectedEdge.data.conditionType === 'type'">
               <el-form-item label="合同类型">
-                <el-select v-model="selectedEdge.data.contractType" placeholder="请选择" style="width: 100%">
-                  <el-option value="PURCHASE" label="采购合同" />
-                  <el-option value="SALE" label="销售合同" />
-                  <el-option value="SERVICE" label="服务合同" />
+                <el-select v-model="selectedEdge.data.typeValue">
+                  <el-option label="采购合同" value="PURCHASE" />
+                  <el-option label="销售合同" value="SALE" />
+                  <el-option label="租赁合同" value="RENT" />
                 </el-select>
               </el-form-item>
             </template>
 
+            <!-- Expression -->
             <template v-if="selectedEdge.data.conditionType === 'expression'">
               <el-form-item label="表达式">
-                <el-input
-                  v-model="selectedEdge.data.condition"
-                  type="textarea"
-                  :rows="2"
-                  placeholder="${amount > 100000}"
-                />
+                <el-input v-model="selectedEdge.data.expression" placeholder="${amount > 100000}" />
               </el-form-item>
             </template>
 
@@ -515,7 +509,18 @@ onMounted(async () => {
 
   // 监听连接事件
   onConnect((params) => {
-    addEdges([params])
+    addEdges([{
+      ...params,
+      id: `edge-${Date.now()}`,
+      label: '',
+      data: {
+        conditionType: '',
+        amountOperator: 'gt',
+        amountValue: 100000,
+        typeValue: 'PURCHASE',
+        expression: ''
+      }
+    }])
   })
 })
 
@@ -665,6 +670,10 @@ const handleNodeClick = (event) => {
 // 点击连线
 const handleEdgeClick = (event) => {
   selectedEdge.value = JSON.parse(JSON.stringify(event.edge))
+  // Ensure data object exists
+  if (!selectedEdge.value.data) {
+    selectedEdge.value.data = {}
+  }
   selectedNode.value = null
 }
 

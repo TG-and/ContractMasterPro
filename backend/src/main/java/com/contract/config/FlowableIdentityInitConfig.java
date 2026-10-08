@@ -10,27 +10,29 @@ import org.flowable.engine.IdentityService;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.idm.api.Group;
 import org.flowable.idm.api.User;
-import org.springframework.context.ApplicationListener;
-import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+/**
+ * Flowable Identity 初始化配置
+ * 在 DataInitializer 之后运行，确保用户和角色数据已准备好
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class FlowableIdentityInitConfig implements ApplicationListener<ContextRefreshedEvent> {
+@Order(200) // 在 DataInitializer (Order=100) 之后执行
+public class FlowableIdentityInitConfig implements CommandLineRunner {
 
     private final ProcessEngine processEngine;
     private final UserRepository userRepository;
     private final SysRoleRepository roleRepository;
 
     @Override
-    public void onApplicationEvent(ContextRefreshedEvent event) {
-        // 避免重复初始化（根上下文只初始化一次）
-        if (event.getApplicationContext().getParent() != null) {
-            return;
-        }
+    public void run(String... args) {
+        log.info("开始 Flowable Identity 同步...");
 
         IdentityService identityService = processEngine.getIdentityService();
 
@@ -44,6 +46,7 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
                 group.setName(role.getName());
                 group.setType("assignment");
                 identityService.saveGroup(group);
+                log.info("同步角色: {}", role.getCode());
             }
         }
 
@@ -59,6 +62,7 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
                 // Flowable requires a password for users
                 newUser.setPassword("FLOWABLE_DEFAULT_PASSWORD");
                 identityService.saveUser(newUser);
+                log.info("同步用户: {}", user.getUsername());
             }
         }
 
@@ -75,6 +79,7 @@ public class FlowableIdentityInitConfig implements ApplicationListener<ContextRe
                             .anyMatch(g -> g.getId().equals(role.getCode()));
                     if (!isMember) {
                         identityService.createMembership(user.getUsername(), role.getCode());
+                        log.info("用户 {} 关联角色 {}", user.getUsername(), role.getCode());
                     }
                 });
             }

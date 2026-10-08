@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.contract</groupId>
+        <artifactId>platform-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- 可插拔业务模块：合同业务，依赖全部平台底座模块 -->
+    <artifactId>contract-application</artifactId>
+    <packaging>jar</packaging>
+    <name>contract-application</name>
+    <description>合同业务模块（entity / repository / service / controller / listener）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.contract</groupId>
+            <artifactId>platform-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
+            <artifactId>platform-system</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
+            <artifactId>platform-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
+            <artifactId>platform-workflow</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
+            <artifactId>platform-report</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

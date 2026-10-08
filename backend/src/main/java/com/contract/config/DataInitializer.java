@@ -1,10 +1,21 @@
 package com.contract.config;
 
-import com.contract.entity.*;
-import com.contract.repository.*;
+import com.contract.entity.Contract;
 import com.contract.repository.ContractRepository;
-import com.contract.repository.SysDictTypeRepository;
-import com.contract.repository.SysDictDataRepository;
+import com.platform.system.entity.SysDictData;
+import com.platform.system.entity.SysDictType;
+import com.platform.system.entity.SysMenu;
+import com.platform.system.entity.SysRole;
+import com.platform.system.entity.SysRoleMenu;
+import com.platform.system.entity.SysUser;
+import com.platform.system.repository.SysDictDataRepository;
+import com.platform.system.repository.SysDictTypeRepository;
+import com.platform.system.repository.SysMenuRepository;
+import com.platform.system.repository.SysRoleMenuRepository;
+import com.platform.system.repository.SysRoleRepository;
+import com.platform.system.repository.UserRepository;
+import com.platform.workflow.entity.BusinessFlow;
+import com.platform.workflow.repository.BusinessFlowRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;

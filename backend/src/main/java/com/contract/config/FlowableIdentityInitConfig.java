@@ -1,9 +1,9 @@
 package com.contract.config;
 
-import com.contract.entity.SysUser;
-import com.contract.entity.SysRole;
-import com.contract.repository.UserRepository;
-import com.contract.repository.SysRoleRepository;
+import com.platform.system.entity.SysUser;
+import com.platform.system.entity.SysRole;
+import com.platform.system.repository.UserRepository;
+import com.platform.system.repository.SysRoleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.IdentityService;

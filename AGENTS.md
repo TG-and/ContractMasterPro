@@ -26,11 +26,17 @@
 ## 3. 常用命令
 
 ```bash
-# 后端 (端口 8080)
-cd backend
-mvn -q clean package -DskipTests     # 构建
-mvn spring-boot:run                  # 运行
+# 后端（Maven 多模块，聚合父 POM 在仓库根；端口 8080）
+# 根目录执行，一次构建全部模块（platform-* + contract-application + backend）
+mvn -q clean package -DskipTests     # 构建（在仓库根执行）
+mvn -pl backend -am -DskipTests package   # 只构建 backend 及其依赖模块
+java -jar backend/target/contract-management-1.0.0.jar   # 运行
+mvn -pl backend spring-boot:run      # 运行（开发）
 mvn test                             # 测试
+
+# 模块：platform-common / platform-system / platform-security /
+#       platform-workflow / platform-report / contract-application / backend
+# 底座模块禁止依赖 contract-application。
 
 # 前端 (端口 3005, /api 代理到 :8080)
 cd frontend

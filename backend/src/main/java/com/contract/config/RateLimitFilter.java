@@ -35,7 +35,7 @@ public class RateLimitFilter implements Filter {
     /**
      * 普通API每分钟最大请求次数
      */
-    @Value("${security.api.max-requests-per-minute:60}")
+    @Value("${security.api.max-requests-per-minute:600}")
     private int maxRequestsPerMinute;
 
     /**
@@ -143,7 +143,7 @@ public class RateLimitFilter implements Filter {
      * 检查API请求限流
      */
     private boolean checkApiRateLimit(String clientIp, HttpServletResponse response) throws IOException {
-        RequestCounter counter = requestCounts.computeIfAbsent(clientIp, k -> new RequestCounter());
+        RequestCounter counter = requestCounts.computeIfAbsent(clientIp, k -> new RequestCounter(maxRequestsPerMinute));
 
         if (!counter.tryConsume()) {
             log.warn("[限流] API请求过于频繁 - IP: {}, 本分钟请求数: {}",
@@ -240,6 +240,12 @@ public class RateLimitFilter implements Filter {
     private static class RequestCounter {
         private final AtomicInteger count = new AtomicInteger(0);
         private volatile long windowStart = System.currentTimeMillis();
+        /** 本窗口允许的最大请求数（来自配置，不再硬编码 60） */
+        private final int limit;
+
+        RequestCounter(int limit) {
+            this.limit = limit;
+        }
 
         public boolean tryConsume() {
             long now = System.currentTimeMillis();
@@ -252,7 +258,7 @@ public class RateLimitFilter implements Filter {
                     }
                 }
             }
-            return count.incrementAndGet() <= 60; // 默认每分钟60次
+            return count.incrementAndGet() <= limit; // 使用配置的每分钟上限（默认 600）
         }
 
         public int getCount() {

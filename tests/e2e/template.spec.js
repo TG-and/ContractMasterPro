@@ -3,13 +3,8 @@
  * 测试合同模板的列表、创建、编辑功能
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('模板列表测试', () => {
   test.beforeEach(async ({ page }) => {

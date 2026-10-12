@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- 背景圆 -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#135bec;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="90" fill="url(#bgGradient)"/>
+
+  <!-- 合同文档图标 -->
+  <g transform="translate(50, 45)">
+    <!-- 文档主体 -->
+    <path d="M10 0 L70 0 L90 20 L90 100 L10 100 Z" fill="#ffffff" opacity="0.95"/>
+    <!-- 文档折叠角 -->
+    <path d="M70 0 L70 20 L90 20 Z" fill="#e2e8f0"/>
+
+    <!-- 文字线条 -->
+    <rect x="20" y="30" width="50" height="6" rx="2" fill="#135bec" opacity="0.8"/>
+    <rect x="20" y="45" width="40" height="4" rx="2" fill="#64748b" opacity="0.5"/>
+    <rect x="20" y="55" width="50" height="4" rx="2" fill="#64748b" opacity="0.5"/>
+    <rect x="20" y="65" width="35" height="4" rx="2" fill="#64748b" opacity="0.5"/>
+
+    <!-- 印章/审批标记 -->
+    <circle cx="70" cy="80" r="15" fill="#ef4444" opacity="0.9"/>
+    <path d="M62 80 L67 85 L78 74" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 公司名称 -->
+  <text x="100" y="170" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">合同管理系统</text>
+</svg>

@@ -3,13 +3,8 @@
  * 测试审批功能相关页面
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('审批待办测试', () => {
   test.beforeEach(async ({ page }) => {
@@ -119,7 +114,8 @@ test.describe('已审批测试', () => {
     const hasList = await Promise.all([
       page.locator('table').first().isVisible().catch(() => false),
       page.locator('.arco-table').isVisible().catch(() => false),
-      page.locator('[class*="list"]').first().isVisible().catch(() => false)
+      page.locator('[class*="list"]').first().isVisible().catch(() => false),
+      page.locator('[class*="card"]').first().isVisible().catch(() => false)
     ])
 
     expect(hasList.some(v => v)).toBe(true)

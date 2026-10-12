@@ -3,33 +3,29 @@
  * 测试流程定义、流程实例、流程任务等功能
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('流程定义测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
     // 导航到流程管理页面
-    await page.goto('/workflow/processes')
+    await page.goto('/workflow/manage')
+    await page.click('.el-tabs__item:has-text("流程定义")')
     await page.waitForTimeout(2000)
   })
 
   test('流程定义页面应该正常加载', async ({ page }) => {
-    await expect(page).toHaveURL(/.*workflow\/processes/)
+    await expect(page).toHaveURL(/.*workflow\/manage/)
   })
 
   test('应该显示流程列表', async ({ page }) => {
     await page.waitForTimeout(3000)
 
     const listExists = await Promise.all([
-      page.locator('table').first().isVisible().catch(() => false),
+      page.locator('table:visible').first().isVisible().catch(() => false),
       page.locator('.arco-table').isVisible().catch(() => false),
-      page.locator('[class*="list"]').first().isVisible().catch(() => false)
+      page.locator('[class*="list"]:visible').first().isVisible().catch(() => false)
     ])
 
     expect(listExists.some(v => v)).toBe(true)
@@ -47,7 +43,8 @@ test.describe('流程定义测试', () => {
 test.describe('流程部署测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/workflow/processes')
+    await page.goto('/workflow/manage')
+    await page.click('.el-tabs__item:has-text("流程定义")')
     await page.waitForTimeout(2000)
   })
 
@@ -69,19 +66,20 @@ test.describe('流程部署测试', () => {
 test.describe('流程实例测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/workflow/instances')
+    await page.goto('/workflow/manage')
+    await page.click('.el-tabs__item:has-text("流程实例")')
     await page.waitForTimeout(2000)
   })
 
   test('流程实例页面应该正常加载', async ({ page }) => {
-    await expect(page).toHaveURL(/.*workflow\/instances/)
+    await expect(page).toHaveURL(/.*workflow\/manage/)
   })
 
   test('应该显示流程实例列表', async ({ page }) => {
     await page.waitForTimeout(3000)
 
     const listExists = await Promise.all([
-      page.locator('table').first().isVisible().catch(() => false),
+      page.locator('table:visible').first().isVisible().catch(() => false),
       page.locator('.arco-table').isVisible().catch(() => false)
     ])
 
@@ -110,19 +108,20 @@ test.describe('流程实例测试', () => {
 test.describe('流程任务测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/workflow/tasks')
+    await page.goto('/workflow/manage')
+    await page.click('.el-tabs__item:has-text("我的任务")')
     await page.waitForTimeout(2000)
   })
 
   test('流程任务页面应该正常加载', async ({ page }) => {
-    await expect(page).toHaveURL(/.*workflow\/tasks/)
+    await expect(page).toHaveURL(/.*workflow\/manage/)
   })
 
   test('应该显示任务列表', async ({ page }) => {
     await page.waitForTimeout(3000)
 
     const listExists = await Promise.all([
-      page.locator('table').first().isVisible().catch(() => false),
+      page.locator('table:visible').first().isVisible().catch(() => false),
       page.locator('.arco-table').isVisible().catch(() => false)
     ])
 
@@ -167,12 +166,13 @@ test.describe('流程设计器测试', () => {
 test.describe('流程监控测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/workflow/monitor')
+    await page.goto('/workflow/manage')
+    await page.click('.el-tabs__item:has-text("流程监控")')
     await page.waitForTimeout(2000)
   })
 
   test('流程监控页面应该正常加载', async ({ page }) => {
-    await expect(page).toHaveURL(/.*workflow\/monitor/)
+    await expect(page).toHaveURL(/.*workflow\/manage/)
   })
 
   test('应该显示流程监控图表', async ({ page }) => {

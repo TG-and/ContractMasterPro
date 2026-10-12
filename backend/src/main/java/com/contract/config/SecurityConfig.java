@@ -115,8 +115,13 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/api/contracts/amount-range-distribution").permitAll()
                 .requestMatchers("/api/contracts/dashboard").permitAll()
                 .requestMatchers("/api/statistics/**").permitAll()
-                // 其他所有API都需要认证
-                .anyRequest().authenticated()
+                // 静态资源与 SPA 深链接：单端口部署下必须放行，否则首页/刷新会被 401 拦截
+                .requestMatchers("/", "/index.html", "/favicon.svg", "/favicon.ico",
+                        "/logo.svg", "/logo.png", "/assets/**", "/error").permitAll()
+                // 其余所有 API 仍需要认证
+                .requestMatchers("/api/**").authenticated()
+                // 非 /api 的请求（前端 history 路由深链接等）统一放行，由 SPA fallback 处理
+                .anyRequest().permitAll()
             )
             // 添加JWT认证过滤器
             .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class)

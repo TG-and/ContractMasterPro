@@ -23,8 +23,15 @@ function logResult(module, feature, status, message) {
 // ==================== 1. 登录/登出测试 ====================
 test.describe('1. 登录/登出功能测试', () => {
   test('测试各账号登录', async ({ page }) => {
+    // 4 个账号依次登录/登出，放开单测超时
+    test.setTimeout(180000)
     for (const account of testAccounts) {
       try {
+        await page.goto(`${BASE_URL}/login`);
+        await page.waitForLoadState('networkidle');
+
+        // 清空上一个账号的登录态（token 在 localStorage），否则路由守卫会直接放行到首页
+        await page.evaluate(() => localStorage.clear());
         await page.goto(`${BASE_URL}/login`);
         await page.waitForLoadState('networkidle');
 
@@ -105,7 +112,7 @@ test.describe('2. 合同管理功能测试', () => {
 
   test('搜索功能', async ({ page }) => {
     try {
-      await page.goto(`${BASE_URL}/contract`);
+      await page.goto(`${BASE_URL}/contracts`);
       await page.waitForTimeout(2000);
 
       // 查找搜索框
@@ -124,7 +131,7 @@ test.describe('2. 合同管理功能测试', () => {
 
   test('创建合同', async ({ page }) => {
     try {
-      await page.goto(`${BASE_URL}/contract`);
+      await page.goto(`${BASE_URL}/contracts`);
       await page.waitForTimeout(2000);
 
       // 查找新建按钮

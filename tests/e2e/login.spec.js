@@ -68,7 +68,7 @@ test.describe('登录功能测试', () => {
   })
 
   test('快速预览体验功能应该能正常登录', async ({ page }) => {
-    // 点击快速预览体验按钮
+    // 点击快速预览体验按钮（内部走 demo/demo123 真实登录）
     await page.click('button:has-text("快速预览体验")')
 
     // 等待登录成功
@@ -79,15 +79,14 @@ test.describe('登录功能测试', () => {
   })
 
   test('记住我复选框应该可以勾选', async ({ page }) => {
-    // 找到记住我复选框
-    const rememberMeCheckbox = page.locator('input[type="checkbox"]')
-    await expect(rememberMeCheckbox).toBeVisible()
+    // 原生 checkbox 被自定义样式隐藏，可见的是自绘的 .checkbox-box
+    await expect(page.locator('.checkbox-box')).toBeVisible()
 
-    // 勾选记住我
-    await rememberMeCheckbox.check()
+    // 原生输入框被 display:none 隐藏，点击其外层 label 内的自绘方块即可触发勾选
+    await page.locator('.checkbox-box').click()
 
     // 验证已勾选
-    await expect(rememberMeCheckbox).toBeChecked()
+    await expect(page.locator('input[type="checkbox"]')).toBeChecked()
   })
 
   test('语言切换功能应该正常', async ({ page }) => {

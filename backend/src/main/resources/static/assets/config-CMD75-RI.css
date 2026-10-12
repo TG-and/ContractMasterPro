@@ -1,0 +1,302 @@
+
+/* 页面容器 */
+.config-page[data-v-b762d16a] {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 页面头部 */
+.page-header[data-v-b762d16a] {
+  margin-bottom: 24px;
+}
+.page-title[data-v-b762d16a] {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+.page-desc[data-v-b762d16a] {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* 配置内容 */
+.config-content[data-v-b762d16a] {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* 配置区块 */
+.config-section[data-v-b762d16a] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.section-title[data-v-b762d16a] {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+  padding-left: 12px;
+  border-left: 4px solid #135bec;
+}
+
+/* 配置卡片容器 */
+.config-cards[data-v-b762d16a] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* 配置卡片 */
+.config-card[data-v-b762d16a] {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+.card-header[data-v-b762d16a] {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.card-icon[data-v-b762d16a] {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon svg[data-v-b762d16a] {
+  width: 24px;
+  height: 24px;
+}
+.card-icon.theme[data-v-b762d16a] {
+  background: #e0e7ff;
+  color: #135bec;
+}
+.card-icon.language[data-v-b762d16a] {
+  background: #dcfce7;
+  color: #22c55e;
+}
+.card-icon.security[data-v-b762d16a] {
+  background: #fee2e2;
+  color: #ef4444;
+}
+.card-icon.permission[data-v-b762d16a] {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+.card-icon.notification[data-v-b762d16a] {
+  background: #e0e7ff;
+  color: #8b5cf6;
+}
+.card-icon.email[data-v-b762d16a] {
+  background: #d1fae5;
+  color: #10b981;
+}
+.card-icon.system[data-v-b762d16a] {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.card-icon.info[data-v-b762d16a] {
+  background: #e0e7ff;
+  color: #135bec;
+}
+.card-title[data-v-b762d16a] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card-title span[data-v-b762d16a] {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.card-title p[data-v-b762d16a] {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+.card-body[data-v-b762d16a] {
+  padding: 20px;
+}
+
+/* 颜色选项 */
+.color-options[data-v-b762d16a] {
+  display: flex;
+  gap: 12px;
+}
+.color-item[data-v-b762d16a] {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.color-item[data-v-b762d16a]:hover {
+  transform: scale(1.1);
+}
+.color-item.active[data-v-b762d16a] {
+  box-shadow: 0 0 0 3px white, 0 0 0 5px currentColor;
+}
+.color-item svg[data-v-b762d16a] {
+  width: 18px;
+  height: 18px;
+}
+
+/* 表单辅助元素 */
+.form-unit[data-v-b762d16a] {
+  margin-left: 8px;
+  color: #64748b;
+  font-size: 14px;
+}
+.form-hint[data-v-b762d16a] {
+  margin-left: 12px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* 系统信息 */
+.system-info[data-v-b762d16a] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.info-row[data-v-b762d16a] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.info-row[data-v-b762d16a]:last-child {
+  border-bottom: none;
+}
+.info-label[data-v-b762d16a] {
+  color: #64748b;
+  font-size: 14px;
+}
+.info-value[data-v-b762d16a] {
+  color: #1e293b;
+  font-weight: 500;
+  font-size: 14px;
+}
+.info-value.status-ok[data-v-b762d16a] {
+  color: #22c55e;
+}
+
+/* 权限管理入口 */
+.permission-entry[data-v-b762d16a] {
+  margin-bottom: 16px;
+}
+.entry-title[data-v-b762d16a] {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+.entry-grid[data-v-b762d16a] {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.entry-item[data-v-b762d16a] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #f8fafc;
+}
+.entry-item[data-v-b762d16a]:hover {
+  background: #f1f5f9;
+  transform: translateY(-2px);
+}
+.entry-icon[data-v-b762d16a] {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.entry-icon svg[data-v-b762d16a] {
+  width: 20px;
+  height: 20px;
+}
+.entry-icon.users[data-v-b762d16a] {
+  background: #e0e7ff;
+  color: #135bec;
+}
+.entry-icon.roles[data-v-b762d16a] {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+.entry-icon.menus[data-v-b762d16a] {
+  background: #dcfce7;
+  color: #22c55e;
+}
+.entry-icon.depts[data-v-b762d16a] {
+  background: #fce7f3;
+  color: #ec4899;
+}
+.entry-icon.logs[data-v-b762d16a] {
+  background: #e0e7ff;
+  color: #8b5cf6;
+}
+.entry-icon.perms[data-v-b762d16a] {
+  background: #dbeafe;
+  color: #0ea5e9;
+}
+.entry-item span[data-v-b762d16a] {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+.entry-item:hover span[data-v-b762d16a] {
+  color: #1e293b;
+}
+
+/* 操作栏 */
+.action-bar[data-v-b762d16a] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+.config-cards[data-v-b762d16a] {
+    grid-template-columns: 1fr;
+}
+}
+@media (max-width: 640px) {
+.page-title[data-v-b762d16a] {
+    font-size: 24px;
+}
+.action-bar[data-v-b762d16a] {
+    flex-direction: column;
+}
+.action-bar .el-button[data-v-b762d16a] {
+    width: 100%;
+}
+.entry-grid[data-v-b762d16a] {
+    grid-template-columns: repeat(3, 1fr);
+}
+}

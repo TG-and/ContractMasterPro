@@ -1,0 +1,12 @@
+
+.page-container[data-v-55a18a13] {
+  height: calc(100vh - 120px);
+  padding: 16px;
+  background: #f5f7fa;
+}
+.page-container[data-v-55a18a13] .designer {
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}

@@ -3,13 +3,8 @@
  * 测试合同列表、创建、编辑功能
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('合同列表测试', () => {
   test.beforeEach(async ({ page }) => {
@@ -182,9 +177,9 @@ test.describe('编辑合同测试', () => {
 
     // 查找编辑按钮或操作按钮
     const editButtons = [
+      'button[title="编辑"]',
       'button:has-text("编辑")',
-      '[class*="edit"]',
-      '[class*="action"] button'
+      '[class*="action-buttons"] button:nth-child(2)'
     ]
 
     for (const selector of editButtons) {

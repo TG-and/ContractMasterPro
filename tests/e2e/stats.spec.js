@@ -3,24 +3,19 @@
  * 测试合同数据统计、图表展示等功能
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('数据统计页面测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
     // 导航到统计页面
-    await page.goto('/statistics')
+    await page.goto('/reports')
     await page.waitForTimeout(2000)
   })
 
   test('统计页面应该正常加载', async ({ page }) => {
-    await expect(page).toHaveURL(/.*statistics/)
+    await expect(page).toHaveURL(/.*reports/)
   })
 
   test('应该显示统计卡片', async ({ page }) => {
@@ -71,7 +66,7 @@ test.describe('数据统计页面测试', () => {
 test.describe('统计图表测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/statistics')
+    await page.goto('/reports')
     await page.waitForTimeout(2000)
   })
 
@@ -111,7 +106,7 @@ test.describe('统计图表测试', () => {
 test.describe('合同金额统计测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)
-    await page.goto('/statistics')
+    await page.goto('/reports')
     await page.waitForTimeout(2000)
   })
 

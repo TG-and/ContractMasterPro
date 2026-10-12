@@ -68,6 +68,9 @@ public class DataInitializer implements CommandLineRunner {
         // 初始化角色菜单权限
         initRoleMenus();
 
+        // 初始化「快速预览体验」只读演示账号（幂等，兼容已存在的文件库）
+        initDemoUser();
+
         // 初始化合同数据
         initContracts();
 
@@ -708,6 +711,49 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("角色菜单权限已初始化");
         }
+    }
+
+    /**
+     * 初始化「快速预览体验」演示账号 demo/demo123（只读）。
+     *
+     * <p>登录页的「快速预览体验」按钮走真实登录，因此必须存在真实账号；
+     * 该方法幂等：文件库中已存在 demo 时直接返回，便于持久化 H2 库升级后补齐账号。</p>
+     */
+    private void initDemoUser() {
+        if (userRepository.findByUsername("demo").isPresent()) {
+            return;
+        }
+
+        SysRole demoRole = sysRoleRepository.findByCode("demo").orElseGet(() -> {
+            SysRole role = new SysRole();
+            role.setName("演示");
+            role.setCode("demo");
+            role.setDescription("只读演示角色，供登录页『快速预览体验』使用");
+            role.setStatus(1);
+            role.setDataScope(1);
+            return sysRoleRepository.save(role);
+        });
+
+        SysUser demo = new SysUser();
+        demo.setUsername("demo");
+        demo.setPasswordHash(passwordEncoder.encode("demo123"));
+        demo.setRealName("演示用户");
+        demo.setEmail("demo@company.com");
+        demo.setMobile("13800138006");
+        demo.setStatus(1);
+        demo.setRoleId(demoRole.getId());
+        demo.setAvatar("https://api.dicebear.com/7.x/avataaars/svg?seed=demo");
+        userRepository.save(demo);
+
+        // 只读可见菜单：不含任何新增/编辑/删除等按钮权限
+        List<String> readonlyMenus = Arrays.asList(
+                "工作台", "合同库", "合同模板", "审批中心", "待办任务", "已办任务", "我的申请", "统计报表");
+        List<SysMenu> allMenus = sysMenuRepository.findAll();
+        for (String menuName : readonlyMenus) {
+            addRoleMenu(demoRole.getId(), allMenus, menuName, "[]");
+        }
+
+        log.info("演示只读账号已创建: demo/demo123");
     }
 
     /**

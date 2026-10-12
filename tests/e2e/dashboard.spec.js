@@ -3,14 +3,8 @@
  * 测试仪表盘页面加载和功能
  */
 import { test, expect } from '@playwright/test'
+import { login } from './helpers/auth.js'
 
-// 辅助函数：登录
-async function login(page) {
-  await page.goto('/login')
-  // 使用快速预览登录
-  await page.click('button:has-text("快速预览体验")')
-  await page.waitForURL('**/dashboard', { timeout: 10000 })
-}
 
 test.describe('仪表盘页面测试', () => {
   test.beforeEach(async ({ page }) => {
@@ -25,7 +19,7 @@ test.describe('仪表盘页面测试', () => {
     await page.waitForTimeout(2000)
 
     // 验证仪表盘相关内容
-    await expect(page.locator('text=工作台')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('text=工作台').first()).toBeVisible({ timeout: 10000 })
   })
 
   test('仪表盘应该显示统计数据卡片', async ({ page }) => {
@@ -58,10 +52,13 @@ test.describe('仪表盘页面测试', () => {
     await page.waitForTimeout(2000)
 
     // 检查快捷入口区域
+    // 与当前工作台「快捷入口/顶部操作」实际文案保持一致
     const quickActions = [
-      '创建合同',
-      '合同列表',
-      '待我审批'
+      '新建合同',
+      '合同模板',
+      '统计报表',
+      'AI审核',
+      '布局配置'
     ]
 
     // 至少显示一个快捷入口
@@ -126,10 +123,10 @@ test.describe('仪表盘页面测试', () => {
 
   test('侧边栏应该正常工作', async ({ page }) => {
     // 验证侧边栏存在
-    await expect(page.locator('text=合同管理')).toBeVisible({ timeout: 10000 })
+    await expect(page.locator('text=合同管理').first()).toBeVisible({ timeout: 10000 })
 
     // 点击合同管理菜单
-    await page.click('text=合同管理')
+    await page.locator('text=合同管理').first().click()
 
     // 验证展开子菜单
     await page.waitForTimeout(500)

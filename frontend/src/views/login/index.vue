@@ -139,8 +139,8 @@
               <span v-else class="loading-text">登录中...</span>
             </button>
 
-            <button type="button" class="demo-btn" @click="handleMockLogin">
-              快速预览体验
+            <button type="button" class="demo-btn" :disabled="demoLoading" @click="handleDemoLogin">
+              {{ demoLoading ? '演示登录中...' : '快速预览体验' }}
             </button>
           </form>
 
@@ -176,6 +176,7 @@ const { locale } = useI18n()
 const authStore = useAuthStore()
 
 const loading = ref(false)
+const demoLoading = ref(false)
 const rememberMe = ref(false)
 const currentLocale = ref(locale.value)
 
@@ -243,11 +244,21 @@ async function handleLogin() {
   }
 }
 
-function handleMockLogin() {
-  authStore.enableMockMode()
-  authStore.mockLogin('demo', 'demo123')
-  ElMessage.success('已进入预览模式')
-  router.push('/')
+// 「快速预览体验」= 使用内置只读演示账号做**真实登录**，拿到真实 JWT。
+// 历史实现是纯前端假会话（mock token），进系统后所有 /api 都会 401，属于坏会话；
+// 这里统一走真实登录，失败则明确报错，绝不进入没有 token 的假登录状态。
+async function handleDemoLogin() {
+  if (demoLoading.value) return
+  demoLoading.value = true
+  try {
+    await authStore.login('demo', 'demo123')
+    ElMessage.success('已进入演示模式')
+    router.push('/')
+  } catch (error) {
+    ElMessage.error(error.message || '演示账号登录失败，请稍后重试')
+  } finally {
+    demoLoading.value = false
+  }
 }
 
 function switchLang(lang) {

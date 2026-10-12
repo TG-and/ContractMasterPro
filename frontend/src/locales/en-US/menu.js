@@ -41,6 +41,7 @@ export default {
     "approvalMatrix": "Approval Matrix",
     "formDesigner": "Form Designer",
     "listConfigurator": "List Configurator",
+    "settingsCenter": "Settings Center",
     "profile": "My Profile",
     "messages": "Messages",
     "support": "Help & Support",

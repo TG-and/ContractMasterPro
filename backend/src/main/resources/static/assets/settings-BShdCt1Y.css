@@ -1,0 +1,95 @@
+
+.system-config__toolbar[data-v-e2eec74e] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.system-config__filters[data-v-e2eec74e] {
+  display: flex;
+  gap: 8px;
+}
+.system-config__group-filter[data-v-e2eec74e] {
+  width: 220px;
+}
+.system-config__actions[data-v-e2eec74e] {
+  display: flex;
+  gap: 8px;
+}
+.system-config__full[data-v-e2eec74e] {
+  width: 100%;
+}
+.system-config__value[data-v-e2eec74e] {
+  word-break: break-all;
+  color: #475569;
+}
+
+.notification-template__toolbar[data-v-850af3c0] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.notification-template__locale-filter[data-v-850af3c0] {
+  width: 200px;
+}
+.notification-template__actions[data-v-850af3c0] {
+  display: flex;
+  gap: 8px;
+}
+.notification-template__full[data-v-850af3c0] {
+  width: 100%;
+}
+.notification-template__placeholder[data-v-850af3c0] {
+  margin-right: 6px;
+}
+.notification-template__placeholder-list[data-v-850af3c0] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.notification-template__muted[data-v-850af3c0] {
+  color: #94a3b8;
+}
+.notification-template__preview[data-v-850af3c0] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.notification-template__preview-title[data-v-850af3c0] {
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+.notification-template__preview-body[data-v-850af3c0] {
+  color: #475569;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.settings-center[data-v-c49a168a] {
+  padding: 4px 0;
+}
+.settings-center__header[data-v-c49a168a] {
+  margin-bottom: 16px;
+}
+.settings-center__title[data-v-c49a168a] {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.settings-center__desc[data-v-c49a168a] {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.page-container[data-v-94f94a06] {
+  padding: 16px;
+}

@@ -2,6 +2,7 @@ package com.contract.config;
 
 import com.contract.entity.Contract;
 import com.contract.repository.ContractRepository;
+import com.platform.system.entity.SysConfig;
 import com.platform.system.entity.SysDept;
 import com.platform.system.entity.SysDictData;
 import com.platform.system.entity.SysDictType;
@@ -11,6 +12,7 @@ import com.platform.system.entity.SysRole;
 import com.platform.system.entity.SysRoleMenu;
 import com.platform.system.entity.SysUser;
 import com.platform.system.repository.SysDeptRepository;
+import com.platform.system.repository.SysConfigRepository;
 import com.platform.system.repository.SysDictDataRepository;
 import com.platform.system.repository.SysDictTypeRepository;
 import com.platform.system.repository.SysCurrencyRepository;
@@ -52,6 +54,7 @@ public class DataInitializer implements CommandLineRunner {
     private final SysDictDataRepository dictDataRepository;
     private final BusinessFlowRepository businessFlowRepository;
     private final SysCurrencyRepository sysCurrencyRepository;
+    private final SysConfigRepository sysConfigRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -82,6 +85,9 @@ public class DataInitializer implements CommandLineRunner {
 
         // 初始化字典数据
         initDictTypes();
+
+        // 初始化平台级系统参数（幂等，内置参数供设置中心演示/校验）
+        initPlatformSettings();
 
         // 初始化业务流程配置（businessKey -> processDefinitionKey）
         initBusinessFlows();
@@ -479,6 +485,21 @@ public class DataInitializer implements CommandLineRunner {
         // 原实现整段被 count()==0 守卫包住，导致后来新增的菜单在既有库上永远不会出现
         // （症状：功能代码已上线，但侧边栏看不到入口）。
         ensureMenu("/platform/approval-matrix", "审批矩阵", "Grid", "page", "platform:matrix", "/platform", 3);
+
+        // 统一设置中心（系统参数 / 数据字典 / 通知模板）
+        ensureMenu("/platform/settings", "设置中心", "Setting", "page", "platform:settings", "/platform", 0);
+        ensureMenu("/platform/settings/config/create", "新增参数", null, "button",
+                "platform:settings:config:create", "/platform/settings", 1);
+        ensureMenu("/platform/settings/config/update", "编辑参数", null, "button",
+                "platform:settings:config:update", "/platform/settings", 2);
+        ensureMenu("/platform/settings/config/delete", "删除参数", null, "button",
+                "platform:settings:config:delete", "/platform/settings", 3);
+        ensureMenu("/platform/settings/template/create", "新增通知模板", null, "button",
+                "platform:settings:template:create", "/platform/settings", 4);
+        ensureMenu("/platform/settings/template/update", "编辑通知模板", null, "button",
+                "platform:settings:template:update", "/platform/settings", 5);
+        ensureMenu("/platform/settings/template/delete", "删除通知模板", null, "button",
+                "platform:settings:template:delete", "/platform/settings", 6);
     }
 
     /**
@@ -1099,5 +1120,41 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("默认字典数据已创建: contract_type, contract_status");
         }
+    }
+
+    /**
+     * 初始化平台级系统参数（幂等）。
+     *
+     * <p>作为「统一设置中心」的默认内容：覆盖 string / number / boolean / json
+     * 四种值类型，且均标记为内置（内置参数在 UI 与后端均不允许删除）。</p>
+     */
+    private void initPlatformSettings() {
+        saveBuiltinConfig("platform.name", "平台名称", "string", "ContractMasterPro",
+                "platform", "平台显示名称", 1);
+        saveBuiltinConfig("file.max_size", "附件大小上限(MB)", "number", "50",
+                "file", "单个附件允许的最大体积", 1);
+        saveBuiltinConfig("notification.email.enabled", "启用邮件通知", "boolean", "false",
+                "notification", "是否发送邮件通知", 1);
+        saveBuiltinConfig("notification.channels", "通知渠道", "json", "[\"in-app\",\"email\"]",
+                "notification", "启用的通知渠道列表", 2);
+    }
+
+    private void saveBuiltinConfig(String key, String name, String type, String value,
+                                   String group, String description, int sort) {
+        if (sysConfigRepository.existsByConfigKey(key)) {
+            return;
+        }
+        SysConfig config = new SysConfig();
+        config.setConfigKey(key);
+        config.setConfigName(name);
+        config.setConfigType(type);
+        config.setConfigValue(value);
+        config.setConfigGroup(group);
+        config.setDescription(description);
+        config.setBuiltin(Boolean.TRUE);
+        config.setStatus(1);
+        config.setSort(sort);
+        sysConfigRepository.save(config);
+        log.info("内置系统参数已创建: {}", key);
     }
 }

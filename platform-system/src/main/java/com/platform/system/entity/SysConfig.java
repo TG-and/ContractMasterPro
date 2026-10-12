@@ -19,13 +19,21 @@ public class SysConfig {
     private String configName;
 
     @Column(name = "config_type", length = 50)
-    private String configType; // text, number, boolean, json
+    private String configType; // 值类型：string, number, boolean, json（兼容历史 text）
 
     @Column(name = "config_value", columnDefinition = "TEXT")
     private String configValue;
 
+    /** 参数分组（如 platform / file / notification），便于设置中心按组筛选 */
+    @Column(name = "config_group", length = 100)
+    private String configGroup = "general";
+
     @Column(length = 500)
     private String description;
+
+    /** 是否内置参数：内置参数不允许删除，只能改值 */
+    @Column(name = "builtin")
+    private Boolean builtin = Boolean.FALSE;
 
     @Column(nullable = false)
     private Integer status = 1; // 0禁用 1启用

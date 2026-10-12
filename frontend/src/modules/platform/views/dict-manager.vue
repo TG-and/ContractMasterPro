@@ -136,7 +136,7 @@ onMounted(() => {
 async function loadDictTypes() {
   try {
     const res = await request.get('/dict/types')
-    dictTypes.value = res.data || []
+    dictTypes.value = Array.isArray(res) ? res : (res?.data || [])
   } catch (e) {
     console.error('加载字典类型失败', e)
   }
@@ -146,7 +146,7 @@ async function loadDictData() {
   if (!selectedDictId.value) return
   try {
     const res = await request.get(`/dict/data/${selectedDictId.value}`)
-    dictDataList.value = res.data || []
+    dictDataList.value = Array.isArray(res) ? res : (res?.data || [])
   } catch (e) {
     console.error('加载字典数据失败', e)
   }

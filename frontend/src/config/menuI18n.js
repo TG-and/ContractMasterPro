@@ -37,6 +37,7 @@ export const MENU_I18N = {
   '/system/config': 'menu.config',
   '/platform': 'menu.platform',
   '/platform/dict': 'menu.dict',
+  '/platform/settings': 'menu.settingsCenter',
   '/platform/approval-matrix': 'menu.approvalMatrix',
   '/platform/form-designer': 'menu.formDesigner',
   '/platform/list-configurator': 'menu.listConfigurator',

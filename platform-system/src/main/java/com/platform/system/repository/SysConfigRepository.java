@@ -12,4 +12,9 @@ public interface SysConfigRepository extends JpaRepository<SysConfig, Long> {
     List<SysConfig> findByConfigType(String configType);
     List<SysConfig> findByStatus(Integer status);
     boolean existsByConfigKey(String configKey);
+
+    List<SysConfig> findAllByOrderByConfigGroupAscSortAscIdAsc();
+    List<SysConfig> findByConfigGroupOrderBySortAscIdAsc(String configGroup);
+    List<SysConfig> findByConfigTypeOrderBySortAscIdAsc(String configType);
+    List<SysConfig> findByConfigGroupAndConfigTypeOrderBySortAscIdAsc(String configGroup, String configType);
 }

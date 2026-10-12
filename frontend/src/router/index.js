@@ -251,6 +251,12 @@ const routes = [
         meta: { title: 'menu.dict' }
       },
       {
+        path: 'platform/settings',
+        name: 'PlatformSettings',
+        component: () => import('@/modules/platform/views/settings.vue'),
+        meta: { title: 'menu.settingsCenter' }
+      },
+      {
         path: 'platform/form-designer',
         name: 'PlatformFormDesigner',
         component: () => import('@/modules/platform/views/form-designer.vue'),

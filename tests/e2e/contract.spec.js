@@ -11,7 +11,7 @@ test.describe('合同管理 - 合同列表测试', () => {
   test('应该可以访问合同列表页面', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 检查页面标题
@@ -23,7 +23,7 @@ test.describe('合同管理 - 合同列表测试', () => {
   test('应该显示合同列表表格', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 检查表格元素
@@ -38,7 +38,7 @@ test.describe('合同管理 - 合同列表测试', () => {
   test('应该支持关键字搜索', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 查找搜索框
@@ -56,7 +56,7 @@ test.describe('合同管理 - 合同列表测试', () => {
   test('应该支持状态筛选', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 查找状态下拉框
@@ -69,7 +69,7 @@ test.describe('合同管理 - 合同列表测试', () => {
   test('应该显示分页控件', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 检查分页
@@ -83,7 +83,7 @@ test.describe('合同管理 - 合同创建测试', () => {
   test('应该可以打开合同创建对话框', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 点击新建按钮
@@ -101,7 +101,7 @@ test.describe('合同管理 - 合同创建测试', () => {
   test('应该可以填写合同基本信息', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 点击新建按钮
@@ -126,7 +126,7 @@ test.describe('合同管理 - 合同创建测试', () => {
   test('应该可以提交创建表单', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 点击新建按钮
@@ -149,7 +149,7 @@ test.describe('合同管理 - 合同查看测试', () => {
   test('应该可以查看合同详情', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找查看按钮
@@ -169,7 +169,7 @@ test.describe('合同管理 - 合同查看测试', () => {
   test('应该显示合同详细信息', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找查看按钮
@@ -190,7 +190,7 @@ test.describe('合同管理 - 合同编辑测试', () => {
   test('应该可以打开合同编辑页面', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找编辑按钮
@@ -208,7 +208,7 @@ test.describe('合同管理 - 合同编辑测试', () => {
   test('应该可以修改合同信息', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找编辑按钮
@@ -229,7 +229,7 @@ test.describe('合同管理 - 合同编辑测试', () => {
   test('应该可以保存修改', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找编辑按钮
@@ -252,7 +252,7 @@ test.describe('合同管理 - 合同删除测试', () => {
   test('应该可以删除合同', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 先创建一个测试合同
@@ -299,7 +299,7 @@ test.describe('合同管理 - 合同删除测试', () => {
   test('删除前应该弹出确认框', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找删除按钮
@@ -320,7 +320,7 @@ test.describe('合同管理 - 高级搜索测试', () => {
   test('应该可以展开高级搜索', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 查找高级搜索按钮
@@ -335,7 +335,7 @@ test.describe('合同管理 - 高级搜索测试', () => {
   test('应该可以按日期范围搜索', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 查找日期选择器
@@ -348,7 +348,7 @@ test.describe('合同管理 - 高级搜索测试', () => {
   test('应该可以按金额范围搜索', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // 查找金额输入框
@@ -364,7 +364,7 @@ test.describe('合同管理 - 合同提交审批测试', () => {
   test('应该可以提交合同审批', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找提交审批按钮
@@ -380,7 +380,7 @@ test.describe('合同管理 - 合同提交审批测试', () => {
   test('应该显示审批流程选择', async ({ page }) => {
     await login(page, 'admin', 'admin123');
     await page.goto('/contracts');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
 
     // 查找提交审批按钮

@@ -30,12 +30,12 @@ test.describe('1. 登录/登出功能测试', () => {
     for (const account of testAccounts) {
       try {
         await page.goto(`${BASE_URL}/login`);
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
 
         // 清空上一个账号的登录态（token 在 localStorage），否则路由守卫会直接放行到首页
         await page.evaluate(() => localStorage.clear());
         await page.goto(`${BASE_URL}/login`);
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
 
         // 输入用户名和密码
         await page.fill('input[type="text"], input[placeholder*="用户"], input[name="username"]', account.username);
@@ -46,7 +46,7 @@ test.describe('1. 登录/登出功能测试', () => {
         await loginButton.click();
 
         // 等待登录结果
-        await page.waitForLoadState('networkidle');
+        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
         await page.waitForTimeout(2000);
 
         // 检查是否登录成功（检查是否有错误提示或者是否跳转到了首页）

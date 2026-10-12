@@ -30,9 +30,15 @@ if [ ! -f "$JAR" ]; then
   exit 1
 fi
 
+# 把 jar 复制到临时路径再运行：测试期间若有人执行 mvn clean package（会删掉 target/），
+# 也不会击穿正在运行的应用 —— Spring Boot 是按需从 fat jar 惰性加载类的，
+# jar 被替换/删除会导致后加载的类读不到（假失败）。
+RUN_JAR="$LOG_DIR/app-under-test.jar"
+cp -f "$JAR" "$RUN_JAR"
+
 # 内存库：每次运行都是全新数据，种子数据完整（menus/permissions 正常）
 echo "==> 启动应用（内存库，端口 ${PORT}）..."
-java -jar "$JAR" \
+java -jar "$RUN_JAR" \
   --server.port="$PORT" \
   --spring.datasource.url='jdbc:h2:mem:cms-e2e;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE' \
   > "$APP_LOG" 2>&1 &

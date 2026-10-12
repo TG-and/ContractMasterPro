@@ -1,7 +1,7 @@
 <template>
   <div class="role-permissions-page">
     <div class="page-header">
-      <h1>权限分配 - {{ roleName }}</h1>
+      <h1>{{ $t('system.rolePermissions.title', { role: roleName }) }}</h1>
     </div>
 
     <el-row :gutter="20">
@@ -9,7 +9,7 @@
       <el-col :span="12">
         <el-card>
           <template #header>
-            <span>菜单权限</span>
+            <span>{{ $t('system.rolePermissions.menuPermissions') }}</span>
           </template>
           <el-tree
             ref="menuTreeRef"
@@ -26,7 +26,7 @@
       <el-col :span="12">
         <el-card>
           <template #header>
-            <span>按钮权限</span>
+            <span>{{ $t('system.rolePermissions.buttonPermissions') }}</span>
           </template>
           <el-checkbox-group v-model="selectedButtonPermissions">
             <el-checkbox
@@ -41,20 +41,20 @@
 
         <el-card style="margin-top: 20px">
           <template #header>
-            <span>数据范围</span>
+            <span>{{ $t('system.rolePermissions.dataScope') }}</span>
           </template>
           <el-form label-width="120px">
-            <el-form-item label="数据范围">
+            <el-form-item :label="$t('system.rolePermissions.dataScope')">
               <el-select v-model="dataScope">
-                <el-option :value="1" label="全部数据" />
-                <el-option :value="2" label="本部门数据" />
-                <el-option :value="3" label="本部门及子部门" />
-                <el-option :value="4" label="仅本人数据" />
-                <el-option :value="5" label="指定部门" />
+                <el-option :value="1" :label="$t('system.roles.dataScope.all')" />
+                <el-option :value="2" :label="$t('system.roles.dataScope.dept')" />
+                <el-option :value="3" :label="$t('system.roles.dataScope.deptAndChildren')" />
+                <el-option :value="4" :label="$t('system.roles.dataScope.self')" />
+                <el-option :value="5" :label="$t('system.roles.dataScope.custom')" />
               </el-select>
             </el-form-item>
 
-            <el-form-item v-if="dataScope === 5" label="指定部门">
+            <el-form-item v-if="dataScope === 5" :label="$t('system.rolePermissions.specifyDepartments')">
               <el-select v-model="selectedDeptIds" multiple>
                 <el-option
                   v-for="dept in departments"
@@ -70,17 +70,19 @@
     </el-row>
 
     <div class="actions">
-      <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" @click="handleSave" :loading="saving">保存</el-button>
+      <el-button @click="handleCancel">{{ $t('common.cancel') }}</el-button>
+      <el-button type="primary" @click="handleSave" :loading="saving">{{ $t('common.save') }}</el-button>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const roleId = route.params.id
@@ -153,10 +155,10 @@ const handleSave = async () => {
       dataScope: dataScope.value,
       dataDeptIds: JSON.stringify(selectedDeptIds.value)
     })
-    ElMessage.success('权限分配成功')
+    ElMessage.success(t('system.rolePermissions.saveSuccess'))
     router.push('/system/roles')
   } catch (error) {
-    ElMessage.error('保存失败')
+    ElMessage.error(t('common.saveFailed'))
   } finally {
     saving.value = false
   }

@@ -1,16 +1,16 @@
 <template>
   <div class="ai-config">
     <el-form :model="aiConfig" label-width="140px">
-      <el-form-item label="AI服务地址">
+      <el-form-item :label="$t('system.config.ai.apiUrl')">
         <el-input v-model="aiConfig['ai.api_url']" placeholder="http://localhost:11434/v1/chat/completions" />
-        <div class="form-tip">Ollama或其他兼容OpenAI格式的AI服务地址</div>
+        <div class="form-tip">{{ $t('system.config.ai.apiUrlTip') }}</div>
       </el-form-item>
 
-      <el-form-item label="API密钥">
+      <el-form-item :label="$t('system.config.ai.apiKey')">
         <el-input v-model="aiConfig['ai.api_key']" type="password" show-password />
       </el-form-item>
 
-      <el-form-item label="默认模型">
+      <el-form-item :label="$t('system.config.ai.defaultModel')">
         <el-select v-model="aiConfig['ai.default_model']" style="width: 100%">
           <el-option label="qwen2.5" value="qwen2.5" />
           <el-option label="llama2" value="llama2" />
@@ -18,12 +18,12 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="超时时间(秒)">
+      <el-form-item :label="$t('system.config.ai.timeout')">
         <el-input-number v-model="aiTimeout" :min="5" :max="300" />
       </el-form-item>
 
       <el-form-item>
-        <el-button type="primary" @click="handleSave" :loading="saving">保存配置</el-button>
+        <el-button type="primary" @click="handleSave" :loading="saving">{{ $t('system.config.ai.save') }}</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -31,8 +31,11 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { getConfig, updateConfig } from '@/api/system'
+
+const { t } = useI18n()
 
 const aiConfig = reactive({
   'ai.api_url': '',
@@ -65,9 +68,9 @@ const handleSave = async () => {
     await updateConfig('ai.api_key', { configKey: 'ai.api_key', configValue: aiConfig['ai.api_key'] })
     await updateConfig('ai.default_model', { configKey: 'ai.default_model', configValue: aiConfig['ai.default_model'] })
     await updateConfig('ai.timeout', { configKey: 'ai.timeout', configValue: String(aiTimeout.value) })
-    ElMessage.success('配置保存成功')
+    ElMessage.success(t('system.config.saveSuccess'))
   } catch (error) {
-    ElMessage.error('保存失败')
+    ElMessage.error(t('common.saveFailed'))
   } finally {
     saving.value = false
   }

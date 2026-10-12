@@ -3,15 +3,15 @@
     <el-card class="message-card">
       <template #header>
         <div class="card-header">
-          <span class="title">消息通知</span>
+          <span class="title">{{ $t('message.title') }}</span>
           <div class="header-actions">
             <el-button type="primary" text @click="handleMarkAllAsRead" :disabled="unreadCount === 0">
               <el-icon><Check /></el-icon>
-              全部已读
+              {{ $t('message.markAllRead') }}
             </el-button>
             <el-button type="danger" text @click="handleDeleteRead" :disabled="readCount === 0">
               <el-icon><Delete /></el-icon>
-              删除已读
+              {{ $t('message.deleteRead') }}
             </el-button>
           </div>
         </div>
@@ -19,20 +19,20 @@
 
       <!-- 统计信息 -->
       <div class="stats">
-        <el-statistic title="未读消息" :value="unreadCount">
+        <el-statistic :title="$t('message.stats.unread')" :value="unreadCount">
           <template #suffix>
             <el-icon class="unread-icon"><BellFilled /></el-icon>
           </template>
         </el-statistic>
-        <el-statistic title="已读消息" :value="readCount" />
-        <el-statistic title="总消息数" :value="totalCount" />
+        <el-statistic :title="$t('message.stats.read')" :value="readCount" />
+        <el-statistic :title="$t('message.stats.total')" :value="totalCount" />
       </div>
 
       <!-- 消息列表 -->
       <el-tabs v-model="activeTab" class="message-tabs" @tab-change="handleTabChange">
-        <el-tab-pane label="全部消息" name="all">
+        <el-tab-pane :label="$t('message.tabs.all')" name="all">
           <div class="message-list">
-            <el-empty v-if="messages.length === 0" description="暂无消息" />
+            <el-empty v-if="messages.length === 0" :description="$t('message.empty.all')" />
             <div v-else v-for="msg in messages" :key="msg.id" class="message-item" :class="{ unread: !msg.isRead }" @click="handleClickMessage(msg)">
               <div class="message-icon">
                 <el-icon :size="24">
@@ -42,26 +42,26 @@
               <div class="message-content">
                 <div class="message-title">
                   <span class="title-text">{{ msg.title }}</span>
-                  <el-tag v-if="!msg.isRead" type="danger" size="small">未读</el-tag>
+                  <el-tag v-if="!msg.isRead" type="danger" size="small">{{ $t('message.unreadTag') }}</el-tag>
                 </div>
                 <div class="message-body">{{ msg.content }}</div>
                 <div class="message-time">{{ formatTime(msg.createdAt) }}</div>
               </div>
               <div class="message-actions">
                 <el-button v-if="!msg.isRead" type="primary" size="small" text @click.stop="handleMarkAsRead(msg.id)">
-                  标记已读
+                  {{ $t('message.markRead') }}
                 </el-button>
                 <el-button type="danger" size="small" text @click.stop="handleDelete(msg.id)">
-                  删除
+                  {{ $t('common.delete') }}
                 </el-button>
               </div>
             </div>
           </div>
         </el-tab-pane>
 
-        <el-tab-pane label="未读消息" name="unread">
+        <el-tab-pane :label="$t('message.tabs.unread')" name="unread">
           <div class="message-list">
-            <el-empty v-if="messages.length === 0" description="暂无未读消息" />
+            <el-empty v-if="messages.length === 0" :description="$t('message.empty.unread')" />
             <div v-else v-for="msg in messages" :key="msg.id" class="message-item unread" @click="handleClickMessage(msg)">
               <div class="message-icon">
                 <el-icon :size="24">
@@ -71,26 +71,26 @@
               <div class="message-content">
                 <div class="message-title">
                   <span class="title-text">{{ msg.title }}</span>
-                  <el-tag type="danger" size="small">未读</el-tag>
+                  <el-tag type="danger" size="small">{{ $t('message.unreadTag') }}</el-tag>
                 </div>
                 <div class="message-body">{{ msg.content }}</div>
                 <div class="message-time">{{ formatTime(msg.createdAt) }}</div>
               </div>
               <div class="message-actions">
                 <el-button type="primary" size="small" text @click.stop="handleMarkAsRead(msg.id)">
-                  标记已读
+                  {{ $t('message.markRead') }}
                 </el-button>
                 <el-button type="danger" size="small" text @click.stop="handleDelete(msg.id)">
-                  删除
+                  {{ $t('common.delete') }}
                 </el-button>
               </div>
             </div>
           </div>
         </el-tab-pane>
 
-        <el-tab-pane label="已读消息" name="read">
+        <el-tab-pane :label="$t('message.tabs.read')" name="read">
           <div class="message-list">
-            <el-empty v-if="messages.length === 0" description="暂无已读消息" />
+            <el-empty v-if="messages.length === 0" :description="$t('message.empty.read')" />
             <div v-else v-for="msg in messages" :key="msg.id" class="message-item" @click="handleClickMessage(msg)">
               <div class="message-icon">
                 <el-icon :size="24">
@@ -106,7 +106,7 @@
               </div>
               <div class="message-actions">
                 <el-button type="danger" size="small" text @click.stop="handleDelete(msg.id)">
-                  删除
+                  {{ $t('common.delete') }}
                 </el-button>
               </div>
             </div>
@@ -133,6 +133,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { BellFilled, Check, Delete, Document, CircleCheck, CircleClose, Warning } from '@element-plus/icons-vue'
@@ -140,6 +141,7 @@ import { getMessages, getMessagesByStatus, markAsRead, markAllAsRead, deleteMess
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { t, locale } = useI18n()
 
 const messages = ref([])
 const currentPage = ref(1)
@@ -170,13 +172,13 @@ const formatTime = (time) => {
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
   if (days === 0) {
-    return '今天 ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return t('message.time.today', { time: date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' }) })
   } else if (days === 1) {
-    return '昨天 ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return t('message.time.yesterday', { time: date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' }) })
   } else if (days < 7) {
-    return days + '天前'
+    return t('message.time.daysAgo', { days })
   } else {
-    return date.toLocaleDateString('zh-CN')
+    return date.toLocaleDateString(locale.value)
   }
 }
 
@@ -229,31 +231,31 @@ const loadMessageStats = async () => {
 const handleMarkAsRead = async (id) => {
   try {
     await markAsRead(id)
-    ElMessage.success('标记已读成功')
+    ElMessage.success(t('message.messages.markReadSuccess'))
     loadMessages()
     loadMessageStats()
   } catch (error) {
-    ElMessage.error('标记已读失败')
+    ElMessage.error(t('message.messages.markReadFailed'))
   }
 }
 
 // 全部标记已读
 const handleMarkAllAsRead = async () => {
   try {
-    await ElMessageBox.confirm('确定要将所有消息标记为已读吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('message.confirm.markAllRead'), t('common.tip'), {
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
       type: 'warning'
     })
 
     const userId = authStore.userInfo.id
     await markAllAsRead(userId)
-    ElMessage.success('全部标记已读成功')
+    ElMessage.success(t('message.messages.markAllReadSuccess'))
     loadMessages()
     loadMessageStats()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+      ElMessage.error(t('common.operationFailed'))
     }
   }
 }
@@ -261,19 +263,19 @@ const handleMarkAllAsRead = async () => {
 // 删除消息
 const handleDelete = async (id) => {
   try {
-    await ElMessageBox.confirm('确定要删除这条消息吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('message.confirm.delete'), t('common.tip'), {
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
       type: 'warning'
     })
 
     await deleteMessage(id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     loadMessages()
     loadMessageStats()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('common.deleteFailed'))
     }
   }
 }
@@ -281,9 +283,9 @@ const handleDelete = async (id) => {
 // 删除已读消息
 const handleDeleteRead = async () => {
   try {
-    await ElMessageBox.confirm('确定要删除所有已读消息吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('message.confirm.deleteRead'), t('common.tip'), {
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
       type: 'warning'
     })
 
@@ -291,12 +293,12 @@ const handleDeleteRead = async () => {
     for (const msg of readMsgs) {
       await deleteMessage(msg.id)
     }
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     loadMessages()
     loadMessageStats()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('common.deleteFailed'))
     }
   }
 }

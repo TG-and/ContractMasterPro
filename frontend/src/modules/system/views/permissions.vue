@@ -3,8 +3,8 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">权限管理</h1>
-        <p class="page-desc">配置角色菜单权限、用户角色分配及菜单权限分配</p>
+        <h1 class="page-title">{{ $t('system.permissions.title') }}</h1>
+        <p class="page-desc">{{ $t('system.permissions.pageDesc') }}</p>
       </div>
     </div>
 
@@ -12,13 +12,13 @@
     <div class="tabs-container">
       <el-tabs v-model="activeTab" class="permission-tabs">
         <!-- 角色菜单权限配置 -->
-        <el-tab-pane label="角色菜单权限" name="role-menu">
+        <el-tab-pane :label="$t('system.permissions.tabRoleMenu')" name="role-menu">
           <div class="tab-content">
             <div class="role-menu-config">
               <!-- 左侧角色列表 -->
               <div class="role-list-panel">
                 <div class="panel-header">
-                  <span class="panel-title">角色列表</span>
+                  <span class="panel-title">{{ $t('system.permissions.roleList') }}</span>
                   <el-button type="primary" link @click="loadRoles">
                     <el-icon><Refresh /></el-icon>
                   </el-button>
@@ -35,7 +35,7 @@
                       <span class="role-code">{{ role.code }}</span>
                     </div>
                     <el-tag :type="role.status === 'active' ? 'success' : 'info'" size="small">
-                      {{ role.status === 'active' ? '启用' : '禁用' }}
+                      {{ role.status === 'active' ? $t('common.enabled') : $t('common.disabled') }}
                     </el-tag>
                   </div>
                 </div>
@@ -45,10 +45,10 @@
               <div class="menu-permission-panel">
                 <div class="panel-header">
                   <span class="panel-title">
-                    {{ selectedRole ? `${selectedRole.name} - 菜单权限` : '请选择角色' }}
+                    {{ selectedRole ? $t('system.permissions.roleMenuTitle', { name: selectedRole.name }) : $t('system.permissions.selectRole') }}
                   </span>
                   <el-button v-if="selectedRole" type="primary" @click="saveRoleMenus">
-                    保存配置
+                    {{ $t('system.permissions.saveConfig') }}
                   </el-button>
                 </div>
                 <div class="menu-tree-container" v-if="selectedRole">
@@ -72,10 +72,10 @@
                         </span>
                         <div class="menu-actions" v-if="checkedMenuIds.includes(data.id)">
                           <el-checkbox-group v-model="menuPermissions[data.id]" size="small">
-                            <el-checkbox-button value="view">查看</el-checkbox-button>
-                            <el-checkbox-button value="create" v-if="data.type !== 'page' || hasChildMenu(data)">新增</el-checkbox-button>
-                            <el-checkbox-button value="update">编辑</el-checkbox-button>
-                            <el-checkbox-button value="delete">删除</el-checkbox-button>
+                            <el-checkbox-button value="view">{{ $t('system.permissions.permView') }}</el-checkbox-button>
+                            <el-checkbox-button value="create" v-if="data.type !== 'page' || hasChildMenu(data)">{{ $t('system.permissions.permCreate') }}</el-checkbox-button>
+                            <el-checkbox-button value="update">{{ $t('system.permissions.permUpdate') }}</el-checkbox-button>
+                            <el-checkbox-button value="delete">{{ $t('system.permissions.permDelete') }}</el-checkbox-button>
                           </el-checkbox-group>
                         </div>
                       </div>
@@ -83,7 +83,7 @@
                   </el-tree>
                 </div>
                 <div class="empty-state" v-else>
-                  <el-empty description="请从左侧选择角色进行权限配置" />
+                  <el-empty :description="$t('system.permissions.selectRoleHint')" />
                 </div>
               </div>
             </div>
@@ -91,7 +91,7 @@
         </el-tab-pane>
 
         <!-- 用户角色分配 -->
-        <el-tab-pane label="用户角色分配" name="user-role">
+        <el-tab-pane :label="$t('system.permissions.tabUserRole')" name="user-role">
           <div class="tab-content">
             <div class="user-role-config">
               <!-- 用户列表 -->
@@ -99,7 +99,7 @@
                 <div class="search-box">
                   <el-input
                     v-model="userSearch"
-                    placeholder="搜索用户姓名或用户名"
+                    :placeholder="$t('system.permissions.searchUserPlaceholder')"
                     clearable
                     @input="filterUsers"
                   >
@@ -130,10 +130,10 @@
               <div class="role-assign-panel">
                 <div class="panel-header">
                   <span class="panel-title">
-                    {{ selectedUser ? `${selectedUser.name} - 角色分配` : '请选择用户' }}
+                    {{ selectedUser ? $t('system.permissions.userRoleTitle', { name: selectedUser.name }) : $t('system.permissions.selectUser') }}
                   </span>
                   <el-button v-if="selectedUser" type="primary" @click="saveUserRoles">
-                    保存分配
+                    {{ $t('system.permissions.saveAssignment') }}
                   </el-button>
                 </div>
                 <div class="role-check-list" v-if="selectedUser">
@@ -153,7 +153,7 @@
                   </el-checkbox-group>
                 </div>
                 <div class="empty-state" v-else>
-                  <el-empty description="请从左侧选择用户进行角色分配" />
+                  <el-empty :description="$t('system.permissions.selectUserHint')" />
                 </div>
               </div>
             </div>
@@ -161,13 +161,13 @@
         </el-tab-pane>
 
         <!-- 菜单权限分配 -->
-        <el-tab-pane label="菜单权限分配" name="menu-permission">
+        <el-tab-pane :label="$t('system.permissions.tabMenuPermission')" name="menu-permission">
           <div class="tab-content">
             <div class="menu-permission-config">
               <!-- 菜单树 -->
               <div class="menu-list-panel">
                 <div class="panel-header">
-                  <span class="panel-title">菜单列表</span>
+                  <span class="panel-title">{{ $t('system.permissions.menuList') }}</span>
                   <el-button type="primary" link @click="loadMenus">
                     <el-icon><Refresh /></el-icon>
                   </el-button>
@@ -187,7 +187,7 @@
                         </el-icon>
                         <span>{{ data.name }}</span>
                         <el-tag size="small" :type="data.type === 'page' ? 'primary' : 'warning'">
-                          {{ data.type === 'page' ? '页面' : '按钮' }}
+                          {{ data.type === 'page' ? $t('system.permissions.typePage') : $t('system.permissions.typeButton') }}
                         </el-tag>
                       </div>
                     </template>
@@ -199,37 +199,37 @@
               <div class="permission-detail-panel">
                 <div class="panel-header">
                   <span class="panel-title">
-                    {{ selectedMenu ? `${selectedMenu.name} - 权限配置` : '请选择菜单' }}
+                    {{ selectedMenu ? $t('system.permissions.menuPermissionTitle', { name: selectedMenu.name }) : $t('system.permissions.selectMenu') }}
                   </span>
                 </div>
                 <div class="permission-detail" v-if="selectedMenu">
                   <div class="menu-info">
                     <el-descriptions :column="2" border>
-                      <el-descriptions-item label="菜单名称">{{ selectedMenu.name }}</el-descriptions-item>
-                      <el-descriptions-item label="菜单类型">
+                      <el-descriptions-item :label="$t('system.permissions.menuName')">{{ selectedMenu.name }}</el-descriptions-item>
+                      <el-descriptions-item :label="$t('system.permissions.menuType')">
                         <el-tag :type="selectedMenu.type === 'page' ? 'primary' : 'warning'" size="small">
-                          {{ selectedMenu.type === 'page' ? '页面' : '按钮' }}
+                          {{ selectedMenu.type === 'page' ? $t('system.permissions.typePage') : $t('system.permissions.typeButton') }}
                         </el-tag>
                       </el-descriptions-item>
-                      <el-descriptions-item label="路由路径" v-if="selectedMenu.path">
+                      <el-descriptions-item :label="$t('system.permissions.routePath')" v-if="selectedMenu.path">
                         {{ selectedMenu.path }}
                       </el-descriptions-item>
-                      <el-descriptions-item label="组件路径" v-if="selectedMenu.component">
+                      <el-descriptions-item :label="$t('system.permissions.componentPath')" v-if="selectedMenu.component">
                         {{ selectedMenu.component }}
                       </el-descriptions-item>
-                      <el-descriptions-item label="权限标识" v-if="selectedMenu.permission">
+                      <el-descriptions-item :label="$t('system.permissions.permissionCode')" v-if="selectedMenu.permission">
                         <code>{{ selectedMenu.permission }}</code>
                       </el-descriptions-item>
-                      <el-descriptions-item label="排序">{{ selectedMenu.sort }}</el-descriptions-item>
+                      <el-descriptions-item :label="$t('common.sort')">{{ selectedMenu.sort }}</el-descriptions-item>
                     </el-descriptions>
                   </div>
 
                   <div class="permission-roles">
-                    <div class="section-title">角色权限</div>
+                    <div class="section-title">{{ $t('system.permissions.rolePermissions') }}</div>
                     <div class="role-permission-list">
                       <el-table :data="rolePermissionTable" border style="width: 100%">
-                        <el-table-column prop="name" label="角色" width="150" />
-                        <el-table-column label="权限">
+                        <el-table-column prop="name" :label="$t('system.permissions.role')" width="150" />
+                        <el-table-column :label="$t('system.permissions.permission')">
                           <template #default="{ row }">
                             <el-tag
                               v-for="perm in row.permissions"
@@ -239,13 +239,13 @@
                             >
                               {{ getPermissionLabel(perm) }}
                             </el-tag>
-                            <span v-if="!row.permissions?.length" class="no-perm">无权限</span>
+                            <span v-if="!row.permissions?.length" class="no-perm">{{ $t('system.permissions.noPermission') }}</span>
                           </template>
                         </el-table-column>
-                        <el-table-column label="操作" width="120">
+                        <el-table-column :label="$t('common.actions')" width="120">
                           <template #default="{ row }">
                             <el-button type="primary" link @click="editRolePermission(row)">
-                              编辑
+                              {{ $t('common.edit') }}
                             </el-button>
                           </template>
                         </el-table-column>
@@ -254,7 +254,7 @@
                   </div>
                 </div>
                 <div class="empty-state" v-else>
-                  <el-empty description="请从左侧选择菜单查看和配置权限" />
+                  <el-empty :description="$t('system.permissions.selectMenuHint')" />
                 </div>
               </div>
             </div>
@@ -264,23 +264,23 @@
     </div>
 
     <!-- 角色权限编辑弹窗 -->
-    <el-dialog v-model="rolePermDialogVisible" title="编辑角色权限" width="500px">
+    <el-dialog v-model="rolePermDialogVisible" :title="$t('system.permissions.editRolePermission')" width="500px">
       <el-form label-width="80px" v-if="currentEditRole">
-        <el-form-item label="角色">
+        <el-form-item :label="$t('system.permissions.role')">
           <span>{{ currentEditRole.name }}</span>
         </el-form-item>
-        <el-form-item label="权限">
+        <el-form-item :label="$t('system.permissions.permission')">
           <el-checkbox-group v-model="editPermissions">
-            <el-checkbox value="view">查看</el-checkbox>
-            <el-checkbox value="create">新增</el-checkbox>
-            <el-checkbox value="update">编辑</el-checkbox>
-            <el-checkbox value="delete">删除</el-checkbox>
+            <el-checkbox value="view">{{ $t('system.permissions.permView') }}</el-checkbox>
+            <el-checkbox value="create">{{ $t('system.permissions.permCreate') }}</el-checkbox>
+            <el-checkbox value="update">{{ $t('system.permissions.permUpdate') }}</el-checkbox>
+            <el-checkbox value="delete">{{ $t('system.permissions.permDelete') }}</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="rolePermDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveRolePermission">确定</el-button>
+        <el-button @click="rolePermDialogVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="saveRolePermission">{{ $t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -412,10 +412,10 @@ const mockMenuData = [
 
 // 权限标签映射
 const permissionLabels = {
-  view: '查看',
-  create: '新增',
-  update: '编辑',
-  delete: '删除'
+  view: t('system.permissions.permView'),
+  create: t('system.permissions.permCreate'),
+  update: t('system.permissions.permUpdate'),
+  delete: t('system.permissions.permDelete')
 }
 
 // 加载角色列表
@@ -528,9 +528,9 @@ async function saveRoleMenus() {
     }))
 
     await assignMenus(selectedRole.value.id, { menus: menuData })
-    ElMessage.success('权限配置保存成功')
+    ElMessage.success(t('system.permissions.saveRoleMenusSuccess'))
   } catch (error) {
-    ElMessage.error('保存失败')
+    ElMessage.error(t('common.saveFailed'))
   }
 }
 
@@ -558,7 +558,7 @@ function selectUser(user) {
 async function saveUserRoles() {
   if (!selectedUser.value) return
 
-  ElMessage.success('用户角色分配保存成功')
+  ElMessage.success(t('system.permissions.saveUserRolesSuccess'))
   selectedUser.value.roleIds = [...userRoleIds.value]
 }
 
@@ -594,7 +594,7 @@ function editRolePermission(row) {
 function saveRolePermission() {
   if (currentEditRole.value) {
     currentEditRole.value.permissions = [...editPermissions.value]
-    ElMessage.success('角色权限更新成功')
+    ElMessage.success(t('system.permissions.rolePermissionUpdated'))
   }
   rolePermDialogVisible.value = false
 }

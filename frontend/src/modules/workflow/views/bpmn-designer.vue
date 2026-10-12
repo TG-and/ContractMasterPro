@@ -2,11 +2,11 @@
   <div class="workflow-designer">
     <div class="designer-header">
       <div class="header-left">
-        <el-button @click="handleBack" :icon="ArrowLeft" text>返回</el-button>
+        <el-button @click="handleBack" :icon="ArrowLeft" text> {{ $t('workflow.messages.back') }}</el-button>
         <el-divider direction="vertical" />
         <el-input
           v-model="processName"
-          placeholder="流程名称"
+          :placeholder="$t('workflow.bpmnDesigner.processNamePlaceholder')"
           class="process-name-input"
           @blur="handleProcessNameChange"
         >
@@ -14,52 +14,52 @@
             <el-icon><Edit /></el-icon>
           </template>
         </el-input>
-        <el-tag v-if="workflowId" type="success" size="small" effect="plain">已保存</el-tag>
+        <el-tag v-if="workflowId" type="success" size="small" effect="plain"> {{ $t('workflow.bpmnDesigner.saved') }}</el-tag>
       </div>
       <div class="header-center">
         <el-button-group>
-          <el-button @click="handleUndo" :disabled="!canUndo" title="撤销 (Ctrl+Z)">
+          <el-button @click="handleUndo" :disabled="!canUndo" :title="$t('workflow.bpmnDesigner.undo')">
             <el-icon><RefreshLeft /></el-icon>
           </el-button>
-          <el-button @click="handleRedo" :disabled="!canRedo" title="重做 (Ctrl+Y)">
+          <el-button @click="handleRedo" :disabled="!canRedo" :title="$t('workflow.bpmnDesigner.redo')">
             <el-icon><RefreshRight /></el-icon>
           </el-button>
         </el-button-group>
         <el-divider direction="vertical" />
         <el-button-group>
-          <el-button @click="handleZoomOut" title="缩小">
+          <el-button @click="handleZoomOut" :title="$t('workflow.bpmnDesigner.zoomOut')">
             <el-icon><ZoomOut /></el-icon>
           </el-button>
           <el-button disabled class="zoom-btn">{{ Math.round(zoomLevel * 100) }}%</el-button>
-          <el-button @click="handleZoomIn" title="放大">
+          <el-button @click="handleZoomIn" :title="$t('workflow.bpmnDesigner.zoomIn')">
             <el-icon><ZoomIn /></el-icon>
           </el-button>
-          <el-button @click="handleZoomReset" title="适应画布">适应</el-button>
+          <el-button @click="handleZoomReset" :title="$t('workflow.bpmnDesigner.fitCanvas')">{{ $t('workflow.bpmnDesigner.fit') }}</el-button>
         </el-button-group>
         <el-divider direction="vertical" />
         <el-button-group>
-          <el-button @click="handleAlignLeft" title="左对齐">
+          <el-button @click="handleAlignLeft" :title="$t('workflow.bpmnDesigner.alignLeft')">
             <el-icon><Back /></el-icon>
           </el-button>
-          <el-button @click="handleAlignCenter" title="水平居中">
+          <el-button @click="handleAlignCenter" :title="$t('workflow.bpmnDesigner.alignCenter')">
             <el-icon><Minus /></el-icon>
           </el-button>
-          <el-button @click="handleAlignRight" title="右对齐">
+          <el-button @click="handleAlignRight" :title="$t('workflow.bpmnDesigner.alignRight')">
             <el-icon><Right /></el-icon>
           </el-button>
-          <el-button @click="handleAlignTop" title="顶部对齐">
+          <el-button @click="handleAlignTop" :title="$t('workflow.bpmnDesigner.alignTop')">
             <el-icon><Top /></el-icon>
           </el-button>
-          <el-button @click="handleAlignBottom" title="底部对齐">
+          <el-button @click="handleAlignBottom" :title="$t('workflow.bpmnDesigner.alignBottom')">
             <el-icon><Bottom /></el-icon>
           </el-button>
         </el-button-group>
       </div>
       <div class="header-right">
-        <el-button @click="handleValidate" :icon="CircleCheck">校验</el-button>
-        <el-button @click="handlePreview" :icon="View">预览</el-button>
-        <el-button @click="handleSave" type="primary" :icon="FolderChecked">保存</el-button>
-        <el-button @click="handleDeploy" type="success" :icon="Position">部署</el-button>
+        <el-button @click="handleValidate" :icon="CircleCheck"> {{ $t('workflow.bpmnDesigner.validate') }}</el-button>
+        <el-button @click="handlePreview" :icon="View"> {{ $t('workflow.bpmnDesigner.preview') }}</el-button>
+        <el-button @click="handleSave" type="primary" :icon="FolderChecked"> {{ $t('workflow.bpmnDesigner.save') }}</el-button>
+        <el-button @click="handleDeploy" type="success" :icon="Position"> {{ $t('workflow.bpmnDesigner.deploy') }}</el-button>
       </div>
     </div>
 
@@ -67,7 +67,7 @@
       <div class="palette-panel">
         <el-input
           v-model="searchKeyword"
-          placeholder="搜索节点"
+          :placeholder="$t('workflow.bpmnDesigner.searchNodePlaceholder')"
           :prefix-icon="Search"
           clearable
           size="small"
@@ -75,7 +75,7 @@
         />
         
         <el-collapse v-model="activeCollapse" class="palette-collapse">
-          <el-collapse-item title="开始/结束事件" name="events">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupEvents')" name="events">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(startEndEvents)"
@@ -88,12 +88,12 @@
                 <div :class="['node-icon', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
 
-          <el-collapse-item title="任务" name="tasks">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupTasks')" name="tasks">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(taskNodes)"
@@ -106,12 +106,12 @@
                 <div :class="['node-icon', 'rect', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
 
-          <el-collapse-item title="网关" name="gateways">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupGateways')" name="gateways">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(gatewayNodes)"
@@ -124,12 +124,12 @@
                 <div :class="['node-icon', 'diamond', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
 
-          <el-collapse-item title="中间事件" name="intermediate">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupIntermediate')" name="intermediate">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(intermediateEvents)"
@@ -142,12 +142,12 @@
                 <div :class="['node-icon', 'circle', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
 
-          <el-collapse-item title="边界事件" name="boundary">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupBoundary')" name="boundary">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(boundaryEvents)"
@@ -160,12 +160,12 @@
                 <div :class="['node-icon', 'circle', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
 
-          <el-collapse-item title="容器" name="containers">
+          <el-collapse-item :title="$t('workflow.bpmnDesigner.groupContainers')" name="containers">
             <div class="palette-grid">
               <div
                 v-for="item in filterNodes(containerNodes)"
@@ -178,29 +178,29 @@
                 <div :class="['node-icon', 'rect', item.color]">
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
-                <span>{{ item.name }}</span>
+                <span>{{ $t(item.nameKey) }}</span>
               </div>
             </div>
           </el-collapse-item>
         </el-collapse>
 
         <div class="quick-templates">
-          <div class="template-title">快速模板</div>
+          <div class="template-title">{{ $t('workflow.bpmnDesigner.quickTemplates') }}</div>
           <div class="template-list">
             <el-button size="small" type="primary" plain @click="insertSimpleProcess">
-              简单审批
+              {{ $t('workflow.bpmnDesigner.tmplSimple') }}
             </el-button>
             <el-button size="small" type="success" plain @click="insertTwoLevelProcess">
-              二级审批
+              {{ $t('workflow.bpmnDesigner.tmplTwoLevel') }}
             </el-button>
             <el-button size="small" type="warning" plain @click="insertThreeLevelProcess">
-              三级审批
+              {{ $t('workflow.bpmnDesigner.tmplThreeLevel') }}
             </el-button>
             <el-button size="small" type="info" plain @click="insertParallelProcess">
-              并行审批
+              {{ $t('workflow.bpmnDesigner.tmplParallel') }}
             </el-button>
             <el-button size="small" type="danger" plain @click="insertExclusiveProcess">
-              条件分支
+              {{ $t('workflow.bpmnDesigner.tmplExclusive') }}
             </el-button>
           </div>
         </div>
@@ -213,7 +213,7 @@
       <div class="properties-panel" v-show="selectedElement">
         <div class="panel-header">
           <el-icon><Setting /></el-icon>
-          <span>属性配置</span>
+          <span>{{ $t('workflow.bpmnDesigner.properties') }}</span>
           <el-button text @click="closePropertiesPanel" class="close-btn">
             <el-icon><Close /></el-icon>
           </el-button>
@@ -221,35 +221,35 @@
         
         <div class="panel-body" v-if="selectedElement">
           <el-collapse v-model="activePropertyCollapse">
-            <el-collapse-item title="基本信息" name="basic">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.basicInfo')" name="basic">
               <el-form label-width="80px" size="small">
-                <el-form-item label="节点ID">
+                <el-form-item :label="$t('workflow.bpmnDesigner.nodeId')">
                   <el-input v-model="elementId" disabled />
                 </el-form-item>
-                <el-form-item label="节点名称">
+                <el-form-item :label="$t('workflow.bpmnDesigner.nodeName')">
                   <el-input v-model="elementName" @blur="updateElementName" />
                 </el-form-item>
-                <el-form-item label="节点类型">
+                <el-form-item :label="$t('workflow.bpmnDesigner.nodeType')">
                   <el-tag>{{ getElementTypeLabel(selectedElement?.type) }}</el-tag>
                 </el-form-item>
               </el-form>
             </el-collapse-item>
 
-            <el-collapse-item title="负责人设置" name="assignee" v-if="showAssigneeConfig">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.assigneeConfig')" name="assignee" v-if="showAssigneeConfig">
               <el-form label-width="80px" size="small">
-                <el-form-item label="审批类型">
+                <el-form-item :label="$t('workflow.bpmnDesigner.approvalType')">
                   <el-select v-model="assigneeType" @change="handleAssigneeTypeChange">
-                    <el-option label="指定人员" value="user" />
-                    <el-option label="指定角色" value="role" />
-                    <el-option label="部门负责人" value="dept" />
-                    <el-option label="发起人自己" value="self" />
-                    <el-option label="表单字段" value="form" />
-                    <el-option label="流程表达式" value="expression" />
+                    <el-option :label="$t('workflow.bpmnDesigner.specifyUser')" value="user" />
+                    <el-option :label="$t('workflow.bpmnDesigner.specifyRole')" value="role" />
+                    <el-option :label="$t('workflow.bpmnDesigner.deptManager')" value="dept" />
+                    <el-option :label="$t('workflow.bpmnDesigner.initiatorSelf')" value="self" />
+                    <el-option :label="$t('workflow.bpmnDesigner.formField')" value="form" />
+                    <el-option :label="$t('workflow.bpmnDesigner.processExpression')" value="expression" />
                   </el-select>
                 </el-form-item>
                 
-                <el-form-item label="审批人" v-if="assigneeType === 'user'">
-                  <el-select v-model="assigneeUsers" multiple filterable placeholder="选择审批人">
+                <el-form-item :label="$t('workflow.bpmnDesigner.approver')" v-if="assigneeType === 'user'">
+                  <el-select v-model="assigneeUsers" multiple filterable :placeholder="$t('workflow.bpmnDesigner.selectApprover')">
                     <el-option
                       v-for="user in userList"
                       :key="user.id"
@@ -259,8 +259,8 @@
                   </el-select>
                 </el-form-item>
                 
-                <el-form-item label="审批角色" v-if="assigneeType === 'role'">
-                  <el-select v-model="assigneeRoles" multiple filterable placeholder="选择角色">
+                <el-form-item :label="$t('workflow.bpmnDesigner.approverRole')" v-if="assigneeType === 'role'">
+                  <el-select v-model="assigneeRoles" multiple filterable :placeholder="$t('workflow.bpmnDesigner.selectRole')">
                     <el-option
                       v-for="role in roleList"
                       :key="role.id"
@@ -270,35 +270,35 @@
                   </el-select>
                 </el-form-item>
                 
-                <el-form-item label="表单字段" v-if="assigneeType === 'form'">
-                  <el-select v-model="assigneeFormField" placeholder="选择表单字段">
-                    <el-option label="审批人字段" value="approver" />
-                    <el-option label="部门负责人字段" value="deptManager" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.formField')" v-if="assigneeType === 'form'">
+                  <el-select v-model="assigneeFormField" :placeholder="$t('workflow.bpmnDesigner.selectFormField')">
+                    <el-option :label="$t('workflow.bpmnDesigner.approverField')" value="approver" />
+                    <el-option :label="$t('workflow.bpmnDesigner.deptManagerField')" value="deptManager" />
                   </el-select>
                 </el-form-item>
                 
-                <el-form-item label="表达式" v-if="assigneeType === 'expression'">
-                  <el-input v-model="assigneeExpression" placeholder="如: ${approver}" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.expression')" v-if="assigneeType === 'expression'">
+                  <el-input v-model="assigneeExpression" :placeholder="$t('workflow.bpmnDesigner.expressionPlaceholder')" />
                 </el-form-item>
               </el-form>
             </el-collapse-item>
 
-            <el-collapse-item title="表单配置" name="form" v-if="showFormConfig">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.formConfig')" name="form" v-if="showFormConfig">
               <el-form label-width="80px" size="small">
-                <el-form-item label="表单类型">
+                <el-form-item :label="$t('workflow.bpmnDesigner.formType')">
                   <el-select v-model="formType" @change="handleFormTypeChange">
-                    <el-option label="内置表单" value="inner" />
-                    <el-option label="关联表单" value="outer" />
+                    <el-option :label="$t('workflow.bpmnDesigner.innerForm')" value="inner" />
+                    <el-option :label="$t('workflow.bpmnDesigner.outerForm')" value="outer" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="选择表单" v-if="formType === 'outer'">
-                  <el-select v-model="selectedForm" placeholder="选择关联表单">
-                    <el-option label="合同审批表" value="contract" />
-                    <el-option label="请假申请表" value="leave" />
-                    <el-option label="报销申请表" value="expense" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.selectForm')" v-if="formType === 'outer'">
+                  <el-select v-model="selectedForm" :placeholder="$t('workflow.bpmnDesigner.selectRelatedForm')">
+                    <el-option :label="$t('workflow.bpmnDesigner.formContract')" value="contract" />
+                    <el-option :label="$t('workflow.bpmnDesigner.formLeave')" value="leave" />
+                    <el-option :label="$t('workflow.bpmnDesigner.formExpense')" value="expense" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="表单字段">
+                <el-form-item :label="$t('workflow.bpmnDesigner.formField')">
                   <div class="form-fields">
                     <el-tag
                       v-for="field in formFields"
@@ -307,25 +307,25 @@
                       @close="removeFormField(field)"
                       class="field-tag"
                     >
-                      {{ field }}
+                      {{ $t(field) }}
                     </el-tag>
                     <el-button size="small" text type="primary" @click="addFormField">
-                      + 添加字段
+                      {{ $t('workflow.bpmnDesigner.addField') }}
                     </el-button>
                   </div>
                 </el-form-item>
               </el-form>
             </el-collapse-item>
 
-            <el-collapse-item title="流转条件" name="condition" v-if="showConditionConfig">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.conditionConfig')" name="condition" v-if="showConditionConfig">
               <el-form label-width="80px" size="small">
-                <el-form-item label="条件类型">
+                <el-form-item :label="$t('workflow.bpmnDesigner.conditionType')">
                   <el-select v-model="conditionType">
-                    <el-option label="表达式" value="expression" />
-                    <el-option label="脚本" value="script" />
+                    <el-option :label="$t('workflow.bpmnDesigner.expression')" value="expression" />
+                    <el-option :label="$t('workflow.bpmnDesigner.script')" value="script" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="条件表达式" v-if="conditionType === 'expression'">
+                <el-form-item :label="$t('workflow.bpmnDesigner.conditionExpression')" v-if="conditionType === 'expression'">
                   <el-input
                     v-model="conditionExpression"
                     type="textarea"
@@ -333,7 +333,7 @@
                     placeholder="${amount > 10000}"
                   />
                 </el-form-item>
-                <el-form-item label="条件脚本" v-if="conditionType === 'script'">
+                <el-form-item :label="$t('workflow.bpmnDesigner.conditionScript')" v-if="conditionType === 'script'">
                   <el-input
                     v-model="conditionScript"
                     type="textarea"
@@ -343,34 +343,34 @@
                 </el-form-item>
                 <el-form-item>
                   <el-button type="primary" text size="small" @click="showConditionHelper = true">
-                    条件编辑器
+                    {{ $t('workflow.bpmnDesigner.conditionEditor') }}
                   </el-button>
                 </el-form-item>
               </el-form>
             </el-collapse-item>
 
-            <el-collapse-item title="多实例设置" name="multiInstance" v-if="showMultiInstanceConfig">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.multiInstanceConfig')" name="multiInstance" v-if="showMultiInstanceConfig">
               <el-form label-width="80px" size="small">
-                <el-form-item label="会签类型">
+                <el-form-item :label="$t('workflow.bpmnDesigner.multiInstanceType')">
                   <el-select v-model="multiInstanceType">
-                    <el-option label="非会签" value="none" />
-                    <el-option label="并行会签" value="parallel" />
-                    <el-option label="串行会签" value="sequential" />
+                    <el-option :label="$t('workflow.bpmnDesigner.none')" value="none" />
+                    <el-option :label="$t('workflow.bpmnDesigner.parallelSign')" value="parallel" />
+                    <el-option :label="$t('workflow.bpmnDesigner.sequentialSign')" value="sequential" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="完成条件" v-if="multiInstanceType !== 'none'">
-                  <el-input v-model="completionCondition" placeholder="如: ${nrOfCompletedInstances/nrOfInstances >= 0.5}" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.completionCondition')" v-if="multiInstanceType !== 'none'">
+                  <el-input v-model="completionCondition" :placeholder="$t('workflow.bpmnDesigner.completionConditionPlaceholder')" />
                 </el-form-item>
-                <el-form-item label="集合变量" v-if="multiInstanceType !== 'none'">
-                  <el-input v-model="collectionVariable" placeholder="如: assigneeList" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.collectionVariable')" v-if="multiInstanceType !== 'none'">
+                  <el-input v-model="collectionVariable" :placeholder="$t('workflow.bpmnDesigner.collectionVariablePlaceholder')" />
                 </el-form-item>
-                <el-form-item label="元素变量" v-if="multiInstanceType !== 'none'">
-                  <el-input v-model="elementVariable" placeholder="如: assignee" />
+                <el-form-item :label="$t('workflow.bpmnDesigner.elementVariable')" v-if="multiInstanceType !== 'none'">
+                  <el-input v-model="elementVariable" :placeholder="$t('workflow.bpmnDesigner.elementVariablePlaceholder')" />
                 </el-form-item>
               </el-form>
             </el-collapse-item>
 
-            <el-collapse-item title="执行监听器" name="listeners">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.listeners')" name="listeners">
               <div class="listeners-list">
                 <div v-for="(listener, index) in executionListeners" :key="index" class="listener-item">
                   <div class="listener-info">
@@ -378,26 +378,26 @@
                     <span class="listener-class">{{ listener.class }}</span>
                   </div>
                   <el-button text type="danger" size="small" @click="removeListener(index)">
-                    删除
+                    {{ $t('workflow.bpmnDesigner.delete') }}
                   </el-button>
                 </div>
                 <el-button size="small" type="primary" plain @click="addListener">
-                  + 添加监听器
+                  {{ $t('workflow.bpmnDesigner.addListener') }}
                 </el-button>
               </div>
             </el-collapse-item>
 
-            <el-collapse-item title="扩展属性" name="extensions">
+            <el-collapse-item :title="$t('workflow.bpmnDesigner.extensions')" name="extensions">
               <div class="extensions-list">
                 <div v-for="(ext, index) in extensionProperties" :key="index" class="extension-item">
-                  <el-input v-model="ext.name" placeholder="属性名" size="small" />
-                  <el-input v-model="ext.value" placeholder="属性值" size="small" />
+                  <el-input v-model="ext.name" :placeholder="$t('workflow.bpmnDesigner.attrName')" size="small" />
+                  <el-input v-model="ext.value" :placeholder="$t('workflow.bpmnDesigner.attrValue')" size="small" />
                   <el-button text type="danger" size="small" @click="removeExtension(index)">
                     <el-icon><Delete /></el-icon>
                   </el-button>
                 </div>
                 <el-button size="small" type="primary" plain @click="addExtension">
-                  + 添加属性
+                  {{ $t('workflow.bpmnDesigner.addAttribute') }}
                 </el-button>
               </div>
             </el-collapse-item>
@@ -405,15 +405,15 @@
         </div>
 
         <div class="panel-empty" v-else>
-          <el-empty description="请选择一个节点" :image-size="80" />
+          <el-empty :description="$t('workflow.bpmnDesigner.selectNode')" :image-size="80" />
         </div>
       </div>
     </div>
 
-    <el-dialog v-model="xmlPreviewVisible" title="BPMN XML 预览" width="70%" top="5vh">
+    <el-dialog v-model="xmlPreviewVisible" :title="$t('workflow.bpmnDesigner.xmlPreviewTitle')" width="70%" top="5vh">
       <div class="xml-toolbar">
-        <el-button @click="copyXml" :icon="DocumentCopy">复制</el-button>
-        <el-button @click="downloadXml" :icon="Download">下载</el-button>
+        <el-button @click="copyXml" :icon="DocumentCopy">{{ $t('workflow.bpmnDesigner.copy') }}</el-button>
+        <el-button @click="downloadXml" :icon="Download">{{ $t('workflow.bpmnDesigner.download') }}</el-button>
       </div>
       <el-input
         v-model="xmlContent"
@@ -424,12 +424,12 @@
       />
     </el-dialog>
 
-    <el-dialog v-model="validateDialogVisible" title="流程校验结果" width="500px">
+    <el-dialog v-model="validateDialogVisible" :title="$t('workflow.bpmnDesigner.validateTitle')" width="500px">
       <div v-if="validationResults.length === 0">
-        <el-result icon="success" title="校验通过" sub-title="流程定义符合BPMN规范" />
+        <el-result icon="success" :title="$t('workflow.bpmnDesigner.validatePassed')" :sub-title="$t('workflow.bpmnDesigner.validatePassedSubtitle')" />
       </div>
       <div v-else>
-        <el-alert type="warning" title="发现以下问题" :closable="false" show-icon />
+        <el-alert type="warning" :title="$t('workflow.bpmnDesigner.validateProblems')" :closable="false" show-icon />
         <div class="validation-errors">
           <div v-for="(error, index) in validationResults" :key="index" class="error-item">
             <el-icon color="#E6A23C"><WarningFilled /></el-icon>
@@ -439,22 +439,22 @@
       </div>
     </el-dialog>
 
-    <el-dialog v-model="listenerDialogVisible" title="添加执行监听器" width="450px">
+    <el-dialog v-model="listenerDialogVisible" :title="$t('workflow.bpmnDesigner.addListenerTitle')" width="450px">
       <el-form label-width="80px" size="default">
-        <el-form-item label="事件类型">
-          <el-select v-model="newListener.event" placeholder="选择事件">
-            <el-option label="开始" value="start" />
-            <el-option label="结束" value="end" />
-            <el-option label="执行" value="execution" />
+        <el-form-item :label="$t('workflow.bpmnDesigner.eventType')">
+          <el-select v-model="newListener.event" :placeholder="$t('workflow.bpmnDesigner.selectEvent')">
+            <el-option :label="$t('workflow.bpmnDesigner.eventStart')" value="start" />
+            <el-option :label="$t('workflow.bpmnDesigner.eventEnd')" value="end" />
+            <el-option :label="$t('workflow.bpmnDesigner.eventExecution')" value="execution" />
           </el-select>
         </el-form-item>
-        <el-form-item label="监听器类">
+        <el-form-item :label="$t('workflow.bpmnDesigner.listenerClass')">
           <el-input v-model="newListener.class" placeholder="com.example.Listener" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="listenerDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmAddListener">确定</el-button>
+        <el-button @click="listenerDialogVisible = false"> {{ $t('workflow.messages.cancel') }}</el-button>
+        <el-button type="primary" @click="confirmAddListener"> {{ $t('workflow.messages.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -463,6 +463,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   ArrowLeft, RefreshLeft, RefreshRight, ZoomIn, ZoomOut,
@@ -481,13 +482,14 @@ import { getWorkflow, createWorkflow, updateWorkflow, convertAndDeployProcess } 
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const workflowId = route.params.id || route.query.id
 
 const canvasPanel = ref(null)
 const modelerContainer = ref(null)
 const modeler = ref(null)
 
-const processName = ref('新流程')
+const processName = ref(t('workflow.bpmnDesigner.newProcess'))
 const processKey = ref('')
 const zoomLevel = ref(1)
 const canUndo = ref(false)
@@ -506,20 +508,20 @@ const assigneeRoles = ref([])
 const assigneeFormField = ref('')
 const assigneeExpression = ref('')
 const userList = ref([
-  { id: '1', realName: '张三' },
-  { id: '2', realName: '李四' },
-  { id: '3', realName: '王五' },
-  { id: '4', realName: '赵六' }
+  { id: '1', realName: t('workflow.sampleUsers.zhang') },
+  { id: '2', realName: t('workflow.sampleUsers.li') },
+  { id: '3', realName: t('workflow.sampleUsers.wang') },
+  { id: '4', realName: t('workflow.sampleUsers.zhao') }
 ])
-const roleList = ref([
-  { id: '1', name: '部门经理' },
-  { id: '2', name: '财务经理' },
-  { id: '3', name: '总经理' }
+const roleList = computed(() => [
+  { id: '1', name: t('workflow.sampleRoles.deptManager') },
+  { id: '2', name: t('workflow.sampleRoles.financeManager') },
+  { id: '3', name: t('workflow.sampleRoles.generalManager') }
 ])
 
 const formType = ref('inner')
 const selectedForm = ref('')
-const formFields = ref(['申请人', '申请部门', '申请时间'])
+const formFields = ref(['workflow.bpmnDesigner.fieldApplicant', 'workflow.bpmnDesigner.fieldDept', 'workflow.bpmnDesigner.fieldTime'])
 
 const conditionType = ref('expression')
 const conditionExpression = ref('')
@@ -541,52 +543,52 @@ const listenerDialogVisible = ref(false)
 const newListener = ref({ event: '', class: '' })
 
 const startEndEvents = [
-  { type: 'start', name: '开始事件', icon: 'VideoPlay', color: 'start-color' },
-  { type: 'end', name: '结束事件', icon: 'VideoPause', color: 'end-color' },
-  { type: 'endTerminate', name: '终止结束', icon: 'CircleClose', color: 'terminate-color' },
-  { type: 'endCancel', name: '取消结束', icon: 'Warning', color: 'cancel-color' }
+  { type: 'start', nameKey: 'workflow.bpmnDesigner.nodes.startEvent', icon: 'VideoPlay', color: 'start-color' },
+  { type: 'end', nameKey: 'workflow.bpmnDesigner.nodes.endEvent', icon: 'VideoPause', color: 'end-color' },
+  { type: 'endTerminate', nameKey: 'workflow.bpmnDesigner.nodes.endTerminate', icon: 'CircleClose', color: 'terminate-color' },
+  { type: 'endCancel', nameKey: 'workflow.bpmnDesigner.nodes.endCancel', icon: 'Warning', color: 'cancel-color' }
 ]
 
 const taskNodes = [
-  { type: 'userTask', name: '用户任务', icon: 'User', color: 'user-task-color' },
-  { type: 'serviceTask', name: '服务任务', icon: 'Cpu', color: 'service-task-color' },
-  { type: 'scriptTask', name: '脚本任务', icon: 'Document', color: 'script-task-color' },
-  { type: 'businessRuleTask', name: '业务规则', icon: 'Connection', color: 'business-task-color' },
-  { type: 'manualTask', name: '手工任务', icon: 'Edit', color: 'manual-task-color' },
-  { type: 'receiveTask', name: '接收任务', icon: 'Promotion', color: 'receive-task-color' },
-  { type: 'sendTask', name: '发送任务', icon: 'ChatDotRound', color: 'send-task-color' }
+  { type: 'userTask', nameKey: 'workflow.bpmnDesigner.nodes.userTask', icon: 'User', color: 'user-task-color' },
+  { type: 'serviceTask', nameKey: 'workflow.bpmnDesigner.nodes.serviceTask', icon: 'Cpu', color: 'service-task-color' },
+  { type: 'scriptTask', nameKey: 'workflow.bpmnDesigner.nodes.scriptTask', icon: 'Document', color: 'script-task-color' },
+  { type: 'businessRuleTask', nameKey: 'workflow.bpmnDesigner.nodes.businessRule', icon: 'Connection', color: 'business-task-color' },
+  { type: 'manualTask', nameKey: 'workflow.bpmnDesigner.nodes.manualTask', icon: 'Edit', color: 'manual-task-color' },
+  { type: 'receiveTask', nameKey: 'workflow.bpmnDesigner.nodes.receiveTask', icon: 'Promotion', color: 'receive-task-color' },
+  { type: 'sendTask', nameKey: 'workflow.bpmnDesigner.nodes.sendTask', icon: 'ChatDotRound', color: 'send-task-color' }
 ]
 
 const gatewayNodes = [
-  { type: 'exclusiveGateway', name: '排他网关', icon: 'Switch', color: 'exclusive-color' },
-  { type: 'parallelGateway', name: '并行网关', icon: 'Plus', color: 'parallel-color' },
-  { type: 'inclusiveGateway', name: '包容网关', icon: 'MoreFilled', color: 'inclusive-color' },
-  { type: 'eventBasedGateway', name: '事件网关', icon: 'Connection', color: 'event-gateway-color' }
+  { type: 'exclusiveGateway', nameKey: 'workflow.bpmnDesigner.nodes.exclusiveGateway', icon: 'Switch', color: 'exclusive-color' },
+  { type: 'parallelGateway', nameKey: 'workflow.bpmnDesigner.nodes.parallelGateway', icon: 'Plus', color: 'parallel-color' },
+  { type: 'inclusiveGateway', nameKey: 'workflow.bpmnDesigner.nodes.inclusiveGateway', icon: 'MoreFilled', color: 'inclusive-color' },
+  { type: 'eventBasedGateway', nameKey: 'workflow.bpmnDesigner.nodes.eventGateway', icon: 'Connection', color: 'event-gateway-color' }
 ]
 
 const intermediateEvents = [
-  { type: 'intermediateTimer', name: '定时器', icon: 'Timer', color: 'timer-color' },
-  { type: 'intermediateMessage', name: '消息事件', icon: 'Promotion', color: 'message-color' },
-  { type: 'intermediateSignal', name: '信号事件', icon: 'Bell', color: 'signal-color' }
+  { type: 'intermediateTimer', nameKey: 'workflow.bpmnDesigner.nodes.intermediateTimer', icon: 'Timer', color: 'timer-color' },
+  { type: 'intermediateMessage', nameKey: 'workflow.bpmnDesigner.nodes.intermediateMessage', icon: 'Promotion', color: 'message-color' },
+  { type: 'intermediateSignal', nameKey: 'workflow.bpmnDesigner.nodes.intermediateSignal', icon: 'Bell', color: 'signal-color' }
 ]
 
 const boundaryEvents = [
-  { type: 'boundaryTimer', name: '边界定时器', icon: 'Clock', color: 'boundary-timer-color' },
-  { type: 'boundaryMessage', name: '边界消息', icon: 'Promotion', color: 'boundary-message-color' },
-  { type: 'boundaryError', name: '边界错误', icon: 'Warning', color: 'boundary-error-color' },
-  { type: 'boundarySignal', name: '边界信号', icon: 'Bell', color: 'boundary-signal-color' }
+  { type: 'boundaryTimer', nameKey: 'workflow.bpmnDesigner.nodes.boundaryTimer', icon: 'Clock', color: 'boundary-timer-color' },
+  { type: 'boundaryMessage', nameKey: 'workflow.bpmnDesigner.nodes.boundaryMessage', icon: 'Promotion', color: 'boundary-message-color' },
+  { type: 'boundaryError', nameKey: 'workflow.bpmnDesigner.nodes.boundaryError', icon: 'Warning', color: 'boundary-error-color' },
+  { type: 'boundarySignal', nameKey: 'workflow.bpmnDesigner.nodes.boundarySignal', icon: 'Bell', color: 'boundary-signal-color' }
 ]
 
 const containerNodes = [
-  { type: 'subProcess', name: '子流程', icon: 'FolderOpened', color: 'sub-process-color' },
-  { type: 'eventSubProcess', name: '事件子流程', icon: 'Warning', color: 'event-sub-color' },
-  { type: 'callActivity', name: '调用活动', icon: 'Connection', color: 'call-activity-color' },
-  { type: 'transaction', name: '事务', icon: 'Finished', color: 'transaction-color' }
+  { type: 'subProcess', nameKey: 'workflow.bpmnDesigner.nodes.subProcess', icon: 'FolderOpened', color: 'sub-process-color' },
+  { type: 'eventSubProcess', nameKey: 'workflow.bpmnDesigner.nodes.eventSubProcess', icon: 'Warning', color: 'event-sub-color' },
+  { type: 'callActivity', nameKey: 'workflow.bpmnDesigner.nodes.callActivity', icon: 'Connection', color: 'call-activity-color' },
+  { type: 'transaction', nameKey: 'workflow.bpmnDesigner.nodes.transaction', icon: 'Finished', color: 'transaction-color' }
 ]
 
 const filterNodes = (nodes) => {
   if (!searchKeyword.value) return nodes
-  return nodes.filter(n => n.name.includes(searchKeyword.value))
+  return nodes.filter(n => t(n.nameKey).includes(searchKeyword.value))
 }
 
 const showAssigneeConfig = computed(() => {
@@ -607,16 +609,16 @@ const showMultiInstanceConfig = computed(() => {
 
 const getElementTypeLabel = (type) => {
   const labels = {
-    'bpmn:StartEvent': '开始事件',
-    'bpmn:EndEvent': '结束事件',
-    'bpmn:UserTask': '用户任务',
-    'bpmn:ServiceTask': '服务任务',
-    'bpmn:ScriptTask': '脚本任务',
-    'bpmn:ExclusiveGateway': '排他网关',
-    'bpmn:ParallelGateway': '并行网关',
-    'bpmn:InclusiveGateway': '包容网关',
-    'bpmn:SequenceFlow': '顺序流',
-    'bpmn:SubProcess': '子流程'
+    'bpmn:StartEvent': t('workflow.bpmnDesigner.nodes.startEvent'),
+    'bpmn:EndEvent': t('workflow.bpmnDesigner.nodes.endEvent'),
+    'bpmn:UserTask': t('workflow.bpmnDesigner.nodes.userTask'),
+    'bpmn:ServiceTask': t('workflow.bpmnDesigner.nodes.serviceTask'),
+    'bpmn:ScriptTask': t('workflow.bpmnDesigner.nodes.scriptTask'),
+    'bpmn:ExclusiveGateway': t('workflow.bpmnDesigner.nodes.exclusiveGateway'),
+    'bpmn:ParallelGateway': t('workflow.bpmnDesigner.nodes.parallelGateway'),
+    'bpmn:InclusiveGateway': t('workflow.bpmnDesigner.nodes.inclusiveGateway'),
+    'bpmn:SequenceFlow': t('workflow.bpmnDesigner.elementSequenceFlow'),
+    'bpmn:SubProcess': t('workflow.bpmnDesigner.nodes.subProcess')
   }
   return labels[type] || type
 }
@@ -670,8 +672,8 @@ const getDefaultXml = (key, name) => {
   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
   id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="${key}" name="${name}" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="开始" />
-    <bpmn:endEvent id="EndEvent_1" name="结束" />
+    <bpmn:startEvent id="StartEvent_1" name="${t('workflow.bpmnDesigner.startEventName')}" />
+    <bpmn:endEvent id="EndEvent_1" name="${t('workflow.bpmnDesigner.endEventName')}" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="EndEvent_1" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
@@ -695,7 +697,7 @@ const loadProcess = async () => {
   try {
     const res = await getWorkflow(workflowId)
     const process = res.data || res
-    processName.value = process.name || '未命名流程'
+    processName.value = process.name || t('workflow.bpmnDesigner.unnamedProcess')
     processKey.value = process.key || ''
     if (process.xml) {
       await modeler.value.importXML(process.xml)
@@ -808,7 +810,7 @@ const removeFormField = (field) => {
 }
 
 const addFormField = () => {
-  ElMessage.info('表单字段选择器开发中')
+  ElMessage.info(t('workflow.bpmnDesigner.formFieldDev'))
 }
 
 const addListener = () => {
@@ -843,11 +845,11 @@ const handleZoomIn = () => modeler.value.get('canvas').zoom(zoomLevel.value * 1.
 const handleZoomOut = () => modeler.value.get('canvas').zoom(zoomLevel.value / 1.2)
 const handleZoomReset = () => modeler.value.get('canvas').zoom('fit-viewport')
 
-const handleAlignLeft = () => ElMessage.info('对齐功能开发中')
-const handleAlignCenter = () => ElMessage.info('对齐功能开发中')
-const handleAlignRight = () => ElMessage.info('对齐功能开发中')
-const handleAlignTop = () => ElMessage.info('对齐功能开发中')
-const handleAlignBottom = () => ElMessage.info('对齐功能开发中')
+const handleAlignLeft = () => ElMessage.info(t('workflow.bpmnDesigner.alignDev'))
+const handleAlignCenter = () => ElMessage.info(t('workflow.bpmnDesigner.alignDev'))
+const handleAlignRight = () => ElMessage.info(t('workflow.bpmnDesigner.alignDev'))
+const handleAlignTop = () => ElMessage.info(t('workflow.bpmnDesigner.alignDev'))
+const handleAlignBottom = () => ElMessage.info(t('workflow.bpmnDesigner.alignDev'))
 
 const handleValidate = async () => {
   validationResults.value = []
@@ -857,18 +859,18 @@ const handleValidate = async () => {
   const startEvents = elements.filter(e => e.type === 'bpmn:StartEvent')
   const endEvents = elements.filter(e => e.type === 'bpmn:EndEvent')
   
-  if (startEvents.length === 0) validationResults.value.push('流程至少需要一个开始事件')
-  if (endEvents.length === 0) validationResults.value.push('流程至少需要一个结束事件')
+  if (startEvents.length === 0) validationResults.value.push(t('workflow.bpmnDesigner.validationStartRequired'))
+  if (endEvents.length === 0) validationResults.value.push(t('workflow.bpmnDesigner.validationEndRequired'))
   
   elements.forEach(element => {
     if (element.type === 'bpmn:SequenceFlow') return
     const incoming = element.incoming || []
     const outgoing = element.outgoing || []
     if (element.type !== 'bpmn:StartEvent' && incoming.length === 0) {
-      validationResults.value.push(`节点 "${element.name || element.id}" 没有入口连线`)
+      validationResults.value.push(t('workflow.bpmnDesigner.validationNoIncoming', { name: element.name || element.id }))
     }
     if (element.type !== 'bpmn:EndEvent' && outgoing.length === 0) {
-      validationResults.value.push(`节点 "${element.name || element.id}" 没有出口连线`)
+      validationResults.value.push(t('workflow.bpmnDesigner.validationNoOutgoing', { name: element.name || element.id }))
     }
   })
   
@@ -883,7 +885,7 @@ const handlePreview = async () => {
 
 const copyXml = async () => {
   await navigator.clipboard.writeText(xmlContent.value)
-  ElMessage.success('已复制到剪贴板')
+  ElMessage.success(t('workflow.bpmnDesigner.copied'))
 }
 
 const downloadXml = () => {
@@ -903,14 +905,14 @@ const handleSave = async () => {
     
     if (workflowId) {
       await updateWorkflow(workflowId, data)
-      ElMessage.success('保存成功')
+      ElMessage.success(t('workflow.messages.saveSuccess'))
     } else {
       const res = await createWorkflow(data)
-      ElMessage.success('创建成功')
+      ElMessage.success(t('workflow.messages.createSuccess'))
       router.replace(`/workflow/designer/${res.data.id}`)
     }
   } catch (error) {
-    ElMessage.error('保存失败: ' + error.message)
+    ElMessage.error(t('workflow.bpmnDesigner.saveFailed') + error.message)
   }
 }
 
@@ -922,9 +924,9 @@ const handleDeploy = async () => {
       processName: processName.value,
       xml
     })
-    ElMessage.success('部署成功')
+    ElMessage.success(t('workflow.bpmnDesigner.deploySuccess'))
   } catch (error) {
-    ElMessage.error('部署失败: ' + error.message)
+    ElMessage.error(t('workflow.bpmnDesigner.deployFailed') + error.message)
   }
 }
 
@@ -947,10 +949,10 @@ const insertTwoLevelProcess = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="${processKey.value}" name="${processName.value}" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="开始" />
-    <bpmn:userTask id="Task_1" name="部门审批" />
-    <bpmn:userTask id="Task_2" name="总经理审批" />
-    <bpmn:endEvent id="EndEvent_1" name="结束" />
+    <bpmn:startEvent id="StartEvent_1" name="${t('workflow.bpmnDesigner.startEventName')}" />
+    <bpmn:userTask id="Task_1" name="${t('workflow.bpmnDesigner.deptApproval')}" />
+    <bpmn:userTask id="Task_2" name="${t('workflow.bpmnDesigner.gmApproval')}" />
+    <bpmn:endEvent id="EndEvent_1" name="${t('workflow.bpmnDesigner.endEventName')}" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_1" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_1" targetRef="Task_2" />
     <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_2" targetRef="EndEvent_1" />
@@ -975,11 +977,11 @@ const insertThreeLevelProcess = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="${processKey.value}" name="${processName.value}" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="开始" />
-    <bpmn:userTask id="Task_1" name="部门审批" />
-    <bpmn:userTask id="Task_2" name="财务审批" />
-    <bpmn:userTask id="Task_3" name="总经理审批" />
-    <bpmn:endEvent id="EndEvent_1" name="结束" />
+    <bpmn:startEvent id="StartEvent_1" name="${t('workflow.bpmnDesigner.startEventName')}" />
+    <bpmn:userTask id="Task_1" name="${t('workflow.bpmnDesigner.deptApproval')}" />
+    <bpmn:userTask id="Task_2" name="${t('workflow.bpmnDesigner.financeApproval')}" />
+    <bpmn:userTask id="Task_3" name="${t('workflow.bpmnDesigner.gmApproval')}" />
+    <bpmn:endEvent id="EndEvent_1" name="${t('workflow.bpmnDesigner.endEventName')}" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_1" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_1" targetRef="Task_2" />
     <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_2" targetRef="Task_3" />
@@ -1007,12 +1009,12 @@ const insertParallelProcess = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="${processKey.value}" name="${processName.value}" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="开始" />
-    <bpmn:parallelGateway id="Gateway_1" name="并行分裂" />
-    <bpmn:userTask id="Task_1" name="财务审批" />
-    <bpmn:userTask id="Task_2" name="法务审批" />
-    <bpmn:parallelGateway id="Gateway_2" name="并行汇合" />
-    <bpmn:endEvent id="EndEvent_1" name="结束" />
+    <bpmn:startEvent id="StartEvent_1" name="${t('workflow.bpmnDesigner.startEventName')}" />
+    <bpmn:parallelGateway id="Gateway_1" name="${t('workflow.bpmnDesigner.parallelSplit')}" />
+    <bpmn:userTask id="Task_1" name="${t('workflow.bpmnDesigner.financeApproval')}" />
+    <bpmn:userTask id="Task_2" name="${t('workflow.bpmnDesigner.legalApproval')}" />
+    <bpmn:parallelGateway id="Gateway_2" name="${t('workflow.bpmnDesigner.parallelJoin')}" />
+    <bpmn:endEvent id="EndEvent_1" name="${t('workflow.bpmnDesigner.endEventName')}" />
     <bpmn:sequenceFlow id="Flow_0" sourceRef="StartEvent_1" targetRef="Gateway_1" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="Gateway_1" targetRef="Task_1" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Gateway_1" targetRef="Task_2" />
@@ -1045,16 +1047,16 @@ const insertExclusiveProcess = async () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="${processKey.value}" name="${processName.value}" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" name="开始" />
-    <bpmn:userTask id="Task_1" name="提交申请" />
-    <bpmn:exclusiveGateway id="Gateway_1" name="金额判断" />
-    <bpmn:userTask id="Task_2" name="部门审批" />
-    <bpmn:userTask id="Task_3" name="总经理审批" />
-    <bpmn:endEvent id="EndEvent_1" name="结束" />
+    <bpmn:startEvent id="StartEvent_1" name="${t('workflow.bpmnDesigner.startEventName')}" />
+    <bpmn:userTask id="Task_1" name="${t('workflow.bpmnDesigner.submitApplication')}" />
+    <bpmn:exclusiveGateway id="Gateway_1" name="${t('workflow.bpmnDesigner.amountDecision')}" />
+    <bpmn:userTask id="Task_2" name="${t('workflow.bpmnDesigner.deptApproval')}" />
+    <bpmn:userTask id="Task_3" name="${t('workflow.bpmnDesigner.gmApproval')}" />
+    <bpmn:endEvent id="EndEvent_1" name="${t('workflow.bpmnDesigner.endEventName')}" />
     <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_1" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_1" targetRef="Gateway_1" />
-    <bpmn:sequenceFlow id="Flow_3" name="金额<=10000" sourceRef="Gateway_1" targetRef="Task_2" />
-    <bpmn:sequenceFlow id="Flow_4" name="金额>10000" sourceRef="Gateway_1" targetRef="Task_3" />
+    <bpmn:sequenceFlow id="Flow_3" name="${t('workflow.bpmnDesigner.amountLe')}" sourceRef="Gateway_1" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="Flow_4" name="${t('workflow.bpmnDesigner.amountGt')}" sourceRef="Gateway_1" targetRef="Task_3" />
     <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_2" targetRef="EndEvent_1" />
     <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_3" targetRef="EndEvent_1" />
   </bpmn:process>

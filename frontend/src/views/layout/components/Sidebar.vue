@@ -7,7 +7,7 @@
           <rect x="4" y="8" width="32" height="24" rx="2" fill="#409EFF"/>
           <path d="M12 16h16M12 20h10M12 24h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        <span class="logo-text">合同管理</span>
+        <span class="logo-text">{{ $t('nav.appName') }}</span>
       </div>
     </div>
 
@@ -37,7 +37,7 @@
       <!-- 合同模板 -->
       <el-menu-item index="/templates">
         <el-icon><DocumentCopy /></el-icon>
-        <template #title>合同模板</template>
+        <template #title>{{ $t('menu.templates') }}</template>
       </el-menu-item>
 
       <!-- 审批中心 -->
@@ -57,13 +57,13 @@
           <span>{{ $t('menu.aiAssistant') }}</span>
         </template>
         <el-menu-item index="/ai/review">{{ $t('ai.review') }}</el-menu-item>
-        <el-menu-item index="/ai/history">审核历史</el-menu-item>
+        <el-menu-item index="/ai/history">{{ $t('menu.aiHistory') }}</el-menu-item>
       </el-sub-menu>
 
       <!-- 报表中心 -->
       <el-menu-item index="/reports">
         <el-icon><DataAnalysis /></el-icon>
-        <span>合同报表</span>
+        <span>{{ $t('menu.reports') }}</span>
       </el-menu-item>
 
       <!-- 系统管理 -->
@@ -76,33 +76,33 @@
         <!-- 用户管理 -->
         <el-menu-item index="/system/users">
           <el-icon><User /></el-icon>
-          <span>用户管理</span>
+          <span>{{ $t('menu.users') }}</span>
         </el-menu-item>
 
         <!-- 角色权限 (带子菜单) -->
         <el-sub-menu index="system-roles">
           <template #title>
             <el-icon><Key /></el-icon>
-            <span>角色权限</span>
+            <span>{{ $t('nav.rolePermissions') }}</span>
           </template>
-          <el-menu-item index="/system/roles">角色管理</el-menu-item>
-          <el-menu-item index="/system/roles/permissions">权限分配</el-menu-item>
+          <el-menu-item index="/system/roles">{{ $t('menu.roles') }}</el-menu-item>
+          <el-menu-item index="/system/roles/permissions">{{ $t('nav.permissionAssign') }}</el-menu-item>
         </el-sub-menu>
 
         <!-- 组织架构 -->
         <el-sub-menu index="system-org">
           <template #title>
             <el-icon><Office /></el-icon>
-            <span>组织架构</span>
+            <span>{{ $t('nav.organization') }}</span>
           </template>
-          <el-menu-item index="/system/departments">部门管理</el-menu-item>
-          <el-menu-item index="/system/posts">岗位管理</el-menu-item>
+          <el-menu-item index="/system/departments">{{ $t('menu.departments') }}</el-menu-item>
+          <el-menu-item index="/system/posts">{{ $t('menu.posts') }}</el-menu-item>
         </el-sub-menu>
 
         <!-- 菜单管理 -->
         <el-menu-item index="/system/menus">
           <el-icon><Menu /></el-icon>
-          <span>菜单管理</span>
+          <span>{{ $t('menu.menus') }}</span>
         </el-menu-item>
 
         <el-divider content-position="right" style="margin: 8px 0" />
@@ -111,19 +111,19 @@
         <el-sub-menu index="system-config">
           <template #title>
             <el-icon><Setting /></el-icon>
-            <span>系统配置</span>
+            <span>{{ $t('nav.systemConfig') }}</span>
           </template>
-          <el-menu-item index="/system/config/ai">AI服务配置</el-menu-item>
-          <el-menu-item index="/system/config/approval">审批规则配置</el-menu-item>
-          <el-menu-item index="/system/config/file">文件存储配置</el-menu-item>
-          <el-menu-item index="/system/config/notification">通知配置</el-menu-item>
-          <el-menu-item index="/system/config">基础配置</el-menu-item>
+          <el-menu-item index="/system/config/ai">{{ $t('nav.aiServiceConfig') }}</el-menu-item>
+          <el-menu-item index="/system/config/approval">{{ $t('nav.approvalRuleConfig') }}</el-menu-item>
+          <el-menu-item index="/system/config/file">{{ $t('nav.fileStorageConfig') }}</el-menu-item>
+          <el-menu-item index="/system/config/notification">{{ $t('nav.notificationConfig') }}</el-menu-item>
+          <el-menu-item index="/system/config">{{ $t('nav.basicConfig') }}</el-menu-item>
         </el-sub-menu>
 
         <!-- 操作日志 -->
         <el-menu-item index="/system/logs">
           <el-icon><Document /></el-icon>
-          <span>操作日志</span>
+          <span>{{ $t('nav.operationLogs') }}</span>
         </el-menu-item>
       </el-sub-menu>
 
@@ -131,12 +131,12 @@
       <el-sub-menu v-if="hasWorkflowPermission" index="workflow">
         <template #title>
           <el-icon><Operation /></el-icon>
-          <span>流程管理</span>
+          <span>{{ $t('menu.workflow') }}</span>
         </template>
-        <el-menu-item v-if="hasMenuPermission('/workflow')" index="/workflow">流程监控</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/workflow/designer')" index="/workflow/designer">流程设计器</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/workflow/business-flow')" index="/workflow/business-flow">业务流程配置</el-menu-item>
-        <el-menu-item v-if="hasMenuPermission('/workflow/permissions')" index="/workflow/permissions">操作级权限设计</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow')" index="/workflow">{{ $t('nav.processMonitor') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/designer')" index="/workflow/designer">{{ $t('nav.processDesigner') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/business-flow')" index="/workflow/business-flow">{{ $t('nav.businessFlowConfig') }}</el-menu-item>
+        <el-menu-item v-if="hasMenuPermission('/workflow/permissions')" index="/workflow/permissions">{{ $t('nav.operationPermissionDesign') }}</el-menu-item>
       </el-sub-menu>
     </el-menu>
 

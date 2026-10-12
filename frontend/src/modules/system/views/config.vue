@@ -3,8 +3,8 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">系统配置</h1>
-        <p class="page-desc">管理系统全局配置和参数设置</p>
+        <h1 class="page-title">{{ $t('system.config.title') }}</h1>
+        <p class="page-desc">{{ $t('system.config.pageDesc') }}</p>
       </div>
     </div>
 
@@ -12,7 +12,7 @@
     <div class="config-content">
       <!-- 基础设置 -->
       <div class="config-section">
-        <h3 class="section-title">基础设置</h3>
+        <h3 class="section-title">{{ $t('system.config.general') }}</h3>
         <div class="config-cards">
           <!-- 主题设置 -->
           <div class="config-card">
@@ -31,20 +31,20 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>主题设置</span>
-                <p>自定义系统外观和显示效果</p>
+                <span>{{ $t('system.config.theme.title') }}</span>
+                <p>{{ $t('system.config.theme.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="100px">
-                <el-form-item label="界面主题">
+                <el-form-item :label="$t('system.config.theme.interfaceTheme')">
                   <el-radio-group v-model="config.theme">
-                    <el-radio value="light">浅色模式</el-radio>
-                    <el-radio value="dark">深色模式</el-radio>
-                    <el-radio value="auto">跟随系统</el-radio>
+                    <el-radio value="light">{{ $t('system.config.theme.light') }}</el-radio>
+                    <el-radio value="dark">{{ $t('system.config.theme.dark') }}</el-radio>
+                    <el-radio value="auto">{{ $t('system.config.theme.auto') }}</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item label="主题颜色">
+                <el-form-item :label="$t('system.config.theme.primaryColor')">
                   <div class="color-options">
                     <div
                       v-for="color in themeColors"
@@ -59,8 +59,8 @@
                     </div>
                   </div>
                 </el-form-item>
-                <el-form-item label="侧边栏">
-                  <el-switch v-model="config.sidebarCollapsed" active-text="收起" inactive-text="展开" />
+                <el-form-item :label="$t('system.config.theme.sidebar')">
+                  <el-switch v-model="config.sidebarCollapsed" :active-text="$t('system.config.theme.collapse')" :inactive-text="$t('system.config.theme.expand')" />
                 </el-form-item>
               </el-form>
             </div>
@@ -77,27 +77,28 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>语言与地区</span>
-                <p>设置界面语言和本地化选项</p>
+                <span>{{ $t('system.config.locale.title') }}</span>
+                <p>{{ $t('system.config.locale.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="100px">
-                <el-form-item label="界面语言">
-                  <el-select v-model="config.locale" style="width: 200px">
-                    <el-option value="zh-CN" label="中文 (简体)" />
-                    <el-option value="zh-TW" label="中文 (繁體)" />
-                    <el-option value="en-US" label="English" />
+                <el-form-item :label="$t('system.config.locale.interfaceLanguage')">
+                  <el-select v-model="config.locale" style="width: 200px" @change="handleLanguageChange">
+                    <el-option
+                      v-for="item in localeStore.availableLocales"
+                      :key="item.value"
+                      :value="item.value"
+                      :label="item.label"
+                    />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="时区">
-                  <el-select v-model="config.timezone" style="width: 200px">
-                    <el-option value="Asia/Shanghai" label="中国标准时间 (UTC+8)" />
-                    <el-option value="Asia/Tokyo" label="日本标准时间 (UTC+9)" />
-                    <el-option value="America/New_York" label="美国东部时间 (UTC-5)" />
+                <el-form-item :label="$t('system.config.locale.timezone')">
+                  <el-select v-model="config.timezone" filterable allow-create style="width: 200px">
+                    <el-option v-for="tz in timezones" :key="tz" :value="tz" :label="tz" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="日期格式">
+                <el-form-item :label="$t('system.config.locale.dateFormat')">
                   <el-select v-model="config.dateFormat" style="width: 200px">
                     <el-option value="YYYY-MM-DD" label="2024-01-15" />
                     <el-option value="DD/MM/YYYY" label="15/01/2024" />
@@ -110,9 +111,15 @@
         </div>
       </div>
 
+      <!-- 全球化 / 币种管理 -->
+      <div class="config-section">
+        <h3 class="section-title">{{ $t('currency.title') }}</h3>
+        <CurrencyManager />
+      </div>
+
       <!-- 安全设置 -->
       <div class="config-section">
-        <h3 class="section-title">安全设置</h3>
+        <h3 class="section-title">{{ $t('system.config.security') }}</h3>
         <div class="config-cards">
           <div class="config-card">
             <div class="card-header">
@@ -122,30 +129,30 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>登录安全</span>
-                <p>控制用户登录和会话管理</p>
+                <span>{{ $t('system.config.loginSecurity.title') }}</span>
+                <p>{{ $t('system.config.loginSecurity.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="120px">
-                <el-form-item label="登录超时">
+                <el-form-item :label="$t('system.config.loginSecurity.sessionTimeout')">
                   <el-input-number v-model="config.sessionTimeout" :min="5" :max="1440" />
-                  <span class="form-unit">分钟</span>
+                  <span class="form-unit">{{ $t('system.config.unitMinutes') }}</span>
                 </el-form-item>
-                <el-form-item label="密码最小长度">
+                <el-form-item :label="$t('system.config.loginSecurity.passwordMinLength')">
                   <el-input-number v-model="config.passwordMinLength" :min="6" :max="20" />
-                  <span class="form-unit">字符</span>
+                  <span class="form-unit">{{ $t('system.config.unitChars') }}</span>
                 </el-form-item>
-                <el-form-item label="密码复杂度">
-                  <el-switch v-model="config.passwordComplexity" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.loginSecurity.passwordComplexity')">
+                  <el-switch v-model="config.passwordComplexity" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="登录失败锁定">
-                  <el-switch v-model="config.loginLockEnabled" active-text="开启" inactive-text="关闭" />
-                  <span v-if="config.loginLockEnabled" class="form-hint">连续失败5次后锁定账户</span>
+                <el-form-item :label="$t('system.config.loginSecurity.loginLock')">
+                  <el-switch v-model="config.loginLockEnabled" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
+                  <span v-if="config.loginLockEnabled" class="form-hint">{{ $t('system.config.loginSecurity.loginLockHint') }}</span>
                 </el-form-item>
-                <el-form-item label="强制重置密码">
-                  <el-switch v-model="config.forcePasswordReset" active-text="开启" inactive-text="关闭" />
-                  <span v-if="config.forcePasswordReset" class="form-hint">90天后需重置密码</span>
+                <el-form-item :label="$t('system.config.loginSecurity.forcePasswordReset')">
+                  <el-switch v-model="config.forcePasswordReset" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
+                  <span v-if="config.forcePasswordReset" class="form-hint">{{ $t('system.config.loginSecurity.forcePasswordResetHint') }}</span>
                 </el-form-item>
               </el-form>
             </div>
@@ -160,14 +167,14 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>权限控制</span>
-                <p>配置用户权限和访问控制策略</p>
+                <span>{{ $t('system.config.permissionControl.title') }}</span>
+                <p>{{ $t('system.config.permissionControl.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <!-- 权限管理快速入口 -->
               <div class="permission-entry">
-                <div class="entry-title">权限管理</div>
+                <div class="entry-title">{{ $t('system.permissions.title') }}</div>
                 <div class="entry-grid">
                   <div class="entry-item" @click="goToPage('/system/users')">
                     <div class="entry-icon users">
@@ -178,7 +185,7 @@
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                       </svg>
                     </div>
-                    <span>用户管理</span>
+                    <span>{{ $t('system.users.title') }}</span>
                   </div>
                   <div class="entry-item" @click="goToPage('/system/roles')">
                     <div class="entry-icon roles">
@@ -186,7 +193,7 @@
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                       </svg>
                     </div>
-                    <span>角色管理</span>
+                    <span>{{ $t('system.roles.title') }}</span>
                   </div>
                   <div class="entry-item" @click="goToPage('/system/menus')">
                     <div class="entry-icon menus">
@@ -196,7 +203,7 @@
                         <line x1="3" y1="18" x2="21" y2="18"/>
                       </svg>
                     </div>
-                    <span>菜单管理</span>
+                    <span>{{ $t('system.menus.title') }}</span>
                   </div>
                   <div class="entry-item" @click="goToPage('/system/departments')">
                     <div class="entry-icon depts">
@@ -205,7 +212,7 @@
                         <polyline points="9 22 9 12 15 12 15 22"/>
                       </svg>
                     </div>
-                    <span>部门管理</span>
+                    <span>{{ $t('system.departments.title') }}</span>
                   </div>
                   <div class="entry-item" @click="goToPage('/system/permissions')">
                     <div class="entry-icon perms">
@@ -214,7 +221,7 @@
                         <path d="M9 12l2 2 4-4"/>
                       </svg>
                     </div>
-                    <span>权限管理</span>
+                    <span>{{ $t('system.permissions.title') }}</span>
                   </div>
                   <div class="entry-item" @click="goToPage('/system/logs')">
                     <div class="entry-icon logs">
@@ -226,27 +233,27 @@
                         <polyline points="10 9 9 9 8 9"/>
                       </svg>
                     </div>
-                    <span>操作日志</span>
+                    <span>{{ $t('system.logs.title') }}</span>
                   </div>
                 </div>
               </div>
               <el-divider />
               <el-form label-width="120px">
-                <el-form-item label="默认用户角色">
+                <el-form-item :label="$t('system.config.permissionControl.defaultRole')">
                   <el-select v-model="config.defaultRole" style="width: 200px">
-                    <el-option value="user" label="普通用户" />
-                    <el-option value="operator" label="操作员" />
-                    <el-option value="admin" label="管理员" />
+                    <el-option value="user" :label="$t('system.config.permissionControl.roleUser')" />
+                    <el-option value="operator" :label="$t('system.config.permissionControl.roleOperator')" />
+                    <el-option value="admin" :label="$t('system.config.permissionControl.roleAdmin')" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="IP白名单">
-                  <el-switch v-model="config.ipWhitelistEnabled" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.permissionControl.ipWhitelist')">
+                  <el-switch v-model="config.ipWhitelistEnabled" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="二次验证">
-                  <el-switch v-model="config.twoFactorAuth" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.permissionControl.twoFactor')">
+                  <el-switch v-model="config.twoFactorAuth" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="操作日志">
-                  <el-switch v-model="config.auditLogEnabled" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.permissionControl.auditLog')">
+                  <el-switch v-model="config.auditLogEnabled" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
               </el-form>
             </div>
@@ -256,7 +263,7 @@
 
       <!-- 通知设置 -->
       <div class="config-section">
-        <h3 class="section-title">通知设置</h3>
+        <h3 class="section-title">{{ $t('system.config.notification') }}</h3>
         <div class="config-cards">
           <div class="config-card">
             <div class="card-header">
@@ -267,26 +274,26 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>消息通知</span>
-                <p>配置系统消息推送方式</p>
+                <span>{{ $t('system.config.notificationSettings.title') }}</span>
+                <p>{{ $t('system.config.notificationSettings.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="120px">
-                <el-form-item label="站内消息">
-                  <el-switch v-model="config.notifyInApp" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.notificationSettings.inApp')">
+                  <el-switch v-model="config.notifyInApp" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="邮件通知">
-                  <el-switch v-model="config.notifyEmail" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.notificationSettings.email')">
+                  <el-switch v-model="config.notifyEmail" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="短信通知">
-                  <el-switch v-model="config.notifySms" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.notificationSettings.sms')">
+                  <el-switch v-model="config.notifySms" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="审批提醒">
-                  <el-switch v-model="config.approvalReminder" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.notificationSettings.approvalReminder')">
+                  <el-switch v-model="config.approvalReminder" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
-                <el-form-item label="合同到期提醒">
-                  <el-switch v-model="config.contractExpiryReminder" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.notificationSettings.contractExpiry')">
+                  <el-switch v-model="config.contractExpiryReminder" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
               </el-form>
             </div>
@@ -301,29 +308,29 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>邮件配置</span>
-                <p>设置邮件服务器和发送参数</p>
+                <span>{{ $t('system.config.mail.title') }}</span>
+                <p>{{ $t('system.config.mail.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="120px">
-                <el-form-item label="SMTP服务器">
+                <el-form-item :label="$t('system.config.mail.smtpHost')">
                   <el-input v-model="config.smtpHost" placeholder="smtp.example.com" />
                 </el-form-item>
-                <el-form-item label="SMTP端口">
+                <el-form-item :label="$t('system.config.mail.smtpPort')">
                   <el-input-number v-model="config.smtpPort" :min="1" :max="65535" />
                 </el-form-item>
-                <el-form-item label="发件人邮箱">
+                <el-form-item :label="$t('system.config.mail.smtpFrom')">
                   <el-input v-model="config.smtpFrom" placeholder="noreply@example.com" />
                 </el-form-item>
-                <el-form-item label="用户名">
-                  <el-input v-model="config.smtpUsername" placeholder="smtp用户名" />
+                <el-form-item :label="$t('system.config.mail.username')">
+                  <el-input v-model="config.smtpUsername" :placeholder="$t('system.config.mail.usernamePlaceholder')" />
                 </el-form-item>
-                <el-form-item label="密码">
-                  <el-input v-model="config.smtpPassword" type="password" show-password placeholder="smtp密码" />
+                <el-form-item :label="$t('system.config.mail.password')">
+                  <el-input v-model="config.smtpPassword" type="password" show-password :placeholder="$t('system.config.mail.passwordPlaceholder')" />
                 </el-form-item>
                 <el-form-item>
-                  <el-button type="primary" @click="testEmailConfig">测试邮件</el-button>
+                  <el-button type="primary" @click="testEmailConfig">{{ $t('system.config.mail.testEmail') }}</el-button>
                 </el-form-item>
               </el-form>
             </div>
@@ -333,7 +340,7 @@
 
       <!-- 系统维护 -->
       <div class="config-section">
-        <h3 class="section-title">系统维护</h3>
+        <h3 class="section-title">{{ $t('system.config.maintenance') }}</h3>
         <div class="config-cards">
           <div class="config-card">
             <div class="card-header">
@@ -344,25 +351,25 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>系统参数</span>
-                <p>配置系统运行参数</p>
+                <span>{{ $t('system.config.systemParams.title') }}</span>
+                <p>{{ $t('system.config.systemParams.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <el-form label-width="120px">
-                <el-form-item label="系统名称">
-                  <el-input v-model="config.systemName" placeholder="合同管理系统" />
+                <el-form-item :label="$t('system.config.systemParams.systemName')">
+                  <el-input v-model="config.systemName" :placeholder="$t('system.config.systemParams.systemNamePlaceholder')" />
                 </el-form-item>
-                <el-form-item label="文件上传大小">
+                <el-form-item :label="$t('system.config.systemParams.maxUploadSize')">
                   <el-input-number v-model="config.maxUploadSize" :min="1" :max="100" />
                   <span class="form-unit">MB</span>
                 </el-form-item>
-                <el-form-item label="数据保留期限">
+                <el-form-item :label="$t('system.config.systemParams.dataRetentionDays')">
                   <el-input-number v-model="config.dataRetentionDays" :min="30" :max="3650" />
-                  <span class="form-unit">天</span>
+                  <span class="form-unit">{{ $t('system.config.unitDays') }}</span>
                 </el-form-item>
-                <el-form-item label="开启调试模式">
-                  <el-switch v-model="config.debugMode" active-text="开启" inactive-text="关闭" />
+                <el-form-item :label="$t('system.config.systemParams.debugMode')">
+                  <el-switch v-model="config.debugMode" :active-text="$t('system.config.on')" :inactive-text="$t('system.config.off')" />
                 </el-form-item>
               </el-form>
             </div>
@@ -378,34 +385,34 @@
                 </svg>
               </div>
               <div class="card-title">
-                <span>系统信息</span>
-                <p>查看系统版本和运行状态</p>
+                <span>{{ $t('system.config.systemInfo.title') }}</span>
+                <p>{{ $t('system.config.systemInfo.desc') }}</p>
               </div>
             </div>
             <div class="card-body">
               <div class="system-info">
                 <div class="info-row">
-                  <span class="info-label">系统版本</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.version') }}</span>
                   <span class="info-value">v1.0.0</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">构建时间</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.buildTime') }}</span>
                   <span class="info-value">2026-02-27</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">前端框架</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.frontend') }}</span>
                   <span class="info-value">Vue 3 + Element Plus</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">Node版本</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.nodeVersion') }}</span>
                   <span class="info-value">v18.19.0</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">服务器状态</span>
-                  <span class="info-value status-ok">正常运行中</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.serverStatus') }}</span>
+                  <span class="info-value status-ok">{{ $t('system.config.systemInfo.running') }}</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">最后更新时间</span>
+                  <span class="info-label">{{ $t('system.config.systemInfo.lastUpdated') }}</span>
                   <span class="info-value">2026-03-02 10:30:00</span>
                 </div>
               </div>
@@ -416,21 +423,28 @@
 
       <!-- 保存按钮 -->
       <div class="action-bar">
-        <el-button @click="resetConfig">重置</el-button>
-        <el-button type="primary" @click="saveConfig">保存配置</el-button>
+        <el-button @click="resetConfig">{{ $t('common.reset') }}</el-button>
+        <el-button type="primary" @click="saveConfig">{{ $t('system.config.saveConfig') }}</el-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { useLocaleStore } from '@/stores/locale'
+import { COMMON_TIMEZONES } from '@/utils/format'
+import CurrencyManager from '@/@platform/components/currency/CurrencyManager.vue'
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
+const localeStore = useLocaleStore()
+
+// 时区选项（可扩展）
+const timezones = ref(COMMON_TIMEZONES)
 
 /**
  * 跳转到指定页面
@@ -440,14 +454,14 @@ function goToPage(path) {
 }
 
 // 主题颜色选项
-const themeColors = [
-  { label: '蓝色', value: '#135bec' },
-  { label: '青色', value: '#06b6d4' },
-  { label: '绿色', value: '#22c55e' },
-  { label: '橙色', value: '#f59e0b' },
-  { label: '红色', value: '#ef4444' },
-  { label: '紫色', value: '#8b5cf6' }
-]
+const themeColors = computed(() => [
+  { label: t('system.config.theme.colorBlue'), value: '#135bec' },
+  { label: t('system.config.theme.colorCyan'), value: '#06b6d4' },
+  { label: t('system.config.theme.colorGreen'), value: '#22c55e' },
+  { label: t('system.config.theme.colorOrange'), value: '#f59e0b' },
+  { label: t('system.config.theme.colorRed'), value: '#ef4444' },
+  { label: t('system.config.theme.colorPurple'), value: '#8b5cf6' }
+])
 
 // 系统配置
 const config = reactive({
@@ -456,8 +470,8 @@ const config = reactive({
   primaryColor: '#135bec',
   sidebarCollapsed: false,
   language: 'zh-CN',
-  locale: 'zh-CN',
-  timezone: 'Asia/Shanghai',
+  locale: localeStore.locale,
+  timezone: localeStore.timezone,
   dateFormat: 'YYYY-MM-DD',
 
   // 安全设置
@@ -504,10 +518,11 @@ function saveConfig() {
 
   // 应用语言设置
   if (config.locale !== locale.value) {
-    locale.value = config.locale
+    localeStore.setLocale(config.locale)
   }
+  localeStore.setTimezone(config.timezone)
 
-  ElMessage.success('配置保存成功')
+  ElMessage.success(t('system.config.saveSuccess'))
 }
 
 /**
@@ -515,7 +530,7 @@ function saveConfig() {
  */
 function resetConfig() {
   Object.assign(config, originalConfig)
-  ElMessage.info('配置已重置')
+  ElMessage.info(t('system.config.resetSuccess'))
 }
 
 /**
@@ -523,19 +538,19 @@ function resetConfig() {
  */
 function testEmailConfig() {
   if (!config.smtpHost || !config.smtpFrom) {
-    ElMessage.warning('请填写完整的邮件配置')
+    ElMessage.warning(t('system.config.mail.incomplete'))
     return
   }
-  ElMessage.success('测试邮件已发送，请查收')
+  ElMessage.success(t('system.config.mail.testSent'))
 }
 
 /**
  * 切换语言
  */
 function handleLanguageChange(lang) {
-  locale.value = lang
-  localStorage.setItem('language', lang)
-  ElMessage.success(lang === 'zh-CN' ? '语言已切换为中文' : 'Language changed to English')
+  config.locale = lang
+  localeStore.setLocale(lang)
+  ElMessage.success(lang === 'zh-CN' ? t('system.config.locale.switchedZh') : t('system.config.locale.switchedEn'))
 }
 </script>
 

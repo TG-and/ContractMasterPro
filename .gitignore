@@ -9,6 +9,7 @@ frontend/dist/
 
 # 文件型 H2 数据库（单端口部署运行时生成）
 data/
+data.bak/
 
 # IDE
 .idea/

@@ -58,11 +58,11 @@
           </svg>
         </div>
         <div class="card-body">
-          <span class="template-category">{{ item.category }}</span>
+          <span class="template-category">{{ categoryLabel(item.category) }}</span>
           <h3 class="template-name">{{ item.name }}</h3>
           <p class="template-desc">{{ item.description }}</p>
           <div class="card-footer">
-            <span class="template-status" :class="item.status">{{ t(`template.form.${item.status}`) }}</span>
+            <span class="template-status" :class="item.status">{{ statusLabel(item.status) }}</span>
             <span class="template-updated">{{ t('template.detail.updatedAt') }} {{ item.updatedAt }}</span>
           </div>
         </div>
@@ -139,15 +139,33 @@ const currentPage = ref(1)
 const pageSize = ref(12)
 const total = ref(0)
 
-// 模拟数据
-const mockTemplates = [
-  { id: 1, name: '软件开发服务合同', category: '服务合同', description: '适用于软件开发项目的服务合同模板', updatedAt: '2024-02-15', status: 'published' },
-  { id: 2, name: '办公设备采购合同', category: '采购合同', description: '适用于办公设备采购的合同模板', updatedAt: '2024-02-10', status: 'published' },
-  { id: 3, name: '办公楼租赁合同', category: '租赁合同', description: '适用于办公楼租赁的合同模板', updatedAt: '2024-02-08', status: 'draft' },
-  { id: 4, name: '劳动合同模板', category: '劳动合同', description: '适用于员工入职的劳动合同模板', updatedAt: '2024-02-05', status: 'published' },
-  { id: 5, name: '采购框架协议', category: '采购合同', description: '适用于长期采购合作的框架协议', updatedAt: '2024-01-28', status: 'published' },
-  { id: 6, name: '咨询服务合同', category: '服务合同', description: '适用于咨询服务的合同模板', updatedAt: '2024-01-20', status: 'draft' }
-]
+// 模拟数据（依赖 locale 重新计算）
+const mockTemplates = computed(() => [
+  { id: 1, name: t('template.samples.list.swDevName'), category: '服务合同', description: t('template.samples.list.swDevDesc'), updatedAt: '2024-02-15', status: 'published' },
+  { id: 2, name: t('template.samples.list.officePurchaseName'), category: '采购合同', description: t('template.samples.list.officePurchaseDesc'), updatedAt: '2024-02-10', status: 'published' },
+  { id: 3, name: t('template.samples.list.officeRentalName'), category: '租赁合同', description: t('template.samples.list.officeRentalDesc'), updatedAt: '2024-02-08', status: 'draft' },
+  { id: 4, name: t('template.samples.list.laborName'), category: '劳动合同', description: t('template.samples.list.laborDesc'), updatedAt: '2024-02-05', status: 'published' },
+  { id: 5, name: t('template.samples.list.frameworkName'), category: '采购合同', description: t('template.samples.list.frameworkDesc'), updatedAt: '2024-01-28', status: 'published' },
+  { id: 6, name: t('template.samples.list.consultingName'), category: '服务合同', description: t('template.samples.list.consultingDesc'), updatedAt: '2024-01-20', status: 'draft' }
+])
+
+// 分类/状态枚举 → i18n key 映射（后端枚举值保持中文）
+const categoryKeyMap = {
+  '采购合同': 'purchase',
+  '服务合同': 'service',
+  '租赁合同': 'rental',
+  '劳动合同': 'labor',
+  '其他合同': 'other'
+}
+
+function categoryLabel(category) {
+  const key = categoryKeyMap[category]
+  return key ? t(`template.categories.${key}`) : category
+}
+
+function statusLabel(status) {
+  return status === 'draft' || status === 'published' ? t(`template.form.${status}`) : status
+}
 
 const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
 
@@ -166,7 +184,7 @@ async function fetchData() {
       total.value = res.totalElements || res.content.length
     } else {
       // 如果没有真实API数据，使用过滤后的模拟数据
-      let filtered = [...mockTemplates]
+      let filtered = [...mockTemplates.value]
       if (searchKeyword.value) {
         filtered = filtered.filter(item => item.name.includes(searchKeyword.value))
       }

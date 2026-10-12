@@ -1,0 +1,35 @@
+// zh-CN - currency（币种管理，平台通用）
+export default {
+  "currency": {
+    "title": "币种管理",
+    "desc": "配置系统支持的币种（代码 / 符号 / 小数位 / 启用状态）",
+    "code": "币种代码",
+    "name": "币种名称",
+    "symbol": "货币符号",
+    "decimals": "小数位数",
+    "enabled": "启用",
+    "disabled": "禁用",
+    "sortOrder": "排序",
+    "add": "新增币种",
+    "edit": "编辑币种",
+    "codePlaceholder": "如 USD、EUR（ISO 4217）",
+    "namePlaceholder": "请输入币种名称",
+    "symbolPlaceholder": "如 $、€、¥",
+    "decimalsPlaceholder": "0-4",
+    "enabledTip": "仅启用中的币种可在合同中选择",
+    "codeRequired": "请输入币种代码",
+    "codeFormat": "币种代码必须为 3 位大写字母（ISO 4217）",
+    "nameRequired": "请输入币种名称",
+    "decimalsRequired": "请输入小数位数",
+    "decimalsRange": "小数位数需在 0-4 之间",
+    "deleteConfirm": "确定要删除币种「{code}」吗？",
+    "deleteInUse": "该币种已被使用，无法删除",
+    "createSuccess": "币种创建成功",
+    "updateSuccess": "币种更新成功",
+    "deleteSuccess": "币种删除成功",
+    "loadFailed": "币种加载失败",
+    "defaultCurrency": "默认币种",
+    "selectCurrency": "请选择币种",
+    "currency": "币种"
+  }
+}

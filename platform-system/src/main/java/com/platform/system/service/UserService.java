@@ -182,6 +182,25 @@ public class UserService {
     }
 
     /**
+     * 更新用户本地化偏好（语言 / 时区 / 默认币种）。
+     */
+    @Transactional
+    public SysUser updatePreferences(Long id, String locale, String timezone, String defaultCurrency) {
+        SysUser user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("用户不存在"));
+        if (locale != null && !locale.isBlank()) {
+            user.setLocale(locale);
+        }
+        if (timezone != null && !timezone.isBlank()) {
+            user.setTimezone(timezone);
+        }
+        if (defaultCurrency != null && !defaultCurrency.isBlank()) {
+            user.setDefaultCurrency(defaultCurrency.trim().toUpperCase());
+        }
+        return userRepository.save(user);
+    }
+
+    /**
      * 统计用户数量
      */
     public long countUsers() {

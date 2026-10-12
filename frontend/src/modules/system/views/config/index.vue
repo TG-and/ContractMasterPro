@@ -1,20 +1,20 @@
 <template>
   <div class="config-page">
     <div class="page-header">
-      <h1 class="page-title">系统配置</h1>
-      <p class="page-desc">管理系统全局配置和参数设置</p>
+      <h1 class="page-title">{{ $t('system.config.title') }}</h1>
+      <p class="page-desc">{{ $t('system.config.pageDesc') }}</p>
     </div>
 
     <el-tabs v-model="activeTab" type="border-card">
-      <el-tab-pane label="AI服务" name="ai">
+      <el-tab-pane :label="$t('system.config.tab.ai')" name="ai">
         <AIConfig />
       </el-tab-pane>
 
-      <el-tab-pane label="审批规则" name="approval">
+      <el-tab-pane :label="$t('system.config.tab.approval')" name="approval">
         <ApprovalConfig />
       </el-tab-pane>
 
-      <el-tab-pane label="文件存储" name="file">
+      <el-tab-pane :label="$t('system.config.tab.file')" name="file">
         <FileConfig />
       </el-tab-pane>
     </el-tabs>
@@ -23,10 +23,12 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AIConfig from './ai.vue'
 import ApprovalConfig from './approval.vue'
 import FileConfig from './file.vue'
 
+const { t } = useI18n()
 const activeTab = ref('ai')
 </script>
 

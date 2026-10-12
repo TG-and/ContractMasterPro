@@ -43,7 +43,7 @@
             <path d="M12 20h9"/>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
           </svg>
-          设计报表
+          {{ t('reports.dashboard.designReport') }}
         </button>
       </div>
     </div>
@@ -107,6 +107,24 @@
       </div>
     </div>
 
+    <!-- 按币种金额分布（不同币种不直接相加） -->
+    <div class="currency-section">
+      <div class="section-card">
+        <div class="card-header">
+          <h3>{{ t('reports.currencyBreakdown') }}</h3>
+          <span class="card-header-tip">{{ t('reports.currencyBreakdownTip') }}</span>
+        </div>
+        <div class="currency-grid" v-if="currencyStats.length">
+          <div class="currency-item" v-for="item in currencyStats" :key="item.currency">
+            <span class="currency-code">{{ item.currency }}</span>
+            <span class="currency-amount">{{ formatCurrencyAmount(item.totalAmount, item.currency) }}</span>
+            <span class="currency-count">{{ t('reports.contractCountShort', { count: item.count }) }}</span>
+          </div>
+        </div>
+        <el-empty v-else :description="t('reports.currencyNoData')" />
+      </div>
+    </div>
+
     <!-- 图表区域 -->
     <div class="charts-grid">
       <!-- 合同状态分布 - ECharts饼图 -->
@@ -158,7 +176,7 @@
         </div>
         <div class="efficiency-grid">
           <div class="efficiency-item">
-            <span class="efficiency-value">{{ efficiency.avgTime }}</span>
+            <span class="efficiency-value">{{ avgTimeText }}</span>
             <span class="efficiency-label">{{ t('reports.avgApprovalTime') }}</span>
           </div>
           <div class="efficiency-item">
@@ -185,6 +203,9 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElLoading } from 'element-plus'
 import VChart from 'vue-echarts'
+import request from '@/utils/request'
+import { formatCurrency } from '@/utils/format'
+import { useLocaleStore } from '@/stores/locale'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { PieChart, BarChart, LineChart } from 'echarts/charts'
@@ -207,8 +228,12 @@ use([
   GridComponent
 ])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
+const localeStore = useLocaleStore()
+
+// 按币种分组的金额统计（来自后端）
+const currencyStats = ref([])
 
 // 主色调
 const PRIMARY_COLOR = '#135bec'
@@ -243,14 +268,17 @@ const deptData = ref([])
 
 // 效率数据
 const efficiency = reactive({
-  avgTime: '0天',
+  avgDays: 0,
   todayApproved: 0,
   weekApproved: 0,
   approvalRate: 0
 })
 
-// 日期快捷选项
-const dateShortcuts = [
+// 平均审批时长（依赖 locale 重新计算）
+const avgTimeText = computed(() => t('reports.dashboard.days', { days: efficiency.avgDays }))
+
+// 日期快捷选项（依赖 locale 重新计算）
+const dateShortcuts = computed(() => [
   {
     text: t('reports.lastWeek'),
     value: () => {
@@ -278,7 +306,7 @@ const dateShortcuts = [
       return [start, end]
     }
   }
-]
+])
 
 // 获取查询参数
 function getQueryParams() {
@@ -323,7 +351,17 @@ async function fetchData() {
 
     // 更新统计数据
     stats.totalContracts = 156
-    stats.totalAmount = 280000000
+    // 金额按币种分组取自后端，默认展示用户默认币种，避免跨币种相加
+    try {
+      const groups = await request.get('/contracts/stats-by-currency')
+      currencyStats.value = Array.isArray(groups) ? groups : []
+    } catch (e) {
+      currencyStats.value = []
+    }
+    const defaultGroup = currencyStats.value.find(
+      (g) => g.currency === (localeStore.defaultCurrency || 'CNY')
+    )
+    stats.totalAmount = defaultGroup ? defaultGroup.totalAmount : 0
     stats.pendingApproval = 12
     stats.expiringSoon = 8
     stats.contractChange = 12
@@ -331,44 +369,44 @@ async function fetchData() {
 
     // 更新状态分布
     statusData.value = [
-      { name: t('reports.status.completed'), value: 89, color: '#22c55e' },
-      { name: t('reports.status.pending'), value: 23, color: '#f59e0b' },
-      { name: t('reports.status.reviewing'), value: 15, color: '#6366f1' },
-      { name: t('reports.status.draft'), value: 18, color: '#94a3b8' },
-      { name: t('reports.status.rejected'), value: 11, color: '#ef4444' }
+      { key: 'completed', value: 89, color: '#22c55e' },
+      { key: 'pending', value: 23, color: '#f59e0b' },
+      { key: 'reviewing', value: 15, color: '#6366f1' },
+      { key: 'draft', value: 18, color: '#94a3b8' },
+      { key: 'rejected', value: 11, color: '#ef4444' }
     ]
 
     // 更新类型分布
     typeData.value = [
-      { name: t('reports.type.purchase'), value: 45 },
-      { name: t('reports.type.service'), value: 52 },
-      { name: t('reports.type.rent'), value: 28 },
-      { name: t('reports.type.labor'), value: 20 },
-      { name: t('reports.type.other'), value: 11 }
+      { key: 'purchase', value: 45 },
+      { key: 'service', value: 52 },
+      { key: 'rent', value: 28 },
+      { key: 'labor', value: 20 },
+      { key: 'other', value: 11 }
     ]
 
     // 更新趋势数据
     trendData.value = [
-      { month: '8月', draft: 5, pending: 8, completed: 15 },
-      { month: '9月', draft: 3, pending: 12, completed: 18 },
-      { month: '10月', draft: 8, pending: 6, completed: 22 },
-      { month: '11月', draft: 4, pending: 10, completed: 20 },
-      { month: '12月', draft: 6, pending: 15, completed: 25 },
-      { month: '1月', draft: 3, pending: 9, completed: 28 },
-      { month: '2月', draft: 5, pending: 12, completed: 15 }
+      { monthKey: 'm8', draft: 5, pending: 8, completed: 15 },
+      { monthKey: 'm9', draft: 3, pending: 12, completed: 18 },
+      { monthKey: 'm10', draft: 8, pending: 6, completed: 22 },
+      { monthKey: 'm11', draft: 4, pending: 10, completed: 20 },
+      { monthKey: 'm12', draft: 6, pending: 15, completed: 25 },
+      { monthKey: 'm1', draft: 3, pending: 9, completed: 28 },
+      { monthKey: 'm2', draft: 5, pending: 12, completed: 15 }
     ]
 
     // 更新部门数据
     deptData.value = [
-      { name: t('dept.tech'), value: 45 },
-      { name: t('dept.legal'), value: 38 },
-      { name: t('dept.finance'), value: 32 },
-      { name: t('dept.hr'), value: 25 },
-      { name: t('dept.marketing'), value: 16 }
+      { key: 'tech', value: 45 },
+      { key: 'legal', value: 38 },
+      { key: 'finance', value: 32 },
+      { key: 'hr', value: 25 },
+      { key: 'marketing', value: 16 }
     ]
 
     // 更新效率数据
-    efficiency.avgTime = '2.5天'
+    efficiency.avgDays = 2.5
     efficiency.todayApproved = 8
     efficiency.weekApproved = 45
     efficiency.approvalRate = 87
@@ -381,15 +419,19 @@ async function fetchData() {
   }
 }
 
-// 格式化金额
+// 格式化金额（按当前语言 + 币种本地化）
 function formatAmount(amount) {
-  if (!amount) return '¥0'
-  if (amount >= 100000000) {
-    return `¥${(amount / 100000000).toFixed(1)}亿`
-  } else if (amount >= 10000) {
-    return `¥${(amount / 10000).toFixed(1)}万`
-  }
-  return `¥${amount.toLocaleString()}`
+  return new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency: localeStore.defaultCurrency || 'CNY',
+    notation: 'compact',
+    maximumFractionDigits: 1
+  }).format(amount || 0)
+}
+
+// 按币种分组金额（来自后端，不跨币种相加）
+function formatCurrencyAmount(amount, currency) {
+  return formatCurrency(amount || 0, currency, locale.value)
 }
 
 // 处理日期范围变化
@@ -472,7 +514,7 @@ const statusChartOption = computed(() => ({
       },
       data: statusData.value.map(item => ({
         value: item.value,
-        name: item.name,
+        name: t(`reports.status.${item.key}`),
         itemStyle: { color: item.color }
       }))
     }
@@ -512,7 +554,7 @@ const typeChartOption = computed(() => ({
   },
   yAxis: {
     type: 'category',
-    data: typeData.value.map(item => item.name),
+    data: typeData.value.map(item => t(`reports.type.${item.key}`)),
     axisLine: {
       lineStyle: {
         color: '#e2e8f0'
@@ -561,7 +603,7 @@ const trendChartOption = computed(() => ({
   xAxis: {
     type: 'category',
     boundaryGap: false,
-    data: trendData.value.map(item => item.month),
+    data: trendData.value.map(item => t(`reports.chart.months.${item.monthKey}`)),
     axisLine: {
       lineStyle: {
         color: '#e2e8f0'
@@ -690,7 +732,7 @@ const deptChartOption = computed(() => ({
   },
   yAxis: {
     type: 'category',
-    data: deptData.value.map(item => item.name),
+    data: deptData.value.map(item => t(`dept.${item.key}`)),
     axisLine: {
       lineStyle: {
         color: '#e2e8f0'
@@ -916,6 +958,53 @@ onMounted(() => {
   font-weight: 600;
   color: #1e293b;
   margin: 0;
+}
+
+.card-header-tip {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Currency breakdown */
+.currency-section {
+  margin-bottom: 24px;
+}
+
+.currency-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.currency-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.currency-code {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #64748b;
+}
+
+.currency-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.currency-count {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .chart-body {

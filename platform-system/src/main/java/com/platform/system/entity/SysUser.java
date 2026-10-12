@@ -61,6 +61,18 @@ public class SysUser {
     @Column(length = 500)
     private String avatar;
 
+    /** 语言偏好，如 zh-CN / en-US */
+    @Column(length = 10)
+    private String locale;
+
+    /** 时区偏好，如 Asia/Shanghai */
+    @Column(length = 50)
+    private String timezone;
+
+    /** 默认币种，ISO 4217 代码 */
+    @Column(name = "default_currency", length = 3)
+    private String defaultCurrency;
+
     private Integer status = 1;
 
     @Column(name = "created_at")

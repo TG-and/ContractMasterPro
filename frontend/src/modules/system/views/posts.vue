@@ -1,27 +1,27 @@
 <template>
   <div class="posts-container">
     <div class="page-header">
-      <h2 class="page-title">岗位管理</h2>
-      <el-button type="primary" @click="handleAdd">新增岗位</el-button>
+      <h2 class="page-title">{{ $t('system.posts.title') }}</h2>
+      <el-button type="primary" @click="handleAdd">{{ $t('system.posts.add') }}</el-button>
     </div>
 
     <el-table :data="postsList" stripe style="width: 100%">
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="name" label="岗位名称" />
-      <el-table-column prop="code" label="岗位编码" />
-      <el-table-column prop="sort" label="排序" width="100" />
-      <el-table-column prop="status" label="状态" width="100">
+      <el-table-column prop="name" :label="$t('system.posts.name')" />
+      <el-table-column prop="code" :label="$t('system.posts.code')" />
+      <el-table-column prop="sort" :label="$t('common.sort')" width="100" />
+      <el-table-column prop="status" :label="$t('common.status')" width="100">
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-            {{ row.status === 1 ? '启用' : '禁用' }}
+            {{ row.status === 1 ? $t('common.enabled') : $t('common.disabled') }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="remark" label="备注" />
-      <el-table-column label="操作" width="180">
+      <el-table-column prop="remark" :label="$t('common.remark')" />
+      <el-table-column :label="$t('common.actions')" width="180">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button link type="primary" @click="handleEdit(row)">{{ $t('common.edit') }}</el-button>
+          <el-button link type="danger" @click="handleDelete(row)">{{ $t('common.delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -40,7 +40,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
+const { t } = useI18n()
 
 const postsList = ref([])
 const currentPage = ref(1)
@@ -55,17 +58,17 @@ async function loadPosts() {
 }
 
 function handleAdd() {
-  ElMessage.info('新增岗位功能开发中')
+  ElMessage.info(t('system.posts.addDev'))
 }
 
 function handleEdit(row) {
-  ElMessage.info('编辑岗位功能开发中')
+  ElMessage.info(t('system.posts.editDev'))
 }
 
 async function handleDelete(row) {
   try {
-    await ElMessageBox.confirm('确认删除该岗位吗？', '提示', { type: 'warning' })
-    ElMessage.success('删除成功')
+    await ElMessageBox.confirm(t('system.posts.deleteConfirm'), t('common.tip'), { type: 'warning' })
+    ElMessage.success(t('common.deleteSuccess'))
     loadPosts()
   } catch {
     // 取消删除

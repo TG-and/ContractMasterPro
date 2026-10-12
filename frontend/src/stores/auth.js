@@ -62,7 +62,26 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('token', responseData.token)
     localStorage.setItem('userInfo', JSON.stringify(fullUserInfo))
 
+    // 应用用户的语言/时区/币种偏好
+    applyLocalePreferences(fullUserInfo)
+
     return res
+  }
+
+  /**
+   * 应用后端返回的本地化偏好（语言/时区/默认币种）。
+   * 延迟 import 以避免 store 之间循环依赖。
+   */
+  function applyLocalePreferences(info) {
+    if (!info || typeof info !== 'object') return
+    if (!info.locale && !info.timezone && !info.defaultCurrency) return
+    import('@/stores/locale').then(({ useLocaleStore }) => {
+      useLocaleStore().applyUserPreferences({
+        locale: info.locale,
+        timezone: info.timezone,
+        defaultCurrency: info.defaultCurrency
+      })
+    }).catch(() => { /* ignore */ })
   }
 
   /**
@@ -111,11 +130,15 @@ export const useAuthStore = defineStore('auth', () => {
         roleId: resData.roleId,
         dataScope: resData.dataScope || 1,
         dataDeptIds: resData.dataDeptIds || [],
+        locale: resData.locale || userInfo.value.locale,
+        timezone: resData.timezone || userInfo.value.timezone,
+        defaultCurrency: resData.defaultCurrency || userInfo.value.defaultCurrency,
         menus: menus,
         permissions: resData.permissions || []
       }
       userInfo.value = fullInfo
       localStorage.setItem('userInfo', JSON.stringify(fullInfo))
+      applyLocalePreferences(fullInfo)
     } catch (error) {
       console.warn('获取用户完整信息失败:', error)
     }

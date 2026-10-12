@@ -3,8 +3,8 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">审批中心</h1>
-        <p class="page-desc">处理合同审批流程</p>
+        <h1 class="page-title">{{ $t('approval.title') }}</h1>
+        <p class="page-desc">{{ $t('approval.desc') }}</p>
       </div>
     </div>
 
@@ -19,7 +19,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ todoCount }}</span>
-          <span class="stat-label">待审批</span>
+          <span class="stat-label">{{ $t('approval.pending') }}</span>
         </div>
       </div>
       <div class="stat-card today">
@@ -33,7 +33,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ todayCount }}</span>
-          <span class="stat-label">今日待办</span>
+          <span class="stat-label">{{ $t('approval.todayCount') }}</span>
         </div>
       </div>
       <div class="stat-card done">
@@ -45,7 +45,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ doneCount }}</span>
-          <span class="stat-label">已处理</span>
+          <span class="stat-label">{{ $t('approval.doneCount') }}</span>
         </div>
       </div>
     </div>
@@ -61,7 +61,7 @@
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12,6 12,12 16,14"/>
           </svg>
-          <span>待办任务</span>
+          <span>{{ $t('approval.todo') }}</span>
           <span class="tab-badge" v-if="todoCount > 0">{{ todoCount }}</span>
         </button>
         <button
@@ -72,7 +72,7 @@
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
             <polyline points="22,4 12,14.01 9,11.01"/>
           </svg>
-          <span>已办任务</span>
+          <span>{{ $t('approval.done') }}</span>
         </button>
       </div>
     </div>
@@ -115,14 +115,14 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20,6 9,17 4,12"/>
               </svg>
-              审批通过
+              {{ $t('approval.buttons.approve') }}
             </button>
             <button class="btn-reject" @click="handleReject(item)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"/>
                 <line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-              驳回
+              {{ $t('approval.reject') }}
             </button>
           </div>
           <div class="task-footer" v-else>
@@ -131,7 +131,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-              查看详情
+              {{ $t('approval.buttons.viewDetail') }}
             </button>
           </div>
         </div>
@@ -144,7 +144,7 @@
             <polyline points="22,4 12,14.01 9,11.01"/>
           </svg>
         </div>
-        <p>暂无{{ activeTab === 'todo' ? '待办' : '已办' }}任务</p>
+        <p>{{ activeTab === 'todo' ? $t('approval.empty.todo') : $t('approval.empty.done') }}</p>
       </div>
     </div>
 
@@ -165,7 +165,7 @@
     <!-- 审批处理对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="actionType === 'approve' ? '审批通过' : '审批驳回'"
+      :title="actionType === 'approve' ? $t('approval.dialogs.approveTitle') : $t('approval.dialogs.rejectTitle')"
       width="520px"
       destroy-on-close
       class="approval-dialog"
@@ -185,23 +185,23 @@
                 <line x1="9" y1="9" x2="15" y2="15"/>
               </svg>
             </div>
-            <div class="info-title">{{ currentRow.title || '合同审批' }}</div>
+            <div class="info-title">{{ currentRow.title || $t('approval.processTypes.contract') }}</div>
           </div>
           <div class="info-body">
             <div class="info-row">
-              <span class="info-label">合同编号</span>
+              <span class="info-label">{{ $t('approval.contractNo') }}</span>
               <span class="info-value">{{ currentRow.contractNo || '-' }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">合同类型</span>
+              <span class="info-label">{{ $t('approval.contractType') }}</span>
               <span class="info-value">{{ currentRow.type || '-' }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">合同金额</span>
+              <span class="info-label">{{ $t('approval.contractAmount') }}</span>
               <span class="info-value amount">{{ currentRow.amount ? '¥' + currentRow.amount.toLocaleString() : '-' }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">发起人</span>
+              <span class="info-label">{{ $t('approval.initiator') }}</span>
               <span class="info-value">{{ currentRow.initiatorName || '-' }}</span>
             </div>
           </div>
@@ -209,12 +209,12 @@
 
         <!-- 审批意见 -->
         <el-form :model="form" label-position="top" class="approval-form">
-          <el-form-item :label="actionType === 'approve' ? '审批意见（可选）' : '驳回原因（必填）'" :required="actionType !== 'approve'">
+          <el-form-item :label="actionType === 'approve' ? $t('approval.opinionOptional') : $t('approval.reasonRequired')" :required="actionType !== 'approve'">
             <el-input
               v-model="form.opinion"
               type="textarea"
               :rows="4"
-              :placeholder="actionType === 'approve' ? '请输入审批意见...' : '请输入驳回原因...'"
+              :placeholder="actionType === 'approve' ? $t('approval.opinionPlaceholder') : $t('approval.reasonPlaceholder')"
               :maxlength="500"
               show-word-limit
             />
@@ -223,7 +223,7 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false" class="cancel-btn">取消</el-button>
+          <el-button @click="dialogVisible = false" class="cancel-btn">{{ $t('approval.buttons.cancel') }}</el-button>
           <el-button :type="actionType === 'approve' ? 'primary' : 'danger'" @click="handleSubmit" class="submit-btn">
             <svg v-if="actionType === 'approve'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20,6 9,17 4,12"/>
@@ -232,7 +232,7 @@
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
-            {{ actionType === 'approve' ? '确认通过' : '确认驳回' }}
+            {{ actionType === 'approve' ? $t('approval.buttons.confirmApprove') : $t('approval.buttons.confirmReject') }}
           </el-button>
         </div>
       </template>
@@ -246,8 +246,10 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { getTodoList, getDoneList, getTodoCount, approve, reject } from '../api'
 import { getFlowableTasks } from '@/modules/workflow/api'
+import { useFormat } from '@/composables/useFormat'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const { formatDateTime: formatDateTimeTz } = useFormat()
 
 // 激活的标签页
 const activeTab = ref('todo')
@@ -416,21 +418,28 @@ function formatDate(date) {
   const diff = now - d
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
+  const time = formatDateTimeTz(d, { type: 'time' })
   if (days === 0) {
-    return '今天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return `${t('approval.today')} ${time}`
   } else if (days === 1) {
-    return '昨天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return `${t('approval.yesterday')} ${time}`
   } else if (days < 7) {
-    return `${days}天前`
+    return t('approval.daysAgo', { days })
   }
-  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
 }
 
 /**
  * 获取流程类型文本
  */
 function getProcessTypeText(type) {
-  return t(`approval.processTypes.${type}`) || t('approval.todo')
+  const keys = {
+    contract: 'approval.processTypes.contract',
+    purchase: 'approval.processTypes.purchase',
+    lease: 'approval.processTypes.lease',
+    contract_review: 'approval.processTypes.contract_review'
+  }
+  return keys[type] ? t(keys[type]) : t('approval.defaultProcessType')
 }
 
 // 页面加载时获取数据

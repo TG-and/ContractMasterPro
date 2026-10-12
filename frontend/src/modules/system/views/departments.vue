@@ -3,15 +3,15 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">部门管理</h1>
-        <p class="page-desc">管理公司组织架构和部门信息</p>
+        <h1 class="page-title">{{ $t('system.departments.title') }}</h1>
+        <p class="page-desc">{{ $t('system.departments.pageDesc') }}</p>
       </div>
       <button class="btn-add" @click="handleAdd">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        新增部门
+        {{ $t('system.departments.add') }}
       </button>
     </div>
 
@@ -19,7 +19,7 @@
     <div class="org-container">
       <div class="org-tree">
         <div class="tree-header">
-          <span class="tree-title">组织架构</span>
+          <span class="tree-title">{{ $t('system.departments.orgStructure') }}</span>
         </div>
         <div class="tree-content">
           <el-tree
@@ -33,22 +33,22 @@
               <div class="custom-tree-node">
                 <div class="node-info">
                   <span class="node-name">{{ data.name }}</span>
-                  <span class="node-count" v-if="data.userCount">{{ data.userCount }}人</span>
+                  <span class="node-count" v-if="data.userCount">{{ $t('system.departments.peopleCount', { count: data.userCount }) }}</span>
                 </div>
                 <div class="node-actions">
-                  <button class="btn-node" @click="handleAddChild(data)" title="添加子部门">
+                  <button class="btn-node" @click="handleAddChild(data)" :title="$t('system.departments.addChild')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="12" y1="5" x2="12" y2="19"/>
                       <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                   </button>
-                  <button class="btn-node" @click="handleEdit(data)" title="编辑">
+                  <button class="btn-node" @click="handleEdit(data)" :title="$t('common.edit')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                   </button>
-                  <button class="btn-node delete" @click="handleDelete(data)" title="删除">
+                  <button class="btn-node delete" @click="handleDelete(data)" :title="$t('common.delete')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <polyline points="3,6 5,6 21,6"/>
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -70,46 +70,46 @@
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
             </svg>
-            编辑
+            {{ $t('common.edit') }}
           </button>
         </div>
         <div class="detail-content">
           <div class="detail-item">
-            <span class="label">部门编码</span>
+            <span class="label">{{ $t('system.departments.code') }}</span>
             <span class="value">{{ selectedDept.code }}</span>
           </div>
           <div class="detail-item">
-            <span class="label">上级部门</span>
-            <span class="value">{{ selectedDept.parentName || '无' }}</span>
+            <span class="label">{{ $t('system.departments.parent') }}</span>
+            <span class="value">{{ selectedDept.parentName || $t('common.notSet') }}</span>
           </div>
           <div class="detail-item">
-            <span class="label">部门主管</span>
-            <span class="value">{{ selectedDept.leader || '未设置' }}</span>
+            <span class="label">{{ $t('system.departments.leader') }}</span>
+            <span class="value">{{ selectedDept.leader || $t('common.notSet') }}</span>
           </div>
           <div class="detail-item">
-            <span class="label">部门人数</span>
-            <span class="value">{{ selectedDept.userCount || 0 }}人</span>
+            <span class="label">{{ $t('system.departments.memberCount') }}</span>
+            <span class="value">{{ $t('system.departments.peopleCount', { count: selectedDept.userCount || 0 }) }}</span>
           </div>
           <div class="detail-item">
-            <span class="label">联系电话</span>
-            <span class="value">{{ selectedDept.phone || '未设置' }}</span>
+            <span class="label">{{ $t('system.departments.phone') }}</span>
+            <span class="value">{{ selectedDept.phone || $t('common.notSet') }}</span>
           </div>
           <div class="detail-item">
-            <span class="label">描述</span>
-            <span class="value">{{ selectedDept.description || '无' }}</span>
+            <span class="label">{{ $t('common.description') }}</span>
+            <span class="value">{{ selectedDept.description || $t('common.notSet') }}</span>
           </div>
         </div>
 
         <!-- 部门成员 -->
         <div class="members-section">
           <div class="section-header">
-            <h4>部门成员</h4>
+            <h4>{{ $t('system.departments.members') }}</h4>
             <button class="btn-add-member" @click="handleAddMember">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              添加成员
+              {{ $t('system.departments.addMember') }}
             </button>
           </div>
           <div class="member-list">
@@ -141,42 +141,42 @@
             <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
         </div>
-        <p>选择部门查看详情</p>
+        <p>{{ $t('system.departments.selectHint') }}</p>
       </div>
     </div>
 
     <!-- 编辑对话框 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑部门' : '新增部门'" width="500px" destroy-on-close>
+    <el-dialog v-model="dialogVisible" :title="isEdit ? $t('system.departments.edit') : $t('system.departments.add')" width="500px" destroy-on-close>
       <el-form :model="form" label-width="100px">
-        <el-form-item label="部门名称" required>
-          <el-input v-model="form.name" placeholder="请输入部门名称" />
+        <el-form-item :label="$t('system.departments.name')" required>
+          <el-input v-model="form.name" :placeholder="$t('system.departments.namePlaceholder')" />
         </el-form-item>
-        <el-form-item label="部门编码" required>
-          <el-input v-model="form.code" placeholder="请输入部门编码" :disabled="isEdit" />
+        <el-form-item :label="$t('system.departments.code')" required>
+          <el-input v-model="form.code" :placeholder="$t('system.departments.codePlaceholder')" :disabled="isEdit" />
         </el-form-item>
-        <el-form-item label="上级部门">
+        <el-form-item :label="$t('system.departments.parent')">
           <el-tree-select
             v-model="form.parentId"
             :data="treeData"
             :props="{ label: 'name', value: 'id', children: 'children' }"
-            placeholder="请选择上级部门"
+            :placeholder="$t('system.departments.parentPlaceholder')"
             check-strictly
             clearable
           />
         </el-form-item>
-        <el-form-item label="部门主管">
-          <el-input v-model="form.leader" placeholder="请输入部门主管" />
+        <el-form-item :label="$t('system.departments.leader')">
+          <el-input v-model="form.leader" :placeholder="$t('system.departments.leaderPlaceholder')" />
         </el-form-item>
-        <el-form-item label="联系电话">
-          <el-input v-model="form.phone" placeholder="请输入联系电话" />
+        <el-form-item :label="$t('system.departments.phone')">
+          <el-input v-model="form.phone" :placeholder="$t('system.departments.phonePlaceholder')" />
         </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="form.description" type="textarea" :rows="3" placeholder="请输入描述" />
+        <el-form-item :label="$t('common.description')">
+          <el-input v-model="form.description" type="textarea" :rows="3" :placeholder="$t('system.departments.descriptionPlaceholder')" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit">{{ $t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -377,18 +377,18 @@ function handleEdit(data) {
 // 删除部门
 async function handleDelete(data) {
   if (data.children && data.children.length > 0) {
-    ElMessage.warning('请先删除子部门')
+    ElMessage.warning(t('system.departments.deleteChildrenFirst'))
     return
   }
   try {
-    await ElMessageBox.confirm(`确定删除部门"${data.name}"吗？此操作不可恢复。`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(t('system.departments.deleteConfirm', { name: data.name }), t('common.confirmDelete'), { type: 'warning' })
     await deleteDepartment(data.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     fetchData()
   } catch (error) {
     if (error !== 'cancel') {
       // Mock删除成功
-      ElMessage.success('删除成功')
+      ElMessage.success(t('common.deleteSuccess'))
     }
   }
 }
@@ -396,23 +396,23 @@ async function handleDelete(data) {
 // 提交表单
 async function handleSubmit() {
   if (!form.name || !form.code) {
-    ElMessage.warning('请填写部门名称和编码')
+    ElMessage.warning(t('system.departments.nameCodeRequired'))
     return
   }
 
   try {
     if (isEdit.value) {
       await updateDepartment(form.id, form)
-      ElMessage.success('修改成功')
+      ElMessage.success(t('common.updateSuccess'))
     } else {
       await createDepartment(form)
-      ElMessage.success('添加成功')
+      ElMessage.success(t('common.addSuccess'))
     }
     dialogVisible.value = false
     fetchData()
   } catch (error) {
     // Mock操作成功
-    ElMessage.success(isEdit.value ? '修改成功' : '添加成功')
+    ElMessage.success(isEdit.value ? t('common.updateSuccess') : t('common.addSuccess'))
     dialogVisible.value = false
     fetchData()
   }
@@ -421,15 +421,15 @@ async function handleSubmit() {
 // 添加成员
 function handleAddMember() {
   if (!selectedDept.value) {
-    ElMessage.warning('请先选择部门')
+    ElMessage.warning(t('system.departments.selectDeptFirst'))
     return
   }
-  ElMessage.info('添加成员功能开发中')
+  ElMessage.info(t('system.departments.addMemberDev'))
 }
 
 // 移除成员
 function handleRemoveMember(member) {
-  ElMessage.success(`已移除成员 ${member.name}`)
+  ElMessage.success(t('system.departments.memberRemoved', { name: member.name }))
 }
 
 onMounted(() => {

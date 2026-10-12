@@ -7,13 +7,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
-          返回
+          {{ t('common.back') }}
         </button>
-        <h1 class="page-title">{{ isEdit ? '编辑模板' : '创建模板' }}</h1>
+        <h1 class="page-title">{{ isEdit ? t('template.editTitle') : t('template.createNew') }}</h1>
       </div>
       <div class="header-actions">
-        <button class="btn-secondary" @click="handleSaveDraft">保存草稿</button>
-        <button class="btn-primary" @click="handleSubmit">保存并发布</button>
+        <button class="btn-secondary" @click="handleSaveDraft">{{ t('template.form.saveDraft') }}</button>
+        <button class="btn-primary" @click="handleSubmit">{{ t('template.form.savePublish') }}</button>
       </div>
     </div>
 
@@ -23,37 +23,37 @@
       <div class="form-main">
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">基本信息</h2>
+            <h2 class="card-title">{{ t('template.form.basicInfo') }}</h2>
           </div>
           <div class="form-content">
             <div class="form-group">
-              <label class="form-label">模板名称 <span class="required">*</span></label>
+              <label class="form-label">{{ t('template.form.name') }} <span class="required">*</span></label>
               <input
                 v-model="formData.name"
                 type="text"
                 class="form-input"
-                placeholder="请输入模板名称"
+                :placeholder="t('template.form.namePlaceholder')"
               />
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">模板分类 <span class="required">*</span></label>
+                <label class="form-label">{{ t('template.form.category') }} <span class="required">*</span></label>
                 <select v-model="formData.category" class="form-select">
-                  <option value="">请选择分类</option>
-                  <option value="采购合同">采购合同</option>
-                  <option value="服务合同">服务合同</option>
-                  <option value="租赁合同">租赁合同</option>
-                  <option value="劳动合同">劳动合同</option>
-                  <option value="其他合同">其他合同</option>
+                  <option value="">{{ t('template.form.categoryPlaceholder') }}</option>
+                  <option value="采购合同">{{ t('template.categories.purchase') }}</option>
+                  <option value="服务合同">{{ t('template.categories.service') }}</option>
+                  <option value="租赁合同">{{ t('template.categories.rental') }}</option>
+                  <option value="劳动合同">{{ t('template.categories.labor') }}</option>
+                  <option value="其他合同">{{ t('template.categories.other') }}</option>
                 </select>
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">模板描述</label>
+              <label class="form-label">{{ t('template.form.description') }}</label>
               <textarea
                 v-model="formData.description"
                 class="form-textarea"
-                placeholder="请输入模板描述"
+                :placeholder="t('template.form.descriptionPlaceholder')"
                 rows="3"
               ></textarea>
             </div>
@@ -63,9 +63,9 @@
         <!-- 模板内容 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">模板内容</h2>
+            <h2 class="card-title">{{ t('template.form.content') }}</h2>
             <div class="header-tip">
-              <span>使用 &#123;&#123;变量名&#125;&#125; 格式定义变量</span>
+              <span>{{ t('template.form.contentTip') }}</span>
             </div>
           </div>
           <div class="form-content">
@@ -73,18 +73,7 @@
               <textarea
                 v-model="formData.content"
                 class="form-textarea editor"
-                placeholder="请输入模板内容...
-示例：
-&#123;&#123;project_name&#125;&#125;软件项目开发合同
-
-甲方（委托方）：&#123;&#123;party_a&#125;&#125;
-乙方（受托方）：&#123;&#123;party_b&#125;&#125;
-
-一、项目内容
-本合同标的为甲方委托乙方进行&#123;&#123;project_name&#125;&#125;的开发工作...
-
-二、合同金额
-本合同总金额为人民币&#123;&#123;amount&#125;&#125;元整..."
+                :placeholder="t('template.form.contentExample')"
                 rows="20"
               ></textarea>
             </div>
@@ -94,23 +83,23 @@
         <!-- 模板变量 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">模板变量定义</h2>
+            <h2 class="card-title">{{ t('template.form.variables') }}</h2>
             <button class="btn-add-var" @click="addVariable">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              添加变量
+              {{ t('template.form.addVariable') }}
             </button>
           </div>
           <div class="form-content">
             <div class="variable-table">
               <div class="table-header">
-                <span class="col-name">变量名</span>
-                <span class="col-label">显示名称</span>
-                <span class="col-type">类型</span>
-                <span class="col-default">默认值</span>
-                <span class="col-action">操作</span>
+                <span class="col-name">{{ t('template.form.varName') }}</span>
+                <span class="col-label">{{ t('template.form.varLabel') }}</span>
+                <span class="col-type">{{ t('template.form.varType') }}</span>
+                <span class="col-default">{{ t('template.form.varDefault') }}</span>
+                <span class="col-action">{{ t('template.form.varAction') }}</span>
               </div>
               <div class="table-body">
                 <div class="table-row" v-for="(variable, index) in formData.variables" :key="index">
@@ -118,25 +107,25 @@
                     v-model="variable.name"
                     type="text"
                     class="form-input col-name"
-                    placeholder="如：&#123;&#123;party_a&#125;&#125;"
+                    :placeholder="t('template.form.varNamePlaceholder')"
                   />
                   <input
                     v-model="variable.label"
                     type="text"
                     class="form-input col-label"
-                    placeholder="如：甲方名称"
+                    :placeholder="t('template.form.varLabelPlaceholder')"
                   />
                   <select v-model="variable.type" class="form-select col-type">
-                    <option value="text">文本</option>
-                    <option value="number">数字</option>
-                    <option value="date">日期</option>
-                    <option value="amount">金额</option>
+                    <option value="text">{{ t('template.form.varTypes.text') }}</option>
+                    <option value="number">{{ t('template.form.varTypes.number') }}</option>
+                    <option value="date">{{ t('template.form.varTypes.date') }}</option>
+                    <option value="amount">{{ t('template.form.varTypes.amount') }}</option>
                   </select>
                   <input
                     v-model="variable.default"
                     type="text"
                     class="form-input col-default"
-                    placeholder="默认值（可选）"
+                    :placeholder="t('template.form.varDefaultPlaceholder')"
                   />
                   <button class="btn-remove" @click="removeVariable(index)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -146,8 +135,8 @@
                   </button>
                 </div>
                 <div v-if="formData.variables.length === 0" class="empty-vars">
-                  <p>暂未定义变量</p>
-                  <span>点击"添加变量"或直接在内容中使用 &#123;&#123;变量名&#125;&#125; 格式</span>
+                  <p>{{ t('template.form.noVariables') }}</p>
+                  <span>{{ t('template.form.noVariablesTip') }}</span>
                 </div>
               </div>
             </div>
@@ -159,7 +148,7 @@
       <div class="form-side">
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">模板附件</h2>
+            <h2 class="card-title">{{ t('template.form.attachment') }}</h2>
           </div>
           <div class="form-content">
             <div class="upload-area" @click="triggerUpload" @dragover.prevent @drop.prevent="handleDrop">
@@ -176,8 +165,8 @@
                   <polyline points="17,8 12,3 7,8"/>
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
-                <p>点击或拖拽上传Word文件</p>
-                <span>支持 .docx, .doc 格式</span>
+                <p>{{ t('template.form.uploadPlaceholder') }}</p>
+                <span>{{ t('template.form.uploadFormat') }}</span>
               </div>
               <div v-else class="file-preview">
                 <div class="file-icon">
@@ -198,28 +187,28 @@
                 </button>
               </div>
             </div>
-            <p class="upload-tip">上传Word模板文件，方便用户下载使用</p>
+            <p class="upload-tip">{{ t('template.form.attachmentTip') }}</p>
           </div>
         </div>
 
         <!-- 发布设置 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">发布设置</h2>
+            <h2 class="card-title">{{ t('template.form.publishSettings') }}</h2>
           </div>
           <div class="form-content">
             <div class="form-group">
-              <label class="form-label">模板状态</label>
+              <label class="form-label">{{ t('template.form.status') }}</label>
               <div class="status-options">
                 <label class="radio-label">
                   <input type="radio" v-model="formData.status" value="draft" />
                   <span class="radio-custom"></span>
-                  草稿
+                  {{ t('template.form.draft') }}
                 </label>
                 <label class="radio-label">
                   <input type="radio" v-model="formData.status" value="published" />
                   <span class="radio-custom"></span>
-                  已发布
+                  {{ t('template.form.published') }}
                 </label>
               </div>
             </div>
@@ -233,8 +222,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 
@@ -252,25 +243,25 @@ const formData = ref({
   status: 'draft'
 })
 
-// 模拟编辑时的数据
-const mockEditData = {
+// 模拟编辑时的数据（依赖 locale 重新计算）
+const mockEditData = computed(() => ({
   id: 1,
-  name: '软件开发服务合同',
+  name: t('template.samples.edit.name'),
   category: '服务合同',
-  description: '适用于软件开发项目的服务合同模板',
-  content: '{{project_name}}软件项目开发合同\n\n甲方（委托方）：{{party_a}}\n乙方（受托方）：{{party_b}}\n\n一、项目内容\n本合同标的为甲方委托乙方进行{{project_name}}的开发工作。',
+  description: t('template.samples.edit.description'),
+  content: t('template.samples.edit.content'),
   variables: [
-    { name: '{{project_name}}', label: '项目名称', type: 'text', default: '' },
-    { name: '{{party_a}}', label: '甲方名称', type: 'text', default: '' },
-    { name: '{{party_b}}', label: '乙方名称', type: 'text', default: '' },
-    { name: '{{amount}}', label: '合同金额', type: 'amount', default: '0' }
+    { name: '{{project_name}}', label: t('template.samples.varLabels.projectName'), type: 'text', default: '' },
+    { name: '{{party_a}}', label: t('template.samples.varLabels.partyA'), type: 'text', default: '' },
+    { name: '{{party_b}}', label: t('template.samples.varLabels.partyB'), type: 'text', default: '' },
+    { name: '{{amount}}', label: t('template.samples.varLabels.amount'), type: 'amount', default: '0' }
   ]
-}
+}))
 
 function fetchTemplate() {
   if (isEdit.value) {
     // 模拟获取模板数据
-    formData.value = { ...mockEditData }
+    formData.value = { ...mockEditData.value }
   }
 }
 
@@ -286,7 +277,7 @@ function handleFileChange(event) {
   const file = event.target.files[0]
   if (file) {
     formData.value.file = file
-    ElMessage.success('文件上传成功')
+    ElMessage.success(t('template.messages.fileUploadSuccess'))
   }
 }
 
@@ -294,9 +285,9 @@ function handleDrop(event) {
   const file = event.dataTransfer.files[0]
   if (file && (file.name.endsWith('.docx') || file.name.endsWith('.doc'))) {
     formData.value.file = file
-    ElMessage.success('文件上传成功')
+    ElMessage.success(t('template.messages.fileUploadSuccess'))
   } else {
-    ElMessage.warning('请上传Word文件')
+    ElMessage.warning(t('template.messages.invalidFile'))
   }
 }
 
@@ -325,28 +316,28 @@ function removeVariable(index) {
 
 function handleSaveDraft() {
   if (!formData.value.name) {
-    ElMessage.warning('请输入模板名称')
+    ElMessage.warning(t('template.messages.nameRequired'))
     return
   }
   if (!formData.value.category) {
-    ElMessage.warning('请选择模板分类')
+    ElMessage.warning(t('template.messages.categoryRequired'))
     return
   }
   formData.value.status = 'draft'
-  ElMessage.success('草稿保存成功')
+  ElMessage.success(t('template.messages.saveDraft'))
 }
 
 function handleSubmit() {
   if (!formData.value.name) {
-    ElMessage.warning('请输入模板名称')
+    ElMessage.warning(t('template.messages.nameRequired'))
     return
   }
   if (!formData.value.category) {
-    ElMessage.warning('请选择模板分类')
+    ElMessage.warning(t('template.messages.categoryRequired'))
     return
   }
   formData.value.status = 'published'
-  ElMessage.success('模板保存并发布成功')
+  ElMessage.success(t('template.messages.publishSuccess'))
   router.push('/templates')
 }
 

@@ -1,0 +1,153 @@
+
+.approval-center[data-v-a9acabf5] {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* 页面头部 */
+.page-header[data-v-a9acabf5] {
+  margin-bottom: 24px;
+}
+.page-title[data-v-a9acabf5] {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+.page-desc[data-v-a9acabf5] {
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* 统计卡片 */
+.stats-cards[data-v-a9acabf5] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.stat-card[data-v-a9acabf5] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+}
+.stat-icon[data-v-a9acabf5] {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.stat-card.pending .stat-icon[data-v-a9acabf5] {
+  background: #e0efff;
+  color: #135bec;
+}
+.stat-card.approved .stat-icon[data-v-a9acabf5] {
+  background: #dcfce7;
+  color: #22c55e;
+}
+.stat-card.rejected .stat-icon[data-v-a9acabf5] {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.stat-card.transferred .stat-icon[data-v-a9acabf5] {
+  background: #e0efff;
+  color: #135bec;
+}
+.stat-info[data-v-a9acabf5] {
+  display: flex;
+  flex-direction: column;
+}
+.stat-value[data-v-a9acabf5] {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.2;
+}
+.stat-label[data-v-a9acabf5] {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* 标签页 */
+.approval-tabs[data-v-a9acabf5] {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+}
+.approval-tabs[data-v-a9acabf5] .el-tabs__header {
+  margin-bottom: 20px;
+}
+.approval-tabs[data-v-a9acabf5] .el-tabs__item {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* 表格工具栏 */
+.table-toolbar[data-v-a9acabf5] {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+/* 表格 */
+.approval-table[data-v-a9acabf5] {
+  width: 100%;
+}
+.transferred-to[data-v-a9acabf5] {
+  color: #135bec;
+  font-weight: 500;
+}
+
+/* 分页 */
+.pagination-wrapper[data-v-a9acabf5] {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* 审批弹窗 */
+.approval-content[data-v-a9acabf5] {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.info-title[data-v-a9acabf5] {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 12px 0;
+}
+.dialog-footer[data-v-a9acabf5] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+.stats-cards[data-v-a9acabf5] {
+    grid-template-columns: repeat(2, 1fr);
+}
+.table-toolbar[data-v-a9acabf5] {
+    flex-direction: column;
+    gap: 12px;
+}
+.table-toolbar .el-input[data-v-a9acabf5] {
+    width: 100% !important;
+    margin-left: 0 !important;
+}
+.table-toolbar .el-select[data-v-a9acabf5] {
+    width: 100% !important;
+    margin-left: 0 !important;
+}
+}

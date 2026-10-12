@@ -16,7 +16,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
               </svg>
-              {{ templateData.category }}
+              {{ categoryLabel(templateData.category) }}
             </span>
             <span class="meta-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -26,7 +26,7 @@
               {{ t('template.detail.updatedAt') }} {{ templateData.updatedAt }}
             </span>
             <span class="meta-item status" :class="templateData.status">
-              {{ t(`template.form.${templateData.status}`) }}
+              {{ statusLabel(templateData.status) }}
             </span>
           </div>
         </div>
@@ -199,7 +199,7 @@
             <div class="variable-item" v-for="variable in templateData.variables" :key="variable.name">
               <span class="var-name">{{ variable.name }}</span>
               <span class="var-label">{{ variable.label }}</span>
-              <span class="var-type">{{ t(`template.form.varTypes.${variable.type}`) }}</span>
+              <span class="var-type">{{ varTypeLabel(variable.type) }}</span>
             </div>
             <div v-if="!templateData.variables || templateData.variables.length === 0" class="no-variable">
               <p>{{ t('template.detail.noVariables') }}</p>
@@ -232,7 +232,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -260,31 +260,53 @@ const templateData = ref({
   logs: []
 })
 
-// 模拟数据
-const mockTemplate = {
+// 模拟数据（依赖 locale 重新计算）
+const mockTemplate = computed(() => ({
   id: 1,
-  name: '软件开发服务合同',
+  name: t('template.samples.detail.name'),
   category: '服务合同',
-  description: '适用于软件开发项目的服务合同模板，包含项目范围、交付物、付款方式等条款',
-  content: `<h3>第一章 项目范围</h3><p>本合同标的为甲方委托乙方进行软件系统开发，具体内容包括：需求分析、系统设计、编码实现、测试及部署等工作。</p><h3>第二章 合同金额</h3><p>本合同总金额为人民币 <strong>{{amount}}</strong> 元整（大写：<strong>{{amount_chinese}}</strong>）。</p><h3>第三章 付款方式</h3><p>甲方分三期向乙方支付合同款项：</p><p>1. 合同签订后5个工作日内，支付合同金额的30%作为预付款；</p><p>2. 系统上线并通过验收后5个工作日内，支付合同金额的50%；</p><p>3. 质保期满后5个工作日内，支付剩余20%。</p><h3>第四章 双方权利义务</h3><p><strong>甲方权利义务：</strong></p><p>1. 按时支付合同款项；</p><p>2. 配合乙方完成需求确认和验收工作；</p><p>3. 提供必要的项目协调人员。</p><p><strong>乙方权利义务：</strong></p><p>1. 按照合同约定完成软件开发工作；</p><p>2. 保证软件质量符合行业标准；</p><p>3. 提供必要的技术文档和培训。</p>`,
-  fileName: '软件开发服务合同模板.docx',
+  description: t('template.samples.detail.description'),
+  content: t('template.samples.detail.content'),
+  fileName: t('template.samples.detail.fileName'),
   fileSize: '256 KB',
   updatedAt: '2024-02-15',
   status: 'published',
   variables: [
-    { name: '{{project_name}}', label: '项目名称', type: 'text', default: 'XX系统' },
-    { name: '{{party_a}}', label: '甲方名称', type: 'text', default: '' },
-    { name: '{{party_b}}', label: '乙方名称', type: 'text', default: '' },
-    { name: '{{amount}}', label: '合同金额', type: 'amount', default: '0' },
-    { name: '{{amount_chinese}}', label: '金额大写', type: 'text', default: '' },
-    { name: '{{start_date}}', label: '开始日期', type: 'date', default: '' },
-    { name: '{{end_date}}', label: '结束日期', type: 'date', default: '' }
+    { name: '{{project_name}}', label: t('template.samples.varLabels.projectName'), type: 'text', default: t('template.samples.defaults.projectName') },
+    { name: '{{party_a}}', label: t('template.samples.varLabels.partyA'), type: 'text', default: '' },
+    { name: '{{party_b}}', label: t('template.samples.varLabels.partyB'), type: 'text', default: '' },
+    { name: '{{amount}}', label: t('template.samples.varLabels.amount'), type: 'amount', default: '0' },
+    { name: '{{amount_chinese}}', label: t('template.samples.varLabels.amountChinese'), type: 'text', default: '' },
+    { name: '{{start_date}}', label: t('template.samples.varLabels.startDate'), type: 'date', default: '' },
+    { name: '{{end_date}}', label: t('template.samples.varLabels.endDate'), type: 'date', default: '' }
   ],
   logs: [
-    { id: 1, action: '创建模板', time: '2024-01-10 10:30', user: '法务部 张三' },
-    { id: 2, action: '上传附件', time: '2024-01-10 10:35', user: '法务部 张三' },
-    { id: 3, action: '更新内容', time: '2024-02-15 14:20', user: '法务部 李四' }
+    { id: 1, action: t('template.samples.detail.logCreate'), time: '2024-01-10 10:30', user: t('template.samples.detail.logUserZhang') },
+    { id: 2, action: t('template.samples.detail.logUpload'), time: '2024-01-10 10:35', user: t('template.samples.detail.logUserZhang') },
+    { id: 3, action: t('template.samples.detail.logUpdate'), time: '2024-02-15 14:20', user: t('template.samples.detail.logUserLi') }
   ]
+}))
+
+// 分类/状态/变量类型枚举 → i18n key 映射（后端枚举值保持中文）
+const categoryKeyMap = {
+  '采购合同': 'purchase',
+  '服务合同': 'service',
+  '租赁合同': 'rental',
+  '劳动合同': 'labor',
+  '其他合同': 'other'
+}
+
+function categoryLabel(category) {
+  const key = categoryKeyMap[category]
+  return key ? t(`template.categories.${key}`) : category
+}
+
+function statusLabel(status) {
+  return status === 'draft' || status === 'published' ? t(`template.form.${status}`) : status
+}
+
+function varTypeLabel(type) {
+  return ['text', 'number', 'date', 'amount'].includes(type) ? t(`template.form.varTypes.${type}`) : type
 }
 
 // 初始化预览值
@@ -325,7 +347,7 @@ async function fetchTemplate() {
       templateData.value = res
     } catch (error) {
       // 使用模拟数据
-      templateData.value = { ...mockTemplate, id: parseInt(id) }
+      templateData.value = { ...mockTemplate.value, id: parseInt(id) }
     }
     initPreviewValues()
   }

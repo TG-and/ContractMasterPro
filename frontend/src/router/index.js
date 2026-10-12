@@ -31,7 +31,7 @@ const routes = [
         path: 'profile',
         name: 'Profile',
         component: () => import('@/modules/profile/views/index.vue'),
-        meta: { title: '个人中心' }
+        meta: { title: 'menu.profile' }
       },
       // 消息通知
       {
@@ -146,13 +146,13 @@ const routes = [
         path: 'reports/designer',
         name: 'ReportDesigner',
         component: () => import('@/modules/report/views/designer.vue'),
-        meta: { title: '报表设计' }
+        meta: { title: 'menu.reportDesigner' }
       },
       {
         path: 'reports/designer/:id',
         name: 'ReportDesignerEdit',
         component: () => import('@/modules/report/views/designer.vue'),
-        meta: { title: '编辑报表' }
+        meta: { title: 'menu.reportDesigner' }
       },
 
       // ==================== 系统管理 ====================
@@ -188,7 +188,7 @@ const routes = [
         path: 'system/permissions',
         name: 'SystemPermissions',
         component: () => import('@/modules/system/views/permissions.vue'),
-        meta: { title: '权限管理', permission: 'system:permission' }
+        meta: { title: 'menu.permissions', permission: 'system:permission' }
       },
       {
         path: 'system/logs',
@@ -206,7 +206,7 @@ const routes = [
         path: 'system/posts',
         name: 'SystemPosts',
         component: () => import('@/modules/system/views/posts.vue'),
-        meta: { title: '岗位管理', permission: 'system:post' }
+        meta: { title: 'menu.posts', permission: 'system:post' }
       },
 
       // ==================== 流程管理 ====================
@@ -236,7 +236,7 @@ const routes = [
         path: 'workflow/business-flow',
         name: 'WorkflowBusinessFlow',
         component: () => import('@/modules/workflow/views/business-flow.vue'),
-        meta: { title: '业务流程配置' }
+        meta: { title: 'menu.workflowBusinessFlow' }
       },
 
       // ==================== 平台管理 ====================
@@ -248,13 +248,13 @@ const routes = [
         path: 'platform/dict',
         name: 'PlatformDict',
         component: () => import('@/modules/platform/views/dict-manager.vue'),
-        meta: { title: '数据字典' }
+        meta: { title: 'menu.dict' }
       },
       {
         path: 'platform/form-designer',
         name: 'PlatformFormDesigner',
         component: () => import('@/modules/platform/views/form-designer.vue'),
-        meta: { title: '表单设计器' }
+        meta: { title: 'menu.formDesigner' }
       }
     ]
   }

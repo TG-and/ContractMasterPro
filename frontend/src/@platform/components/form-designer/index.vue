@@ -1,17 +1,17 @@
 <template>
   <div class="form-designer">
     <div class="designer-header">
-      <el-input v-model="formConfig.name" placeholder="表单名称" style="width: 200px" />
-      <el-input v-model="formConfig.code" placeholder="表单编码" style="width: 150px" />
+      <el-input v-model="formConfig.name" :placeholder="$t('platform.designer.formName')" style="width: 200px" />
+      <el-input v-model="formConfig.code" :placeholder="$t('platform.designer.formCode')" style="width: 150px" />
       <div class="header-actions">
-        <el-button @click="handlePreview">预览</el-button>
-        <el-button type="primary" @click="handleSave">保存</el-button>
+        <el-button @click="handlePreview">{{ $t('common.preview') }}</el-button>
+        <el-button type="primary" @click="handleSave">{{ $t('common.save') }}</el-button>
       </div>
     </div>
     <div class="designer-body">
       <!-- 左侧：字段选择面板 -->
       <div class="palette-panel">
-        <div class="panel-title">字段组件</div>
+        <div class="panel-title">{{ $t('platform.designer.fieldComponents') }}</div>
         <draggable
           :list="fieldTypes"
           :group="{ name: 'fields', pull: 'clone', put: false }"
@@ -23,7 +23,7 @@
           <template #item="{ element }">
             <div class="field-type-item">
               <el-icon><component :is="element.icon" /></el-icon>
-              <span>{{ element.label }}</span>
+              <span>{{ fieldTypeLabel(element.type) }}</span>
             </div>
           </template>
         </draggable>
@@ -31,7 +31,7 @@
 
       <!-- 中间：表单画布 -->
       <div class="canvas-panel">
-        <div class="panel-title">表单设计</div>
+        <div class="panel-title">{{ $t('platform.designer.formDesign') }}</div>
         <draggable
           v-model="formConfig.fields"
           :group="{ name: 'fields', pull: true, put: true }"
@@ -71,64 +71,64 @@
           </template>
         </draggable>
         <div v-if="formConfig.fields.length === 0" class="empty-canvas">
-          <el-empty description="从左侧拖拽字段到此处" :image-size="60" />
+          <el-empty :description="$t('platform.designer.emptyCanvas')" :image-size="60" />
         </div>
       </div>
 
       <!-- 右侧：字段配置面板 -->
       <div class="config-panel">
-        <div class="panel-title">字段属性</div>
+        <div class="panel-title">{{ $t('platform.designer.fieldProperties') }}</div>
         <template v-if="selectedField">
           <el-form label-width="80px" size="small">
-            <el-form-item label="字段标识">
+            <el-form-item :label="$t('platform.designer.fieldKey')">
               <el-input v-model="selectedField.field" @change="updateField" />
             </el-form-item>
-            <el-form-item label="字段名称">
+            <el-form-item :label="$t('platform.designer.fieldName')">
               <el-input v-model="selectedField.label" @change="updateField" />
             </el-form-item>
-            <el-form-item label="字段类型">
+            <el-form-item :label="$t('platform.designer.fieldType')">
               <el-select v-model="selectedField.type" @change="updateField">
-                <el-option label="单行文本" value="input" />
-                <el-option label="多行文本" value="textarea" />
-                <el-option label="数字" value="number" />
-                <el-option label="下拉选择" value="select" />
-                <el-option label="单选按钮" value="radio" />
-                <el-option label="复选框" value="checkbox" />
-                <el-option label="日期" value="date" />
-                <el-option label="日期时间" value="datetime" />
-                <el-option label="金额" value="currency" />
-                <el-option label="开关" value="switch" />
+                <el-option :label="$t('platform.fieldType.input')" value="input" />
+                <el-option :label="$t('platform.fieldType.textarea')" value="textarea" />
+                <el-option :label="$t('platform.fieldType.number')" value="number" />
+                <el-option :label="$t('platform.fieldType.select')" value="select" />
+                <el-option :label="$t('platform.fieldType.radio')" value="radio" />
+                <el-option :label="$t('platform.fieldType.checkbox')" value="checkbox" />
+                <el-option :label="$t('platform.fieldType.date')" value="date" />
+                <el-option :label="$t('platform.fieldType.datetime')" value="datetime" />
+                <el-option :label="$t('platform.fieldType.currency')" value="currency" />
+                <el-option :label="$t('platform.fieldType.switch')" value="switch" />
               </el-select>
             </el-form-item>
-            <el-form-item label="占位提示">
+            <el-form-item :label="$t('platform.designer.placeholderHint')">
               <el-input v-model="selectedField.placeholder" @change="updateField" />
             </el-form-item>
-            <el-form-item label="必填">
+            <el-form-item :label="$t('common.required')">
               <el-switch v-model="selectedField.required" @change="updateField" />
             </el-form-item>
-            <el-form-item label="默认值">
+            <el-form-item :label="$t('platform.designer.defaultValue')">
               <el-input v-model="selectedField.defaultValue" @change="updateField" />
             </el-form-item>
-            <el-form-item label="选项数据" v-if="selectedField.type === 'select' || selectedField.type === 'radio' || selectedField.type === 'checkbox'">
+            <el-form-item :label="$t('platform.designer.optionData')" v-if="selectedField.type === 'select' || selectedField.type === 'radio' || selectedField.type === 'checkbox'">
               <el-input
                 v-model="selectedField.options"
                 type="textarea"
                 :rows="3"
-                placeholder="格式: label1,value1&#10;label2,value2"
+                :placeholder="$t('platform.designer.optionsFormat')"
                 @change="updateField"
               />
             </el-form-item>
           </el-form>
         </template>
-        <el-empty v-else description="选择字段进行配置" :image-size="60" />
+        <el-empty v-else :description="$t('platform.designer.selectFieldToConfigure')" :image-size="60" />
       </div>
     </div>
 
     <!-- 预览弹窗 -->
-    <el-dialog v-model="previewVisible" title="表单预览" width="600px">
+    <el-dialog v-model="previewVisible" :title="$t('platform.designer.formPreview')" width="600px">
       <generate-form v-if="previewVisible" :schema="formConfig" />
       <template #footer>
-        <el-button @click="previewVisible = false">关闭</el-button>
+        <el-button @click="previewVisible = false">{{ $t('common.close') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -136,22 +136,29 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import draggable from 'vuedraggable'
 import { Rank, Delete, CopyDocument } from '@element-plus/icons-vue'
 
+const { t } = useI18n()
+
+function fieldTypeLabel(type) {
+  return t(`platform.fieldType.${type}`)
+}
+
 // 字段类型定义
 const fieldTypes = [
-  { type: 'input', label: '单行文本', icon: 'Edit' },
-  { type: 'textarea', label: '多行文本', icon: 'Document' },
-  { type: 'number', label: '数字', icon: 'Coin' },
-  { type: 'select', label: '下拉选择', icon: 'ArrowDown' },
-  { type: 'radio', label: '单选', icon: 'Odometer' },
-  { type: 'checkbox', label: '多选', icon: 'Checked' },
-  { type: 'date', label: '日期', icon: 'Calendar' },
-  { type: 'datetime', label: '日期时间', icon: 'Clock' },
-  { type: 'currency', label: '金额', icon: 'Money' },
-  { type: 'switch', label: '开关', icon: 'Open' }
+  { type: 'input', icon: 'Edit' },
+  { type: 'textarea', icon: 'Document' },
+  { type: 'number', icon: 'Coin' },
+  { type: 'select', icon: 'ArrowDown' },
+  { type: 'radio', icon: 'Odometer' },
+  { type: 'checkbox', icon: 'Checked' },
+  { type: 'date', icon: 'Calendar' },
+  { type: 'datetime', icon: 'Clock' },
+  { type: 'currency', icon: 'Money' },
+  { type: 'switch', icon: 'Open' }
 ]
 
 // 表单配置
@@ -177,7 +184,7 @@ function cloneField(original) {
     ...original,
     id: `field_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     field: `${original.type}_${formConfig.fields.length + 1}`,
-    label: original.label,
+    label: fieldTypeLabel(original.type),
     placeholder: '',
     required: false,
     defaultValue: '',
@@ -201,7 +208,7 @@ function copyField(field) {
     ...field,
     id: `field_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     field: `${field.field}_copy`,
-    label: `${field.label} (副本)`
+    label: `${field.label}${t('platform.designer.copySuffix')}`
   }
   const index = formConfig.fields.findIndex(f => f.id === field.id)
   formConfig.fields.splice(index + 1, 0, newField)
@@ -229,7 +236,7 @@ function onFieldChange(evt) {
 // 预览
 function handlePreview() {
   if (formConfig.fields.length === 0) {
-    ElMessage.warning('请先添加字段')
+    ElMessage.warning(t('platform.designer.noFields'))
     return
   }
   previewVisible.value = true
@@ -238,15 +245,15 @@ function handlePreview() {
 // 保存
 async function handleSave() {
   if (!formConfig.name) {
-    ElMessage.warning('请输入表单名称')
+    ElMessage.warning(t('platform.designer.formNameRequired'))
     return
   }
   if (formConfig.fields.length === 0) {
-    ElMessage.warning('请添加至少一个字段')
+    ElMessage.warning(t('platform.designer.atLeastOneField'))
     return
   }
   console.log('Save form config:', JSON.stringify(formConfig, null, 2))
-  ElMessage.success('表单配置已保存到控制台')
+  ElMessage.success(t('platform.designer.savedToConsole'))
   // TODO: 调用API保存
 }
 </script>

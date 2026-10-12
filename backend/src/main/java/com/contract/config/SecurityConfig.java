@@ -60,6 +60,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                 "/api/contracts/type-distribution",
                 "/api/contracts/expiring",
                 "/api/contracts/amount-stats",
+                "/api/contracts/stats-by-currency",
                 "/api/contracts/monthly-stats",
                 "/api/contracts/status-type-stats",
                 "/api/contracts/amount-range-distribution",
@@ -80,7 +81,7 @@ public class SecurityConfig implements WebMvcConfigurer {
             response.getWriter().write(objectMapper.writeValueAsString(
                 java.util.Map.of(
                     "success", false,
-                    "message", "未提供认证令牌或令牌无效",
+                    "message", com.platform.common.i18n.MessageSourceHolder.get("error.unauthorized"),
                     "code", "UNAUTHORIZED"
                 )
             ));
@@ -110,6 +111,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/api/contracts/type-distribution").permitAll()
                 .requestMatchers("/api/contracts/expiring").permitAll()
                 .requestMatchers("/api/contracts/amount-stats").permitAll()
+                .requestMatchers("/api/contracts/stats-by-currency").permitAll()
                 .requestMatchers("/api/contracts/monthly-stats").permitAll()
                 .requestMatchers("/api/contracts/status-type-stats").permitAll()
                 .requestMatchers("/api/contracts/amount-range-distribution").permitAll()

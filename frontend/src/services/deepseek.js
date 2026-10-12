@@ -3,6 +3,10 @@
  * 用于调用DeepSeek大模型进行AI分析
  */
 import axios from 'axios'
+import i18n from '@/i18n'
+
+// 本地化翻译（服务层错误消息随当前语言）
+const tr = (key, params) => i18n.global.t(key, params)
 
 // DeepSeek API 配置
 const DEEPSEEK_CONFIG = {
@@ -214,7 +218,7 @@ export async function readPdfFile(file) {
     return fullText
   } catch (error) {
     console.error('PDF解析失败:', error)
-    throw new Error('PDF文件解析失败: ' + error.message)
+      throw new Error(tr('ai.errors.pdfFailed', { message: error.message }))
   }
 }
 
@@ -230,7 +234,7 @@ export async function callDeepSeek(text, prompt) {
   const apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY
 
   if (!apiKey) {
-    throw new Error('请配置 DeepSeek API Key (环境变量: VITE_DEEPSEEK_API_KEY)')
+    throw new Error(tr('ai.errors.deepseekApiKey'))
   }
 
   console.log('API Key 存在:', !!apiKey)
@@ -288,20 +292,20 @@ ${text}`
     }
 
     if (response.data?.error) {
-      throw new Error(`API错误: ${response.data.error.message}`)
+      throw new Error(tr('ai.errors.apiError', { message: response.data.error.message }))
     }
 
-    throw new Error('API返回格式异常')
+    throw new Error(tr('ai.errors.invalidResponse'))
   } catch (error) {
     console.error('DeepSeek API调用失败:', error.response?.data || error.message)
 
     if (error.response?.data?.error?.message) {
-      throw new Error(`API错误: ${error.response.data.error.message}`)
+      throw new Error(tr('ai.errors.apiError', { message: error.response.data.error.message }))
     }
     if (error.code === 'ECONNABORTED') {
-      throw new Error('API请求超时，请检查网络连接')
+      throw new Error(tr('ai.errors.timeout'))
     }
-    throw new Error(error.message || 'API调用失败')
+    throw new Error(error.message || tr('ai.errors.callFailed'))
   }
 }
 
@@ -349,12 +353,12 @@ export async function reviewContractWithAI({ text, file, contractType, focusPoin
     } else if (fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
       contractText = await readWordFile(file)
     } else {
-      throw new Error('不支持的文件格式')
+      throw new Error(tr('ai.errors.unsupportedFormat'))
     }
   }
 
   if (!contractText || contractText.trim().length === 0) {
-    throw new Error('合同内容不能为空')
+    throw new Error(tr('ai.errors.emptyContent'))
   }
 
   console.log('合同文本长度:', contractText.length)

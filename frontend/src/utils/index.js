@@ -1,6 +1,7 @@
 /**
  * 工具函数集合
  */
+import { formatCurrency } from './format'
 
 /**
  * 格式化日期
@@ -31,14 +32,15 @@ export function formatDate(date, format = 'YYYY-MM-DD') {
 }
 
 /**
- * 格式化金额
+ * 格式化金额（按币种 + 语言本地化）
  * @param {number} amount - 金额
- * @param {string} currency - 货币符号
+ * @param {string} currency - ISO 4217 币种代码，如 CNY / USD
+ * @param {string} locale - 语言标识
  * @returns {string}
  */
-export function formatAmount(amount, currency = '¥') {
+export function formatAmount(amount, currency = 'CNY', locale = 'zh-CN') {
   if (amount === null || amount === undefined) return '-'
-  return `${currency}${Number(amount).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return formatCurrency(amount, currency, locale)
 }
 
 /**

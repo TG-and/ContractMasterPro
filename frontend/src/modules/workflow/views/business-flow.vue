@@ -1,73 +1,73 @@
 <template>
   <div class="business-flow-config">
     <div class="page-header">
-      <h2>业务流程配置</h2>
+      <h2>{{ $t('workflow.businessFlow.title') }}</h2>
       <div class="header-actions">
         <el-button @click="handleInitDefault" :loading="initializing">
           <el-icon><Setting /></el-icon>
-          初始化常用业务
+          {{ $t('workflow.businessFlow.initDefault') }}
         </el-button>
         <el-button type="primary" @click="handleAdd">
           <el-icon><Plus /></el-icon>
-          新增业务
+          {{ $t('workflow.businessFlow.addBusiness') }}
         </el-button>
       </div>
     </div>
 
     <!-- 说明卡片 -->
     <el-alert
-      title="业务流程配置说明"
+      :title="$t('workflow.businessFlow.alertTitle')"
       type="info"
       :closable="false"
       show-icon
       style="margin-bottom: 16px"
     >
       <template #default>
-        在此配置系统中各业务类型对应的审批流程。当业务触发审批时，系统将根据此配置自动选择对应的流程模板。
+        {{ $t('workflow.businessFlow.alertDesc') }}
       </template>
     </el-alert>
 
     <!-- 业务-流程映射表格 -->
     <el-table :data="businessList" v-loading="loading" stripe>
-      <el-table-column prop="businessKey" label="业务标识" min-width="150">
+      <el-table-column prop="businessKey" :label="$t('workflow.businessFlow.businessKey')" min-width="150">
         <template #default="{ row }">
           <el-tag type="info">{{ row.businessKey }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="businessName" label="业务名称" min-width="150" />
-      <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-      <el-table-column label="关联流程" min-width="200">
+      <el-table-column prop="businessName" :label="$t('workflow.businessFlow.businessName')" min-width="150" />
+      <el-table-column prop="description" :label="$t('workflow.messages.description')" min-width="200" show-overflow-tooltip />
+      <el-table-column :label="$t('workflow.businessFlow.relatedProcess')" min-width="200">
         <template #default="{ row }">
           <el-tag v-if="row.processDefinitionName" type="success">
             {{ row.processDefinitionName }}
           </el-tag>
-          <el-tag v-else type="danger">未配置</el-tag>
+          <el-tag v-else type="danger"> {{ $t('workflow.messages.notConfigured') }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="流程版本" width="100">
+      <el-table-column :label="$t('workflow.businessFlow.processVersion')" width="100">
         <template #default="{ row }">
           <span v-if="row.processDefinitionVersion">V{{ row.processDefinitionVersion }}</span>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="状态" width="80">
+      <el-table-column :label="$t('workflow.messages.status')" width="80">
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-            {{ row.status === 1 ? '启用' : '禁用' }}
+            {{ row.status === 1 ? $t('workflow.messages.enabled') : $t('workflow.messages.disabled') }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180" fixed="right">
+      <el-table-column :label="$t('workflow.messages.actions')" width="180" fixed="right">
         <template #default="{ row }">
-          <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
+          <el-button type="primary" link @click="handleEdit(row)"> {{ $t('workflow.messages.edit') }}</el-button>
           <el-button
             :type="row.status === 1 ? 'warning' : 'success'"
             link
             @click="handleToggleStatus(row)"
           >
-            {{ row.status === 1 ? '禁用' : '启用' }}
+            {{ row.status === 1 ? $t('workflow.businessFlow.disable') : $t('workflow.businessFlow.enable') }}
           </el-button>
-          <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+          <el-button type="danger" link @click="handleDelete(row)"> {{ $t('workflow.messages.delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -75,24 +75,24 @@
     <!-- 新增/编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑业务配置' : '新增业务配置'"
+      :title="isEdit ? $t('workflow.businessFlow.editTitle') : $t('workflow.businessFlow.addTitle')"
       width="600px"
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="业务标识" prop="businessKey">
-          <el-input v-model="form.businessKey" placeholder="如: contract_approval" :disabled="isEdit" />
-          <div class="form-tip">唯一标识，用于代码中调用</div>
+        <el-form-item :label="$t('workflow.businessFlow.businessKey')" prop="businessKey">
+          <el-input v-model="form.businessKey" :placeholder="$t('workflow.businessFlow.businessKeyPlaceholder')" :disabled="isEdit" />
+          <div class="form-tip">{{ $t('workflow.businessFlow.businessKeyTip') }}</div>
         </el-form-item>
-        <el-form-item label="业务名称" prop="businessName">
-          <el-input v-model="form.businessName" placeholder="如: 合同审批" />
+        <el-form-item :label="$t('workflow.businessFlow.businessName')" prop="businessName">
+          <el-input v-model="form.businessName" :placeholder="$t('workflow.businessFlow.businessNamePlaceholder')" />
         </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input v-model="form.description" type="textarea" :rows="2" placeholder="业务描述" />
+        <el-form-item :label="$t('workflow.messages.description')" prop="description">
+          <el-input v-model="form.description" type="textarea" :rows="2" :placeholder="$t('workflow.businessFlow.descriptionPlaceholder')" />
         </el-form-item>
-        <el-form-item label="关联流程" prop="processDefinitionId">
+        <el-form-item :label="$t('workflow.businessFlow.relatedProcess')" prop="processDefinitionId">
           <el-select
             v-model="form.processDefinitionId"
-            placeholder="请选择流程"
+            :placeholder="$t('workflow.businessFlow.selectProcess')"
             filterable
             style="width: 100%"
             @focus="loadProcessDefinitions"
@@ -107,21 +107,21 @@
               <span style="color: #999; font-size: 12px; margin-left: 10px">V{{ proc.version }}</span>
             </el-option>
           </el-select>
-          <div class="form-tip">选择该业务对应的审批流程</div>
+          <div class="form-tip">{{ $t('workflow.businessFlow.selectProcessTip') }}</div>
         </el-form-item>
-        <el-form-item label="流程变量" prop="processVariables">
+        <el-form-item :label="$t('workflow.businessFlow.processVariables')" prop="processVariables">
           <el-input
             v-model="form.processVariables"
             type="textarea"
             :rows="3"
-            placeholder='{"key": "value"} (可选)'
+            :placeholder="$t('workflow.businessFlow.processVariablesPlaceholder')"
           />
-          <div class="form-tip">流程启动时的默认变量，JSON格式</div>
+          <div class="form-tip">{{ $t('workflow.businessFlow.processVariablesTip') }}</div>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">确定</el-button>
+        <el-button @click="dialogVisible = false"> {{ $t('workflow.messages.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="submitting"> {{ $t('workflow.messages.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -129,9 +129,12 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Setting } from '@element-plus/icons-vue'
 import { getBusinessFlowList, saveBusinessFlow, deleteBusinessFlow, toggleBusinessFlowStatus, getProcessDefinitions } from '../api/index'
+
+const { t } = useI18n()
 
 const businessList = ref([])
 const loading = ref(false)
@@ -144,15 +147,15 @@ const formRef = ref(null)
 
 // 常用业务类型定义
 const defaultBusinessTypes = [
-  { businessKey: 'contract_approval', businessName: '合同审批', description: '合同签订前的审批流程' },
-  { businessKey: 'contract_template_approval', businessName: '合同模板审批', description: '合同模板的审批流程' },
-  { businessKey: 'purchase_approval', businessName: '采购审批', description: '采购申请的审批流程' },
-  { businessKey: 'payment_approval', businessName: '付款审批', description: '付款申请的审批流程' },
-  { businessKey: 'expense_approval', businessName: '费用报销审批', description: '费用报销的审批流程' },
-  { businessKey: 'leave_approval', businessName: '请假审批', description: '员工请假申请的审批流程' },
-  { businessKey: 'overtime_approval', businessName: '加班审批', description: '员工加班申请的审批流程' },
-  { businessKey: 'contract_renewal_approval', businessName: '合同续签审批', description: '合同到期续签的审批流程' },
-  { businessKey: 'contract_termination_approval', businessName: '合同终止审批', description: '合同提前终止的审批流程' }
+  { businessKey: 'contract_approval', businessName: t('workflow.businessFlow.defaultTypes.contractApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractApproval.description') },
+  { businessKey: 'contract_template_approval', businessName: t('workflow.businessFlow.defaultTypes.contractTemplateApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractTemplateApproval.description') },
+  { businessKey: 'purchase_approval', businessName: t('workflow.businessFlow.defaultTypes.purchaseApproval.name'), description: t('workflow.businessFlow.defaultTypes.purchaseApproval.description') },
+  { businessKey: 'payment_approval', businessName: t('workflow.businessFlow.defaultTypes.paymentApproval.name'), description: t('workflow.businessFlow.defaultTypes.paymentApproval.description') },
+  { businessKey: 'expense_approval', businessName: t('workflow.businessFlow.defaultTypes.expenseApproval.name'), description: t('workflow.businessFlow.defaultTypes.expenseApproval.description') },
+  { businessKey: 'leave_approval', businessName: t('workflow.businessFlow.defaultTypes.leaveApproval.name'), description: t('workflow.businessFlow.defaultTypes.leaveApproval.description') },
+  { businessKey: 'overtime_approval', businessName: t('workflow.businessFlow.defaultTypes.overtimeApproval.name'), description: t('workflow.businessFlow.defaultTypes.overtimeApproval.description') },
+  { businessKey: 'contract_renewal_approval', businessName: t('workflow.businessFlow.defaultTypes.contractRenewalApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractRenewalApproval.description') },
+  { businessKey: 'contract_termination_approval', businessName: t('workflow.businessFlow.defaultTypes.contractTerminationApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractTerminationApproval.description') }
 ]
 
 const form = reactive({
@@ -167,14 +170,14 @@ const form = reactive({
 
 const rules = {
   businessKey: [
-    { required: true, message: '请输入业务标识', trigger: 'blur' },
-    { pattern: /^[a-z_][a-z0-9_]*$/, message: '只能包含小写字母、数字、下划线', trigger: 'blur' }
+    { required: true, message: t('workflow.businessFlow.businessKeyRequired'), trigger: 'blur' },
+    { pattern: /^[a-z_][a-z0-9_]*$/, message: t('workflow.businessFlow.businessKeyPattern'), trigger: 'blur' }
   ],
   businessName: [
-    { required: true, message: '请输入业务名称', trigger: 'blur' }
+    { required: true, message: t('workflow.businessFlow.businessNameRequired'), trigger: 'blur' }
   ],
   processDefinitionId: [
-    { required: true, message: '请选择关联流程', trigger: 'change' }
+    { required: true, message: t('workflow.businessFlow.processRequired'), trigger: 'change' }
   ]
 }
 
@@ -208,9 +211,9 @@ const loadProcessDefinitions = async () => {
 const handleInitDefault = async () => {
   try {
     await ElMessageBox.confirm(
-      '将自动创建系统中常用的业务类型配置（已存在的不影响）。是否继续？',
-      '初始化确认',
-      { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
+      t('workflow.businessFlow.initConfirm'),
+      t('workflow.businessFlow.initConfirmTitle'),
+      { confirmButtonText: t('workflow.messages.confirm'), cancelButtonText: t('workflow.messages.cancel'), type: 'info' }
     )
 
     initializing.value = true
@@ -235,7 +238,7 @@ const handleInitDefault = async () => {
     }
 
     await loadBusinessList()
-    ElMessage.success(`已添加 ${addedCount} 个业务类型配置`)
+    ElMessage.success(t('workflow.businessFlow.initSuccess', { count: addedCount }))
   } catch (error) {
     if (error !== 'cancel') {
       console.error('初始化失败:', error)
@@ -292,12 +295,12 @@ const handleSubmit = async () => {
     }
 
     await saveBusinessFlow(form.id, data)
-    ElMessage.success(isEdit.value ? '保存成功' : '添加成功')
+    ElMessage.success(isEdit.value ? t('workflow.messages.saveSuccess') : t('workflow.messages.addSuccess'))
     dialogVisible.value = false
     loadBusinessList()
   } catch (error) {
     console.error('保存失败:', error)
-    ElMessage.error('保存失败')
+    ElMessage.error(t('workflow.messages.saveFailed'))
   } finally {
     submitting.value = false
   }
@@ -305,15 +308,19 @@ const handleSubmit = async () => {
 
 // 切换状态
 const handleToggleStatus = async (row) => {
-  const action = row.status === 1 ? '禁用' : '启用'
+  const disabling = row.status === 1
   try {
-    await ElMessageBox.confirm(`确定要${action}该业务配置吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await toggleBusinessFlowStatus(row.id, row.status === 1 ? 0 : 1)
-    ElMessage.success(`${action}成功`)
+    await ElMessageBox.confirm(
+      disabling ? t('workflow.businessFlow.disableConfirm') : t('workflow.businessFlow.enableConfirm'),
+      t('workflow.messages.prompt'),
+      {
+        confirmButtonText: t('workflow.messages.confirm'),
+        cancelButtonText: t('workflow.messages.cancel'),
+        type: 'warning'
+      }
+    )
+    await toggleBusinessFlowStatus(row.id, disabling ? 0 : 1)
+    ElMessage.success(disabling ? t('workflow.businessFlow.disableSuccess') : t('workflow.businessFlow.enableSuccess'))
     loadBusinessList()
   } catch (error) {
     if (error !== 'cancel') {
@@ -325,13 +332,13 @@ const handleToggleStatus = async (row) => {
 // 删除
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除该业务配置吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('workflow.businessFlow.deleteConfirm'), t('workflow.messages.prompt'), {
+      confirmButtonText: t('workflow.messages.confirm'),
+      cancelButtonText: t('workflow.messages.cancel'),
       type: 'warning'
     })
     await deleteBusinessFlow(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('workflow.messages.deleteSuccess'))
     loadBusinessList()
   } catch (error) {
     if (error !== 'cancel') {

@@ -27,12 +27,12 @@
               </svg>
             </div>
             <div class="logo-text-wrapper">
-              <span class="logo-text">企业合同管理系统</span>
+              <span class="logo-text">{{ t('auth.brandName') }}</span>
               <span class="logo-tagline">Enterprise Contract Management</span>
             </div>
           </div>
 
-          <h1 class="brand-title">智能合同管理平台</h1>
+          <h1 class="brand-title">{{ t('auth.brandTitle') }}</h1>
           <p class="brand-desc">AI-Powered Contract Lifecycle Management</p>
 
           <!-- 特性列表 -->
@@ -43,7 +43,7 @@
                   <polyline points="20,6 9,17 4,12"/>
                 </svg>
               </div>
-              <span>全生命周期合同管理</span>
+              <span>{{ t('auth.featureLifecycle') }}</span>
             </div>
             <div class="feature-item">
               <div class="feature-check">
@@ -51,7 +51,7 @@
                   <polyline points="20,6 9,17 4,12"/>
                 </svg>
               </div>
-              <span>灵活自定义审批流程</span>
+              <span>{{ t('auth.featureApproval') }}</span>
             </div>
             <div class="feature-item">
               <div class="feature-check">
@@ -59,7 +59,7 @@
                   <polyline points="20,6 9,17 4,12"/>
                 </svg>
               </div>
-              <span>AI智能风险分析</span>
+              <span>{{ t('auth.featureAiRisk') }}</span>
             </div>
             <div class="feature-item">
               <div class="feature-check">
@@ -67,7 +67,7 @@
                   <polyline points="20,6 9,17 4,12"/>
                 </svg>
               </div>
-              <span>企业级数据安全保障</span>
+              <span>{{ t('auth.featureSecurity') }}</span>
             </div>
           </div>
         </div>
@@ -77,18 +77,18 @@
       <div class="login-section">
         <div class="login-card">
           <div class="login-header">
-            <h2>欢迎回来</h2>
-            <p>请登录您的账号继续</p>
+            <h2>{{ t('auth.welcomeBack') }}</h2>
+            <p>{{ t('auth.loginSubtitle') }}</p>
           </div>
 
           <form @submit.prevent="handleLogin" class="login-form">
             <div class="form-group">
-              <label>用户名</label>
+              <label>{{ t('auth.username') }}</label>
               <div class="input-wrapper">
                 <input
                   v-model="form.username"
                   type="text"
-                  placeholder="请输入用户名"
+                  :placeholder="t('auth.usernamePlaceholder')"
                   class="form-input"
                   autocomplete="username"
                 />
@@ -96,12 +96,12 @@
             </div>
 
             <div class="form-group">
-              <label>密码</label>
+              <label>{{ t('auth.password') }}</label>
               <div class="input-wrapper">
                 <input
                   v-model="form.password"
                   type="password"
-                  placeholder="请输入密码"
+                  :placeholder="t('auth.passwordPlaceholder')"
                   class="form-input"
                   autocomplete="current-password"
                 />
@@ -109,18 +109,18 @@
             </div>
 
             <div class="form-group" v-if="showCaptcha">
-              <label>验证码</label>
+              <label>{{ t('auth.captcha') }}</label>
               <div class="captcha-wrapper">
                 <input
                   v-model="form.captcha"
                   type="text"
-                  placeholder="请输入验证码"
+                  :placeholder="t('auth.captchaPlaceholder')"
                   class="form-input captcha-input"
                   maxlength="4"
                 />
-                <div class="captcha-image" @click="refreshCaptcha" title="点击刷新验证码">
-                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" />
-                  <span v-else class="captcha-loading">加载中...</span>
+                <div class="captcha-image" @click="refreshCaptcha" :title="t('auth.captchaRefresh')">
+                  <img v-if="captchaImage" :src="captchaImage" :alt="t('auth.captchaAlt')" />
+                  <span v-else class="captcha-loading">{{ t('common.loading') }}</span>
                 </div>
               </div>
             </div>
@@ -129,18 +129,18 @@
               <label class="checkbox-wrapper">
                 <input type="checkbox" v-model="rememberMe" />
                 <span class="checkbox-box"></span>
-                <span class="checkbox-label">记住我</span>
+                <span class="checkbox-label">{{ t('auth.rememberMe') }}</span>
               </label>
-              <a href="#" class="forgot-link">忘记密码？</a>
+              <a href="#" class="forgot-link">{{ t('auth.forgotPassword') }}</a>
             </div>
 
             <button type="submit" class="login-btn" :disabled="loading">
-              <span v-if="!loading">登 录</span>
-              <span v-else class="loading-text">登录中...</span>
+              <span v-if="!loading">{{ t('auth.loginButton') }}</span>
+              <span v-else class="loading-text">{{ t('auth.loggingIn') }}</span>
             </button>
 
             <button type="button" class="demo-btn" :disabled="demoLoading" @click="handleDemoLogin">
-              {{ demoLoading ? '演示登录中...' : '快速预览体验' }}
+              {{ demoLoading ? t('auth.demoLoggingIn') : t('auth.demoLogin') }}
             </button>
           </form>
 
@@ -164,21 +164,23 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { useLocaleStore } from '@/stores/locale'
 import { getCaptcha } from '@/api/auth'
 
 const router = useRouter()
-const { locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
+const localeStore = useLocaleStore()
 
 const loading = ref(false)
 const demoLoading = ref(false)
 const rememberMe = ref(false)
-const currentLocale = ref(locale.value)
+const currentLocale = computed(() => localeStore.locale)
 
 // 验证码相关
 const showCaptcha = ref(false)
@@ -217,23 +219,23 @@ async function refreshCaptcha() {
 let loginFailedCount = 0
 async function handleLogin() {
   if (!form.username || !form.password) {
-    ElMessage.warning('请输入用户名和密码')
+    ElMessage.warning(t('auth.usernamePasswordRequired'))
     return
   }
 
   // 如果需要验证码但没有输入
   if (showCaptcha.value && !form.captcha) {
-    ElMessage.warning('请输入验证码')
+    ElMessage.warning(t('auth.captchaRequired'))
     return
   }
 
   loading.value = true
   try {
     await authStore.login(form.username, form.password)
-    ElMessage.success('登录成功')
+    ElMessage.success(t('auth.loginSuccess'))
     router.push('/')
   } catch (error) {
-    ElMessage.error(error.message || '登录失败')
+    ElMessage.error(error.message || t('auth.loginFailed'))
     // 登录失败后尝试显示验证码
     loginFailedCount++
     if (loginFailedCount >= 3) {
@@ -252,19 +254,17 @@ async function handleDemoLogin() {
   demoLoading.value = true
   try {
     await authStore.login('demo', 'demo123')
-    ElMessage.success('已进入演示模式')
+    ElMessage.success(t('auth.demoSuccess'))
     router.push('/')
   } catch (error) {
-    ElMessage.error(error.message || '演示账号登录失败，请稍后重试')
+    ElMessage.error(error.message || t('auth.demoFailed'))
   } finally {
     demoLoading.value = false
   }
 }
 
 function switchLang(lang) {
-  currentLocale.value = lang
-  locale.value = lang
-  localStorage.setItem('locale', lang)
+  localeStore.setLocale(lang)
 }
 </script>
 

@@ -3,7 +3,7 @@
     <!-- Loading overlay -->
     <div v-if="loading" class="loading-overlay">
       <div class="loading-spinner"></div>
-      <span>加载中...</span>
+      <span>{{ t('contract.messages.loading') }}</span>
     </div>
 
     <!-- 页面头部 -->
@@ -13,17 +13,17 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
-          返回
+          {{ t('contract.actions.back') }}
         </button>
-        <h1 class="page-title">{{ isEdit ? '编辑合同' : '创建合同' }}</h1>
-        <span v-if="templateName" class="template-badge">来自模板: {{ templateName }}</span>
+        <h1 class="page-title">{{ isEdit ? t('contract.form.editTitle') : t('contract.form.createTitle') }}</h1>
+        <span v-if="templateName" class="template-badge">{{ t('contract.form.fromTemplate', { name: templateName }) }}</span>
       </div>
       <div class="header-actions">
         <button class="btn-secondary" @click="handleSaveDraft" :disabled="submitting">
-          {{ submitting ? '保存中...' : '保存草稿' }}
+          {{ submitting ? t('contract.form.savingDraft') : t('contract.actions.saveDraft') }}
         </button>
         <button class="btn-primary" @click="handleSubmit" :disabled="submitting">
-          {{ submitting ? '提交中...' : '提交审批' }}
+          {{ submitting ? t('contract.form.submitting') : t('contract.actions.submit') }}
         </button>
       </div>
     </div>
@@ -35,7 +35,7 @@
         <!-- 基本信息 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">基本信息</h2>
+            <h2 class="card-title">{{ t('contract.form.basicInfo') }}</h2>
           </div>
           <div class="form-content">
             <!-- 合同编号生成组件 -->
@@ -43,59 +43,59 @@
               <ContractNoGenerator v-model="formData.contractNo" />
             </div>
             <div class="form-group">
-              <label class="form-label">合同标题 <span class="required">*</span></label>
+              <label class="form-label">{{ t('contract.title') }} <span class="required">*</span></label>
               <input
                 v-model="formData.title"
                 type="text"
                 class="form-input"
-                placeholder="请输入合同标题"
+                :placeholder="t('contract.form.titlePlaceholder')"
               />
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">合同类型 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.type') }} <span class="required">*</span></label>
                 <select v-model="formData.type" class="form-select">
-                  <option value="">请选择类型</option>
-                  <option value="采购合同">采购合同</option>
-                  <option value="服务合同">服务合同</option>
-                  <option value="租赁合同">租赁合同</option>
-                  <option value="劳动合同">劳动合同</option>
-                  <option value="其他合同">其他合同</option>
+                  <option value="">{{ t('contract.form.selectType') }}</option>
+                  <option value="采购合同">{{ t('contract.types.purchase') }}</option>
+                  <option value="服务合同">{{ t('contract.types.service') }}</option>
+                  <option value="租赁合同">{{ t('contract.types.lease') }}</option>
+                  <option value="劳动合同">{{ t('contract.types.labor') }}</option>
+                  <option value="其他合同">{{ t('contract.types.other') }}</option>
                 </select>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">甲方 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.partyA') }} <span class="required">*</span></label>
                 <input
                   v-model="formData.partyA"
                   type="text"
                   class="form-input"
-                  placeholder="请输入甲方名称"
+                  :placeholder="t('contract.form.partyAPlaceholder')"
                 />
               </div>
               <div class="form-group">
-                <label class="form-label">乙方 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.partyB') }} <span class="required">*</span></label>
                 <input
                   v-model="formData.partyB"
                   type="text"
                   class="form-input"
-                  placeholder="请输入乙方名称"
+                  :placeholder="t('contract.form.partyBPlaceholder')"
                 />
               </div>
               <div class="form-group">
-                <label class="form-label">丙方（可选）</label>
+                <label class="form-label">{{ t('contract.form.partyCOptional') }}</label>
                 <input
                   v-model="formData.partyC"
                   type="text"
                   class="form-input"
-                  placeholder="如有丙方请输入"
+                  :placeholder="t('contract.form.partyCPlaceholder')"
                 />
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">合同金额 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.amount') }} <span class="required">*</span></label>
                 <div class="amount-input">
                   <input
                     v-model="formData.amount"
@@ -104,14 +104,14 @@
                     placeholder="0.00"
                   />
                   <select v-model="formData.currency" class="currency-select">
-                    <option value="CNY">人民币</option>
-                    <option value="USD">美元</option>
-                    <option value="EUR">欧元</option>
+                    <option v-for="item in currencyOptions" :key="item.code" :value="item.code">
+                      {{ item.code }}
+                    </option>
                   </select>
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label">签订日期</label>
+                <label class="form-label">{{ t('contract.form.signDate') }}</label>
                 <input
                   v-model="formData.signDate"
                   type="date"
@@ -121,7 +121,7 @@
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">合同开始日期 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.form.startDateLabel') }} <span class="required">*</span></label>
                 <input
                   v-model="formData.startDate"
                   type="date"
@@ -129,7 +129,7 @@
                 />
               </div>
               <div class="form-group">
-                <label class="form-label">合同结束日期 <span class="required">*</span></label>
+                <label class="form-label">{{ t('contract.form.endDateLabel') }} <span class="required">*</span></label>
                 <input
                   v-model="formData.endDate"
                   type="date"
@@ -138,9 +138,9 @@
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">审批流程</label>
+              <label class="form-label">{{ t('contract.form.workflow') }}</label>
               <select v-model="formData.workflowId" class="form-select">
-                <option :value="null">不使用流程</option>
+                <option :value="null">{{ t('contract.form.noWorkflow') }}</option>
                 <option
                   v-for="wf in workflowList"
                   :key="wf.key || wf.id"
@@ -149,21 +149,21 @@
                   {{ wf.name }}
                 </option>
               </select>
-              <p class="form-help">选择合同提交后将使用的审批流程</p>
+              <p class="form-help">{{ t('contract.form.workflowHelp') }}</p>
             </div>
             <div class="form-group">
-              <label class="form-label">法务审批人</label>
+              <label class="form-label">{{ t('contract.form.legalApprover') }}</label>
               <select v-model="formData.assignedLegalUser" class="form-select">
-                <option value="">不指定（自动分配）</option>
+                <option value="">{{ t('contract.form.autoAssign') }}</option>
                 <option
                   v-for="member in legalMembers"
                   :key="member.username"
                   :value="member.username"
                 >
-                  {{ member.realName }} ({{ member.role === 'legal_director' ? '法务总监' : '法务专员' }})
+                  {{ member.realName }} ({{ member.role === 'legal_director' ? t('contract.form.legalDirector') : t('contract.form.legalSpecialist') }})
                 </option>
               </select>
-              <p class="form-help">选择法务审批人，任务将直接分配给该用户</p>
+              <p class="form-help">{{ t('contract.form.legalApproverHelp') }}</p>
             </div>
           </div>
         </div>
@@ -175,7 +175,7 @@
         <!-- 合同附件 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">合同附件</h2>
+            <h2 class="card-title">{{ t('contract.form.attachments') }}</h2>
           </div>
           <div class="form-content">
             <div class="upload-area" @click="triggerUpload" @dragover.prevent @drop.prevent="handleDrop">
@@ -186,8 +186,8 @@
                   <polyline points="17,8 12,3 7,8"/>
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
-                <p>点击或拖拽上传文件</p>
-                <span>支持 .docx, .doc, .pdf 格式</span>
+                <p>{{ t('contract.form.uploadHint') }}</p>
+                <span>{{ t('contract.form.uploadFormats') }}</span>
               </div>
               <div v-else class="file-list">
                 <div v-for="(file, index) in attachments" :key="index" class="file-item">
@@ -211,7 +211,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                   </svg>
-                  <span>继续添加</span>
+                  <span>{{ t('contract.form.addMore') }}</span>
                 </div>
               </div>
             </div>
@@ -221,7 +221,7 @@
         <!-- 模板变量（如果从模板创建） -->
         <div class="section-card" v-if="templateVariables.length > 0">
           <div class="card-header">
-            <h2 class="card-title">模板变量</h2>
+            <h2 class="card-title">{{ t('contract.form.templateVariables') }}</h2>
           </div>
           <div class="form-content">
             <div class="var-fill-form">
@@ -231,7 +231,7 @@
                   v-model="variableValues[v.name]"
                   type="text"
                   class="form-input"
-                  :placeholder="v.default || '请输入'"
+                  :placeholder="v.default || t('contract.form.enterValue')"
                 />
               </div>
             </div>
@@ -251,10 +251,21 @@ import { getWorkflowList } from '@/modules/workflow/api'
 import { getTemplateById } from '@/modules/template/api'
 import { createContract, updateContract, getContractById, submitContract, submitContractWithProcess, getLegalMembers } from '../api'
 import ContractNoGenerator from '../components/ContractNoGenerator.vue'
+import { useLocaleStore } from '@/stores/locale'
+import { FALLBACK_CURRENCIES } from '@/utils/format'
 
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
+const localeStore = useLocaleStore()
+
+// 币种下拉：来自平台币种主数据（sys_currency），带兜底
+const currencyOptions = computed(() => {
+  const list = localeStore.currencies && localeStore.currencies.length
+    ? localeStore.currencies
+    : FALLBACK_CURRENCIES
+  return list.filter((c) => c.enabled !== false)
+})
 
 const fileInput = ref(null)
 const loading = ref(false)
@@ -311,24 +322,24 @@ async function fetchTemplateDetail(templateId) {
     } else {
       // Default variables if none defined
       templateVariables.value = [
-        { name: 'project_name', label: '项目名称', required: true },
-        { name: 'party_a', label: '甲方名称', required: true },
-        { name: 'party_b', label: '乙方名称', required: true },
-        { name: 'amount', label: '合同金额', required: true },
-        { name: 'start_date', label: '开始日期', required: false },
-        { name: 'end_date', label: '结束日期', required: false }
+        { name: 'project_name', label: t('contract.variables.projectName'), required: true },
+        { name: 'party_a', label: t('contract.variables.partyAName'), required: true },
+        { name: 'party_b', label: t('contract.variables.partyBName'), required: true },
+        { name: 'amount', label: t('contract.variables.amount'), required: true },
+        { name: 'start_date', label: t('contract.variables.startDate'), required: false },
+        { name: 'end_date', label: t('contract.variables.endDate'), required: false }
       ]
     }
   } catch (error) {
     console.error('获取模板详情失败:', error)
     // Use default variables
     templateVariables.value = [
-      { name: 'project_name', label: '项目名称', required: true },
-      { name: 'party_a', label: '甲方名称', required: true },
-      { name: 'party_b', label: '乙方名称', required: true },
-      { name: 'amount', label: '合同金额', required: true },
-      { name: 'start_date', label: '开始日期', required: false },
-      { name: 'end_date', label: '结束日期', required: false }
+      { name: 'project_name', label: t('contract.variables.projectName'), required: true },
+      { name: 'party_a', label: t('contract.variables.partyAName'), required: true },
+      { name: 'party_b', label: t('contract.variables.partyBName'), required: true },
+      { name: 'amount', label: t('contract.variables.amount'), required: true },
+      { name: 'start_date', label: t('contract.variables.startDate'), required: false },
+      { name: 'end_date', label: t('contract.variables.endDate'), required: false }
     ]
   }
 }
@@ -346,7 +357,7 @@ async function fetchContract() {
       }
     } catch (error) {
       console.error('获取合同详情失败:', error)
-      ElMessage.error('获取合同详情失败')
+      ElMessage.error(t('contract.messages.loadContractFailed'))
     } finally {
       loading.value = false
     }
@@ -403,11 +414,11 @@ function handleDrop(event) {
 function addFile(file) {
   // Check file size (max 10MB)
   if (file.size > 10 * 1024 * 1024) {
-    ElMessage.warning('文件大小不能超过10MB')
+    ElMessage.warning(t('contract.messages.fileTooLarge'))
     return
   }
   attachments.value.push(file)
-  ElMessage.success('文件添加成功')
+  ElMessage.success(t('contract.messages.fileAdded'))
   // Trigger AI recognition after file upload
   performAIRecognition(file)
 }
@@ -442,25 +453,25 @@ async function performAIRecognition(file) {
     const differences = []
 
     if (formData.partyA && recognizedData.partyA !== formData.partyA) {
-      differences.push('甲方')
+      differences.push(t('contract.partyA'))
     }
     if (formData.partyB && recognizedData.partyB !== formData.partyB) {
-      differences.push('乙方')
+      differences.push(t('contract.partyB'))
     }
     if (formData.amount && recognizedData.amount !== formData.amount) {
-      differences.push('金额')
+      differences.push(t('contract.amount'))
     }
     if (formData.signDate && recognizedData.signDate !== formData.signDate) {
-      differences.push('签订日期')
+      differences.push(t('contract.form.signDate'))
     }
     if (formData.startDate && recognizedData.startDate !== formData.startDate) {
-      differences.push('开始日期')
+      differences.push(t('contract.startDate'))
     }
     if (formData.endDate && recognizedData.endDate !== formData.endDate) {
-      differences.push('结束日期')
+      differences.push(t('contract.endDate'))
     }
     if (formData.type && recognizedData.type !== formData.type) {
-      differences.push('合同类型')
+      differences.push(t('contract.type'))
     }
 
     // Function to apply recognized data to form
@@ -477,7 +488,7 @@ async function performAIRecognition(file) {
 
       recognizedCount.value = count
       aiStatus.value = 'success'
-      ElMessage.success(`AI识别完成，已自动填充 ${count} 项信息`)
+      ElMessage.success(t('contract.messages.aiRecognized', { count }))
     }
 
     // If there are differences, show confirmation dialog
@@ -485,11 +496,11 @@ async function performAIRecognition(file) {
       aiStatus.value = 'idle' // Reset status during confirmation
       try {
         await ElMessageBox.confirm(
-          `检测到以下字段与已有内容不一致：${differences.join('、')}，是否覆盖？`,
-          '确认覆盖',
+          t('contract.messages.aiDiffConfirm', { fields: differences.join(t('contract.messages.listSeparator')) }),
+          t('contract.messages.confirmOverwriteTitle'),
           {
-            confirmButtonText: '覆盖',
-            cancelButtonText: '取消',
+            confirmButtonText: t('contract.messages.overwrite'),
+            cancelButtonText: t('contract.actions.cancel'),
             type: 'warning'
           }
         )
@@ -498,7 +509,7 @@ async function performAIRecognition(file) {
       } catch (cancelAction) {
         // User cancelled, keep original values
         aiStatus.value = 'idle'
-        ElMessage.info('已取消，保留原有内容')
+        ElMessage.info(t('contract.messages.aiCancelled'))
         return
       }
     } else {
@@ -508,7 +519,7 @@ async function performAIRecognition(file) {
   } catch (error) {
     console.error('AI识别失败:', error)
     aiStatus.value = 'error'
-    ElMessage.error('AI识别失败，请手动填写')
+    ElMessage.error(t('contract.messages.aiFailed'))
   }
 }
 
@@ -521,7 +532,7 @@ function formatFileSize(bytes) {
 // Validate for draft save - only title is required
 function validateForDraft() {
   if (!formData.title) {
-    ElMessage.warning('请输入合同标题')
+    ElMessage.warning(t('contract.messages.titleRequired'))
     return false
   }
   return true
@@ -531,24 +542,24 @@ function validateForDraft() {
 function validateForSubmit() {
   const missingFields = []
 
-  if (!formData.title) missingFields.push('合同标题')
-  if (!formData.type) missingFields.push('合同类型')
-  if (!formData.partyA) missingFields.push('甲方')
-  if (!formData.partyB) missingFields.push('乙方')
-  if (!formData.amount) missingFields.push('合同金额')
-  if (!formData.signDate) missingFields.push('签订日期')
-  if (!formData.startDate) missingFields.push('开始日期')
-  if (!formData.endDate) missingFields.push('结束日期')
+  if (!formData.title) missingFields.push(t('contract.title'))
+  if (!formData.type) missingFields.push(t('contract.type'))
+  if (!formData.partyA) missingFields.push(t('contract.partyA'))
+  if (!formData.partyB) missingFields.push(t('contract.partyB'))
+  if (!formData.amount) missingFields.push(t('contract.amount'))
+  if (!formData.signDate) missingFields.push(t('contract.form.signDate'))
+  if (!formData.startDate) missingFields.push(t('contract.startDate'))
+  if (!formData.endDate) missingFields.push(t('contract.endDate'))
 
   // Validate template variables if any required
   for (const v of templateVariables.value) {
     if (v.required && !variableValues.value[v.name]) {
-      missingFields.push(`模板变量: ${v.label}`)
+      missingFields.push(t('contract.messages.templateVariableMissing', { label: v.label }))
     }
   }
 
   if (missingFields.length > 0) {
-    ElMessage.warning(`请填写以下必填字段：${missingFields.join('、')}`)
+    ElMessage.warning(t('contract.messages.requiredFields', { fields: missingFields.join(t('contract.messages.listSeparator')) }))
     return false
   }
 
@@ -574,21 +585,21 @@ async function handleSaveDraft() {
 
     if (isEdit.value) {
       await updateContract(route.params.id, submitData)
-      ElMessage.success('草稿已保存')
+      ElMessage.success(t('contract.messages.draftSaved'))
     } else {
       const res = await createContract(submitData)
       // 获得新创建的合同ID，跳转到编辑页
       const newId = res.data?.id || res.id
       if (newId) {
         router.replace(`/contracts/${newId}/edit`)
-        ElMessage.success('草稿已保存')
+        ElMessage.success(t('contract.messages.draftSaved'))
       } else {
-        ElMessage.error('保存失败')
+        ElMessage.error(t('contract.messages.saveFailed'))
       }
     }
   } catch (error) {
     console.error('保存失败:', error)
-    ElMessage.error('保存失败：' + (error.message || '未知错误'))
+    ElMessage.error(t('contract.messages.saveFailedDetail', { message: error.message || t('contract.messages.unknownError') }))
   } finally {
     submitting.value = false
   }
@@ -618,7 +629,7 @@ async function handleSubmit() {
       const res = await createContract(submitData)
       contractId = res.data?.id || res.id
       if (!contractId) {
-        throw new Error('创建合同失败')
+        throw new Error(t('contract.messages.createFailed'))
       }
     } else {
       await updateContract(route.params.id, submitData)
@@ -635,11 +646,11 @@ async function handleSubmit() {
       await submitContract(contractId, submitPayload)
     }
 
-    ElMessage.success('提交成功，审批流程已启动')
+    ElMessage.success(t('contract.messages.submitSuccess'))
     router.push('/contracts')
   } catch (error) {
     console.error('提交失败:', error)
-    ElMessage.error(error.message || '提交失败')
+    ElMessage.error(error.message || t('contract.messages.submitFailed'))
   } finally {
     submitting.value = false
   }
@@ -648,10 +659,16 @@ async function handleSubmit() {
 onMounted(() => {
   fetchContract()
   fetchLegalMembers()
+  localeStore.loadCurrencies()
+
+  // 新建合同时使用用户默认币种
+  if (!isEdit.value) {
+    formData.currency = localeStore.defaultCurrency || 'CNY'
+  }
 
   // If has templateId in query, load template directly
   if (route.query.templateId) {
-    selectedTemplate.value = { id: route.query.templateId, name: route.query.templateName || '模板合同' }
+    selectedTemplate.value = { id: route.query.templateId, name: route.query.templateName || t('contract.messages.templateContract') }
     formData.templateId = route.query.templateId
     fetchTemplateDetail(route.query.templateId)
   }

@@ -3,15 +3,15 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">菜单管理</h1>
-        <p class="page-desc">管理系统菜单结构和权限配置</p>
+        <h1 class="page-title">{{ $t('system.menus.title') }}</h1>
+        <p class="page-desc">{{ $t('system.menus.pageDesc') }}</p>
       </div>
       <button class="btn-add" @click="handleAddRoot">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        新增根菜单
+        {{ $t('system.menus.addRoot') }}
       </button>
     </div>
 
@@ -24,7 +24,7 @@
         default-expand-all
         border
       >
-        <el-table-column prop="name" label="菜单名称" min-width="180">
+        <el-table-column prop="name" :label="$t('system.menus.name')" min-width="180">
           <template #default="{ row }">
             <div class="menu-name-cell">
               <el-icon v-if="row.icon" class="menu-icon">
@@ -34,32 +34,32 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="type" label="类型" width="100" align="center">
+        <el-table-column prop="type" :label="$t('common.type')" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.type === 'page' ? 'primary' : 'warning'" size="small">
-              {{ row.type === 'page' ? '页面' : '按钮' }}
+              {{ row.type === 'page' ? $t('system.menus.typePage') : $t('system.menus.typeButton') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="path" label="路由路径" min-width="150">
+        <el-table-column prop="path" :label="$t('system.menus.routePath')" min-width="150">
           <template #default="{ row }">
             <span v-if="row.type === 'page'">{{ row.path || '-' }}</span>
             <span v-else class="perm-code">{{ row.permission || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="component" label="组件路径" min-width="150">
+        <el-table-column prop="component" :label="$t('system.menus.componentPath')" min-width="150">
           <template #default="{ row }">
             {{ row.component || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="sort" label="排序" width="80" align="center">
+        <el-table-column prop="sort" :label="$t('common.sort')" width="80" align="center">
           <template #default="{ row }">
             <div class="sort-controls">
               <button
                 class="sort-btn"
                 @click="handleMoveUp(row)"
                 :disabled="row.isFirst"
-                title="上移"
+                :title="$t('system.menus.moveUp')"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="18,15 12,9 6,15"/>
@@ -70,7 +70,7 @@
                 class="sort-btn"
                 @click="handleMoveDown(row)"
                 :disabled="row.isLast"
-                title="下移"
+                :title="$t('system.menus.moveDown')"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6,9 12,15 18,9"/>
@@ -79,7 +79,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column prop="status" :label="$t('common.status')" width="80" align="center">
           <template #default="{ row }">
             <el-switch
               v-model="row.status"
@@ -89,28 +89,28 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" align="center" fixed="right">
+        <el-table-column :label="$t('common.actions')" width="200" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <button class="btn-action" @click="handleAddChild(row)" title="新增子菜单">
+              <button class="btn-action" @click="handleAddChild(row)" :title="$t('system.menus.addChild')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="12" y1="5" x2="12" y2="19"/>
                   <line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
               </button>
-              <button class="btn-action" @click="handleEdit(row)" title="编辑">
+              <button class="btn-action" @click="handleEdit(row)" :title="$t('common.edit')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
-              <button class="btn-action" @click="handlePermission(row)" title="权限配置" v-if="row.type === 'button'">
+              <button class="btn-action" @click="handlePermission(row)" :title="$t('system.roles.permissions')" v-if="row.type === 'button'">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
               </button>
-              <button class="btn-action delete" @click="handleDelete(row)" title="删除">
+              <button class="btn-action delete" @click="handleDelete(row)" :title="$t('common.delete')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="3,6 5,6 21,6"/>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -125,75 +125,75 @@
     <!-- 新增/编辑菜单弹窗 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑菜单' : '新增菜单'"
+      :title="isEdit ? $t('system.menus.edit') : $t('system.menus.add')"
       width="600px"
       destroy-on-close
     >
       <el-form :model="form" label-width="100px" :rules="formRules" ref="formRef">
-        <el-form-item label="父级菜单" v-if="!isRootMenu">
+        <el-form-item :label="$t('system.menus.parent')" v-if="!isRootMenu">
           <el-tree-select
             v-model="form.parentId"
             :data="menuTreeData"
             :props="{ label: 'name', value: 'id', children: 'children' }"
-            placeholder="请选择父级菜单"
+            :placeholder="$t('system.menus.parentPlaceholder')"
             check-strictly
             clearable
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="菜单类型" required>
+        <el-form-item :label="$t('system.menus.type')" required>
           <el-radio-group v-model="form.type">
-            <el-radio value="page">页面</el-radio>
-            <el-radio value="button">按钮</el-radio>
+            <el-radio value="page">{{ $t('system.menus.typePage') }}</el-radio>
+            <el-radio value="button">{{ $t('system.menus.typeButton') }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="菜单名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入菜单名称" />
+        <el-form-item :label="$t('system.menus.name')" prop="name">
+          <el-input v-model="form.name" :placeholder="$t('system.menus.namePlaceholder')" />
         </el-form-item>
-        <el-form-item label="路由路径" v-if="form.type === 'page'" prop="path">
-          <el-input v-model="form.path" placeholder="请输入路由路径，如：/system/users" />
+        <el-form-item :label="$t('system.menus.routePath')" v-if="form.type === 'page'" prop="path">
+          <el-input v-model="form.path" :placeholder="$t('system.menus.pathPlaceholder')" />
         </el-form-item>
-        <el-form-item label="组件路径" v-if="form.type === 'page'">
-          <el-input v-model="form.component" placeholder="请输入组件路径，如：system/users" />
+        <el-form-item :label="$t('system.menus.componentPath')" v-if="form.type === 'page'">
+          <el-input v-model="form.component" :placeholder="$t('system.menus.componentPlaceholder')" />
         </el-form-item>
-        <el-form-item label="权限标识" v-if="form.type === 'button'" prop="permission">
-          <el-input v-model="form.permission" placeholder="请输入权限标识，如：system:user:add" />
+        <el-form-item :label="$t('system.menus.permission')" v-if="form.type === 'button'" prop="permission">
+          <el-input v-model="form.permission" :placeholder="$t('system.menus.permissionPlaceholder')" />
         </el-form-item>
-        <el-form-item label="图标" v-if="form.type === 'page'">
+        <el-form-item :label="$t('system.menus.icon')" v-if="form.type === 'page'">
           <div class="icon-select-wrapper">
-            <el-input v-model="form.icon" placeholder="点击选择图标" readonly @click="iconPickerVisible = true">
+            <el-input v-model="form.icon" :placeholder="$t('system.menus.iconPlaceholder')" readonly @click="iconPickerVisible = true">
               <template #prefix>
                 <el-icon v-if="form.icon">
                   <component :is="form.icon" />
                 </el-icon>
               </template>
             </el-input>
-            <el-button @click="iconPickerVisible = true">选择图标</el-button>
+            <el-button @click="iconPickerVisible = true">{{ $t('system.menus.selectIcon') }}</el-button>
           </div>
         </el-form-item>
-        <el-form-item label="排序" prop="sort">
+        <el-form-item :label="$t('common.sort')" prop="sort">
           <el-input-number v-model="form.sort" :min="0" :max="999" />
         </el-form-item>
-        <el-form-item label="状态">
+        <el-form-item :label="$t('common.status')">
           <el-switch
             v-model="form.status"
             :active-value="1"
             :inactive-value="0"
-            active-text="启用"
-            inactive-text="禁用"
+            :active-text="$t('common.enabled')"
+            :inactive-text="$t('common.disabled')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit">{{ $t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 图标选择器 -->
     <el-dialog
       v-model="iconPickerVisible"
-      title="选择图标"
+      :title="$t('system.menus.selectIcon')"
       width="600px"
       destroy-on-close
     >
@@ -216,12 +216,12 @@
     <!-- 权限配置弹窗 -->
     <el-dialog
       v-model="permissionVisible"
-      title="权限配置"
+      :title="$t('system.roles.permissions')"
       width="500px"
       destroy-on-close
     >
       <div class="permission-config">
-        <p class="perm-tip">当前菜单：{{ currentMenu?.name }}</p>
+        <p class="perm-tip">{{ $t('system.menus.currentMenu', { name: currentMenu?.name }) }}</p>
         <div class="perm-list">
           <div
             v-for="perm in permissionOptions"
@@ -236,7 +236,7 @@
             <el-input
               v-if="perm.checked"
               v-model="perm.code"
-              placeholder="权限码"
+              :placeholder="$t('system.menus.permissionCode')"
               size="small"
               style="width: 180px; margin-left: 12px"
             />
@@ -244,8 +244,8 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="permissionVisible = false">取消</el-button>
-        <el-button type="primary" @click="handlePermissionSubmit">确定</el-button>
+        <el-button @click="permissionVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handlePermissionSubmit">{{ $t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -289,9 +289,9 @@ const form = reactive({
 
 // 表单验证规则
 const formRules = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }],
-  path: [{ required: true, message: '请输入路由路径', trigger: 'blur' }],
-  permission: [{ required: true, message: '请输入权限标识', trigger: 'blur' }]
+  name: [{ required: true, message: t('system.menus.nameRequired'), trigger: 'blur' }],
+  path: [{ required: true, message: t('system.menus.pathRequired'), trigger: 'blur' }],
+  permission: [{ required: true, message: t('system.menus.permissionRequired'), trigger: 'blur' }]
 }
 
 // 图标列表
@@ -488,13 +488,16 @@ const iconList = [
 ]
 
 // 权限配置选项
-const permissionOptions = ref([
-  { value: 'view', label: '查看', code: 'view', checked: false },
-  { value: 'add', label: '新增', code: 'add', checked: false },
-  { value: 'edit', label: '编辑', code: 'edit', checked: false },
-  { value: 'delete', label: '删除', code: 'delete', checked: false },
-  { value: 'export', label: '导出', code: 'export', checked: false }
-])
+function createPermissionOptions() {
+  return [
+    { value: 'view', label: t('system.menus.permView'), code: 'view', checked: false },
+    { value: 'add', label: t('system.menus.permAdd'), code: 'add', checked: false },
+    { value: 'edit', label: t('system.menus.permEdit'), code: 'edit', checked: false },
+    { value: 'delete', label: t('system.menus.permDelete'), code: 'delete', checked: false },
+    { value: 'export', label: t('system.menus.permExport'), code: 'export', checked: false }
+  ]
+}
+const permissionOptions = ref(createPermissionOptions())
 
 // 模拟菜单数据
 const mockMenuData = [
@@ -704,17 +707,19 @@ function handleEdit(row) {
 // 处理删除
 async function handleDelete(row) {
   const hasChildren = row.children && row.children.length > 0
-  const tip = hasChildren ? '该菜单包含子菜单，删除后子菜单也会被删除。' : ''
+  const message = hasChildren
+    ? t('system.menus.deleteConfirmWithChildren', { name: row.name })
+    : t('system.menus.deleteConfirm', { name: row.name })
 
   try {
     await ElMessageBox.confirm(
-      `确定删除菜单"${row.name}"吗？${tip}`,
-      '删除确认',
-      { type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消' }
+      message,
+      t('common.confirmDelete'),
+      { type: 'warning', confirmButtonText: t('common.confirm'), cancelButtonText: t('common.cancel') }
     )
 
     // 模拟删除
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     loadMenuData()
   } catch {
     // 用户取消
@@ -723,31 +728,24 @@ async function handleDelete(row) {
 
 // 处理状态切换
 function handleStatusChange(row) {
-  const statusText = row.status === 1 ? '启用' : '禁用'
-  ElMessage.success(`菜单已${statusText}`)
+  ElMessage.success(row.status === 1 ? t('system.menus.enabledMsg') : t('system.menus.disabledMsg'))
 }
 
 // 处理上移
 function handleMoveUp(row) {
-  ElMessage.success(`菜单"${row.name}"已上移`)
+  ElMessage.success(t('system.menus.movedUp', { name: row.name }))
 }
 
 // 处理下移
 function handleMoveDown(row) {
-  ElMessage.success(`菜单"${row.name}"已下移`)
+  ElMessage.success(t('system.menus.movedDown', { name: row.name }))
 }
 
 // 处理权限配置
 function handlePermission(row) {
   currentMenu.value = row
   // 重置权限选项
-  permissionOptions.value = [
-    { value: 'view', label: '查看', code: 'view', checked: false },
-    { value: 'add', label: '新增', code: 'add', checked: false },
-    { value: 'edit', label: '编辑', code: 'edit', checked: false },
-    { value: 'delete', label: '删除', code: 'delete', checked: false },
-    { value: 'export', label: '导出', code: 'export', checked: false }
-  ]
+  permissionOptions.value = createPermissionOptions()
 
   // 如果已有权限码，解析并选中
   if (row.permissions && row.permissions.length > 0) {
@@ -770,11 +768,11 @@ function handlePermissionSubmit() {
     .map(p => ({ code: p.code, label: p.label }))
 
   if (selectedPerms.length === 0) {
-    ElMessage.warning('请至少选择一个权限')
+    ElMessage.warning(t('system.menus.selectPermissionRequired'))
     return
   }
 
-  ElMessage.success('权限配置保存成功')
+  ElMessage.success(t('system.menus.permissionSaveSuccess'))
   permissionVisible.value = false
 }
 
@@ -787,21 +785,21 @@ function selectIcon(icon) {
 // 提交表单
 function handleSubmit() {
   if (!form.name) {
-    ElMessage.warning('请填写菜单名称')
+    ElMessage.warning(t('system.menus.nameRequired'))
     return
   }
 
   if (form.type === 'page' && !form.path) {
-    ElMessage.warning('页面类型菜单请填写路由路径')
+    ElMessage.warning(t('system.menus.pathRequiredPage'))
     return
   }
 
   if (form.type === 'button' && !form.permission) {
-    ElMessage.warning('按钮类型菜单请填写权限标识')
+    ElMessage.warning(t('system.menus.permissionRequiredButton'))
     return
   }
 
-  ElMessage.success(isEdit.value ? '修改成功' : '添加成功')
+  ElMessage.success(isEdit.value ? t('common.updateSuccess') : t('common.addSuccess'))
   dialogVisible.value = false
   loadMenuData()
 }

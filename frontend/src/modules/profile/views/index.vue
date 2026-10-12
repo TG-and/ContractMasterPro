@@ -2,8 +2,8 @@
   <div class="profile-page">
     <!-- 页面头部 -->
     <div class="page-header">
-      <h1 class="page-title">个人中心</h1>
-      <p class="page-desc">管理您的个人信息和账户设置</p>
+      <h1 class="page-title">{{ $t('profile.title') }}</h1>
+      <p class="page-desc">{{ $t('profile.desc') }}</p>
     </div>
 
     <!-- 主要内容区 -->
@@ -13,38 +13,38 @@
         <!-- Tab 标签页 -->
         <el-tabs v-model="activeTab" class="profile-tabs">
           <!-- 基本信息 -->
-          <el-tab-pane label="基本信息" name="info">
+          <el-tab-pane :label="$t('profile.tabInfo')" name="info">
             <div class="section-card">
               <div class="card-header">
-                <h2 class="card-title">个人信息</h2>
+                <h2 class="card-title">{{ $t('profile.personalInfo') }}</h2>
                 <div class="header-actions" v-if="isEditing">
-                  <el-button size="small" @click="handleCancel">取消</el-button>
-                  <el-button size="small" type="primary" @click="handleSave">保存</el-button>
+                  <el-button size="small" @click="handleCancel">{{ $t('common.cancel') }}</el-button>
+                  <el-button size="small" type="primary" @click="handleSave">{{ $t('common.save') }}</el-button>
                 </div>
                 <el-button size="small" v-else @click="isEditing = true">
                   <el-icon><Edit /></el-icon>
-                  编辑资料
+                  {{ $t('profile.editProfile') }}
                 </el-button>
               </div>
               <div class="profile-info">
                 <!-- 头像区域 -->
                 <div class="avatar-section">
                   <div class="avatar-large" v-if="hasAvatar && !isEditing">
-                    <img :src="userAvatarUrl" alt="头像" />
+                    <img :src="userAvatarUrl" :alt="$t('profile.avatarAlt')" />
                   </div>
                   <div class="avatar-large" v-else-if="formData.avatar && isEditing">
-                    <img :src="formData.avatar" alt="头像" />
+                    <img :src="formData.avatar" :alt="$t('profile.avatarAlt')" />
                   </div>
                   <div class="avatar-large" v-else>
                     {{ userAvatarText }}
                   </div>
                   <el-button size="small" text type="primary" @click="showAvatarPicker = true" v-if="isEditing">
-                    更换头像
+                    {{ $t('profile.changeAvatar') }}
                   </el-button>
                 </div>
 
                 <!-- 头像选择器 -->
-                <el-dialog v-model="showAvatarPicker" title="选择头像" width="500px">
+                <el-dialog v-model="showAvatarPicker" :title="$t('profile.chooseAvatar')" width="500px">
                   <div class="avatar-picker">
                     <div
                       v-for="url in avatarOptions"
@@ -52,27 +52,27 @@
                       :class="['avatar-option', { selected: formData.avatar === url }]"
                       @click="selectAvatar(url)"
                     >
-                      <img :src="url" alt="头像选项" />
+                      <img :src="url" :alt="$t('profile.avatarOptionAlt')" />
                     </div>
                   </div>
                   <template #footer>
-                    <el-button @click="showAvatarPicker = false">取消</el-button>
-                    <el-button type="primary" @click="confirmAvatar">确认</el-button>
+                    <el-button @click="showAvatarPicker = false">{{ $t('common.cancel') }}</el-button>
+                    <el-button type="primary" @click="confirmAvatar">{{ $t('common.confirm') }}</el-button>
                   </template>
                 </el-dialog>
 
                 <!-- 信息表单 -->
                 <el-form :model="formData" label-width="80px" class="info-form" v-if="isEditing">
-                  <el-form-item label="用户名">
+                  <el-form-item :label="$t('profile.username')">
                     <el-input v-model="formData.username" />
                   </el-form-item>
-                  <el-form-item label="姓名">
+                  <el-form-item :label="$t('profile.realName')">
                     <el-input v-model="formData.realName" />
                   </el-form-item>
-                  <el-form-item label="邮箱">
+                  <el-form-item :label="$t('profile.email')">
                     <el-input v-model="formData.email" />
                   </el-form-item>
-                  <el-form-item label="手机">
+                  <el-form-item :label="$t('profile.mobile')">
                     <el-input v-model="formData.phone" />
                   </el-form-item>
                 </el-form>
@@ -80,27 +80,27 @@
                 <!-- 信息展示 -->
                 <div class="info-grid" v-else>
                   <div class="info-item">
-                    <span class="label">用户名</span>
+                    <span class="label">{{ $t('profile.username') }}</span>
                     <span class="value">{{ userInfo.username }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="label">姓名</span>
+                    <span class="label">{{ $t('profile.realName') }}</span>
                     <span class="value">{{ userInfo.realName || '-' }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="label">邮箱</span>
+                    <span class="label">{{ $t('profile.email') }}</span>
                     <span class="value">{{ userInfo.email || '-' }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="label">手机号</span>
+                    <span class="label">{{ $t('profile.phone') }}</span>
                     <span class="value">{{ userInfo.phone || '-' }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="label">角色</span>
+                    <span class="label">{{ $t('profile.role') }}</span>
                     <el-tag :type="getRoleType(userInfo.role)">{{ getRoleText(userInfo.role) }}</el-tag>
                   </div>
                   <div class="info-item">
-                    <span class="label">部门</span>
+                    <span class="label">{{ $t('profile.department') }}</span>
                     <span class="value">{{ userInfo.department || '-' }}</span>
                   </div>
                 </div>
@@ -108,11 +108,16 @@
             </div>
           </el-tab-pane>
 
+          <!-- 本地化偏好 -->
+          <el-tab-pane :label="$t('preferences.title')" name="preferences">
+            <LocalePreferences />
+          </el-tab-pane>
+
           <!-- 修改密码 -->
-          <el-tab-pane label="修改密码" name="password">
+          <el-tab-pane :label="$t('profile.tabPassword')" name="password">
             <div class="section-card">
               <div class="card-header">
-                <h2 class="card-title">修改密码</h2>
+                <h2 class="card-title">{{ $t('profile.changePasswordTitle') }}</h2>
               </div>
               <div class="password-form">
                 <el-form
@@ -121,35 +126,35 @@
                   ref="passwordFormRef"
                   label-width="120px"
                 >
-                  <el-form-item label="当前密码" prop="oldPassword">
+                  <el-form-item :label="$t('profile.currentPassword')" prop="oldPassword">
                     <el-input
                       v-model="passwordForm.oldPassword"
                       type="password"
                       show-password
-                      placeholder="请输入当前密码"
+                      :placeholder="$t('profile.placeholderCurrentPassword')"
                     />
                   </el-form-item>
-                  <el-form-item label="新密码" prop="newPassword">
+                  <el-form-item :label="$t('profile.newPassword')" prop="newPassword">
                     <el-input
                       v-model="passwordForm.newPassword"
                       type="password"
                       show-password
-                      placeholder="请输入新密码"
+                      :placeholder="$t('profile.placeholderNewPassword')"
                     />
                   </el-form-item>
-                  <el-form-item label="确认密码" prop="confirmPassword">
+                  <el-form-item :label="$t('profile.confirmPassword')" prop="confirmPassword">
                     <el-input
                       v-model="passwordForm.confirmPassword"
                       type="password"
                       show-password
-                      placeholder="请再次输入新密码"
+                      :placeholder="$t('profile.placeholderConfirmPassword')"
                     />
                   </el-form-item>
                   <el-form-item>
                     <el-button type="primary" @click="handleChangePassword" :loading="passwordLoading">
-                      确认修改
+                      {{ $t('profile.confirmChange') }}
                     </el-button>
-                    <el-button @click="resetPasswordForm">重置</el-button>
+                    <el-button @click="resetPasswordForm">{{ $t('common.reset') }}</el-button>
                   </el-form-item>
                 </el-form>
               </div>
@@ -157,30 +162,30 @@
           </el-tab-pane>
 
           <!-- 登录日志 -->
-          <el-tab-pane label="登录日志" name="logs">
+          <el-tab-pane :label="$t('profile.tabLogs')" name="logs">
             <div class="section-card">
               <div class="card-header">
-                <h2 class="card-title">登录日志</h2>
+                <h2 class="card-title">{{ $t('profile.tabLogs') }}</h2>
                 <el-button size="small" @click="loadLoginLogs" :loading="logsLoading">
                   <el-icon><Refresh /></el-icon>
-                  刷新
+                  {{ $t('common.refresh') }}
                 </el-button>
               </div>
               <div class="logs-table">
                 <el-table :data="loginLogs" v-loading="logsLoading" stripe>
-                  <el-table-column prop="loginTime" label="登录时间" width="180">
+                  <el-table-column prop="loginTime" :label="$t('profile.loginTime')" width="180">
                     <template #default="{ row }">
                       {{ formatDateTime(row.loginTime) }}
                     </template>
                   </el-table-column>
-                  <el-table-column prop="ipAddress" label="IP地址" width="150" />
-                  <el-table-column prop="location" label="登录地点" />
-                  <el-table-column prop="device" label="设备" width="120" />
-                  <el-table-column prop="browser" label="浏览器" width="150" />
-                  <el-table-column prop="status" label="状态" width="80">
+                  <el-table-column prop="ipAddress" :label="$t('profile.ipAddress')" width="150" />
+                  <el-table-column prop="location" :label="$t('profile.loginLocation')" />
+                  <el-table-column prop="device" :label="$t('profile.device')" width="120" />
+                  <el-table-column prop="browser" :label="$t('profile.browser')" width="150" />
+                  <el-table-column prop="status" :label="$t('common.status')" width="80">
                     <template #default="{ row }">
                       <el-tag :type="row.status === 'success' ? 'success' : 'danger'" size="small">
-                        {{ row.status === 'success' ? '成功' : '失败' }}
+                        {{ row.status === 'success' ? $t('profile.success') : $t('profile.failed') }}
                       </el-tag>
                     </template>
                   </el-table-column>
@@ -207,7 +212,7 @@
       <div class="profile-side">
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">个人设置</h2>
+            <h2 class="card-title">{{ $t('profile.personalSettings') }}</h2>
           </div>
           <div class="settings-list">
             <!-- 主题设置 -->
@@ -215,13 +220,13 @@
               <div class="setting-info">
                 <el-icon><Sunny /></el-icon>
                 <div>
-                  <span class="setting-label">界面主题</span>
-                  <span class="setting-desc">选择您喜欢的外观风格</span>
+                  <span class="setting-label">{{ $t('profile.uiTheme') }}</span>
+                  <span class="setting-desc">{{ $t('profile.uiThemeDesc') }}</span>
                 </div>
               </div>
               <el-select v-model="settings.theme" @change="handleThemeChange" style="width: 120px">
-                <el-option value="light" label="浅色模式" />
-                <el-option value="dark" label="深色模式" />
+                <el-option value="light" :label="$t('profile.lightMode')" />
+                <el-option value="dark" :label="$t('profile.darkMode')" />
               </el-select>
             </div>
 
@@ -230,13 +235,13 @@
               <div class="setting-info">
                 <el-icon><Reading /></el-icon>
                 <div>
-                  <span class="setting-label">界面语言</span>
-                  <span class="setting-desc">选择系统显示语言</span>
+                  <span class="setting-label">{{ $t('profile.uiLanguage') }}</span>
+                  <span class="setting-desc">{{ $t('profile.uiLanguageDesc') }}</span>
                 </div>
               </div>
               <el-select v-model="settings.language" @change="handleLanguageChange" style="width: 140px">
-                <el-option value="zh-CN" label="中文 (简体)" />
-                <el-option value="zh-TW" label="中文 (繁體)" />
+                <el-option value="zh-CN" :label="$t('profile.langZhCN')" />
+                <el-option value="zh-TW" :label="$t('profile.langZhTW')" />
                 <el-option value="en-US" label="English" />
               </el-select>
             </div>
@@ -246,8 +251,8 @@
               <div class="setting-info">
                 <el-icon><Bell /></el-icon>
                 <div>
-                  <span class="setting-label">消息通知</span>
-                  <span class="setting-desc">接收系统消息推送</span>
+                  <span class="setting-label">{{ $t('profile.messageNotify') }}</span>
+                  <span class="setting-desc">{{ $t('profile.messageNotifyDesc') }}</span>
                 </div>
               </div>
               <el-switch v-model="settings.notifyEnabled" @change="handleNotifyChange" />
@@ -258,8 +263,8 @@
               <div class="setting-info">
                 <el-icon><Message /></el-icon>
                 <div>
-                  <span class="setting-label">邮件通知</span>
-                  <span class="setting-desc">通过邮件接收通知</span>
+                  <span class="setting-label">{{ $t('profile.emailNotify') }}</span>
+                  <span class="setting-desc">{{ $t('profile.emailNotifyDesc') }}</span>
                 </div>
               </div>
               <el-switch v-model="settings.emailNotify" @change="handleEmailNotifyChange" />
@@ -270,20 +275,20 @@
         <!-- 工作统计 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">工作统计</h2>
+            <h2 class="card-title">{{ $t('profile.workStats') }}</h2>
           </div>
           <div class="stats-grid">
             <div class="stat-item">
               <span class="stat-value">{{ stats.pendingApproval }}</span>
-              <span class="stat-label">待审批</span>
+              <span class="stat-label">{{ $t('profile.pendingApproval') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value">{{ stats.approved }}</span>
-              <span class="stat-label">已审批</span>
+              <span class="stat-label">{{ $t('profile.approved') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value">{{ stats.myContracts }}</span>
-              <span class="stat-label">我创建的</span>
+              <span class="stat-label">{{ $t('profile.myCreated') }}</span>
             </div>
           </div>
         </div>
@@ -291,7 +296,7 @@
         <!-- 最近操作 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">最近操作</h2>
+            <h2 class="card-title">{{ $t('profile.recentOperations') }}</h2>
           </div>
           <div class="activity-list">
             <div
@@ -305,7 +310,7 @@
                 <span class="activity-time">{{ activity.time }}</span>
               </div>
             </div>
-            <el-empty v-if="recentActivities.length === 0" description="暂无操作记录" :image-size="60" />
+            <el-empty v-if="recentActivities.length === 0" :description="$t('profile.noOperations')" :image-size="60" />
           </div>
         </div>
       </div>
@@ -320,6 +325,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { changePassword as apiChangePassword, getLoginLogs } from '@/api/auth'
+import LocalePreferences from '@/@platform/components/preferences/LocalePreferences.vue'
 import {
   Edit,
   Refresh,
@@ -382,7 +388,7 @@ const passwordForm = reactive({
 // 密码验证规则
 const validateConfirmPassword = (rule, value, callback) => {
   if (value !== passwordForm.newPassword) {
-    callback(new Error('两次输入的密码不一致'))
+    callback(new Error(t('profile.passwordMismatch')))
   } else {
     callback()
   }
@@ -390,14 +396,14 @@ const validateConfirmPassword = (rule, value, callback) => {
 
 const passwordRules = {
   oldPassword: [
-    { required: true, message: '请输入当前密码', trigger: 'blur' }
+    { required: true, message: t('profile.oldPasswordRequired'), trigger: 'blur' }
   ],
   newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '密码长度为6-20个字符', trigger: 'blur' }
+    { required: true, message: t('profile.newPasswordRequired'), trigger: 'blur' },
+    { min: 6, max: 20, message: t('profile.passwordLength'), trigger: 'blur' }
   ],
   confirmPassword: [
-    { required: true, message: '请再次输入新密码', trigger: 'blur' },
+    { required: true, message: t('profile.confirmPasswordRequired'), trigger: 'blur' },
     { validator: validateConfirmPassword, trigger: 'blur' }
   ]
 }
@@ -430,13 +436,13 @@ const recentActivities = ref([])
 // 角色相关函数
 function getRoleText(role) {
   const roles = {
-    admin: '管理员',
-    legal: '法务',
-    business: '业务',
-    operator: '操作员',
-    user: '普通用户'
+    admin: t('profile.roleAdmin'),
+    legal: t('profile.roleLegal'),
+    business: t('profile.roleBusiness'),
+    operator: t('profile.roleOperator'),
+    user: t('profile.roleUser')
   }
-  return roles[role] || '用户'
+  return roles[role] || t('profile.roleDefault')
 }
 
 function getRoleType(role) {
@@ -458,7 +464,7 @@ function handleSave() {
   }
   authStore.setUserInfo(updatedInfo)
   isEditing.value = false
-  ElMessage.success('保存成功')
+  ElMessage.success(t('profile.saveSuccess'))
 }
 
 // 取消编辑
@@ -493,7 +499,7 @@ async function handleChangePassword() {
       newPassword: passwordForm.newPassword
     })
 
-    ElMessage.success('密码修改成功，请重新登录')
+    ElMessage.success(t('profile.passwordChanged'))
     resetPasswordForm()
 
     // 跳转到登录页
@@ -503,7 +509,7 @@ async function handleChangePassword() {
     }, 1500)
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error(error.message || '密码修改失败')
+      ElMessage.error(error.message || t('profile.passwordChangeFailed'))
     }
   } finally {
     passwordLoading.value = false
@@ -543,7 +549,7 @@ function getMockLoginLogs() {
     {
       loginTime: new Date(),
       ipAddress: '192.168.1.100',
-      location: '中国 · 上海',
+      location: t('profile.locationShanghai'),
       device: 'Windows',
       browser: 'Chrome 120',
       status: 'success'
@@ -551,7 +557,7 @@ function getMockLoginLogs() {
     {
       loginTime: new Date(Date.now() - 86400000),
       ipAddress: '192.168.1.100',
-      location: '中国 · 上海',
+      location: t('profile.locationShanghai'),
       device: 'Windows',
       browser: 'Chrome 120',
       status: 'success'
@@ -559,7 +565,7 @@ function getMockLoginLogs() {
     {
       loginTime: new Date(Date.now() - 172800000),
       ipAddress: '192.168.1.101',
-      location: '中国 · 北京',
+      location: t('profile.locationBeijing'),
       device: 'MacOS',
       browser: 'Safari 17',
       status: 'success'
@@ -567,15 +573,15 @@ function getMockLoginLogs() {
     {
       loginTime: new Date(Date.now() - 259200000),
       ipAddress: '10.0.0.50',
-      location: '中国 · 深圳',
+      location: t('profile.locationShenzhen'),
       device: 'iPhone',
-      browser: '微信浏览器',
+      browser: t('profile.browserWechat'),
       status: 'success'
     },
     {
       loginTime: new Date(Date.now() - 345600000),
       ipAddress: '192.168.1.100',
-      location: '中国 · 上海',
+      location: t('profile.locationShanghai'),
       device: 'Windows',
       browser: 'Firefox 121',
       status: 'failed'
@@ -587,7 +593,7 @@ function getMockLoginLogs() {
 function formatDateTime(date) {
   if (!date) return '-'
   const d = new Date(date)
-  return d.toLocaleString('zh-CN', {
+  return d.toLocaleString(locale.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -605,14 +611,14 @@ function handleThemeChange(value) {
   } else {
     document.documentElement.classList.remove('dark')
   }
-  ElMessage.success('主题设置已更新')
+  ElMessage.success(t('profile.themeUpdated'))
 }
 
 // 语言设置
 function handleLanguageChange(value) {
   locale.value = value
   localStorage.setItem('language', value)
-  ElMessage.success('语言已切换')
+  ElMessage.success(t('profile.languageChanged'))
 }
 
 // 消息通知设置
@@ -636,9 +642,9 @@ function loadStats() {
 // 加载最近操作
 function loadRecentActivities() {
   recentActivities.value = [
-    { text: '创建合同 软件开发服务合同', time: '2小时前' },
-    { text: '审批通过 采购合同', time: '昨天' },
-    { text: '上传合同附件', time: '3天前' }
+    { text: t('profile.activityCreated'), time: t('profile.timeTwoHoursAgo') },
+    { text: t('profile.activityApproved'), time: t('profile.timeYesterday') },
+    { text: t('profile.activityUploaded'), time: t('profile.timeThreeDaysAgo') }
   ]
 }
 

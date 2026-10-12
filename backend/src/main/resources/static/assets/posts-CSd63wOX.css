@@ -1,0 +1,15 @@
+
+.posts-container[data-v-84e4e5bd] {
+  padding: 24px;
+}
+.page-header[data-v-84e4e5bd] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.page-title[data-v-84e4e5bd] {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}

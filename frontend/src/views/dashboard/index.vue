@@ -3,8 +3,8 @@
     <!-- 欢迎区域 -->
     <div class="welcome-section">
       <div class="welcome-content">
-        <h1 class="welcome-title">早上好，{{ userName }}</h1>
-        <p class="welcome-desc">欢迎回到合同管理平台，这里是您今天的工作概览</p>
+        <h1 class="welcome-title">{{ $t('dashboard.greeting', { name: userName }) }}</h1>
+        <p class="welcome-desc">{{ $t('dashboard.desc') }}</p>
       </div>
       <div class="quick-actions">
         <button class="action-btn primary" @click="handleCreateContract">
@@ -12,22 +12,22 @@
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          新建合同
+          {{ $t('dashboard.createContract') }}
         </button>
         <button class="action-btn config" @click="showWidgetConfig = true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
-          布局配置
+          {{ $t('dashboard.layoutConfig') }}
         </button>
       </div>
     </div>
 
     <!-- Widget配置对话框 -->
-    <el-dialog v-model="showWidgetConfig" title="布局配置" width="500px">
+    <el-dialog v-model="showWidgetConfig" :title="$t('dashboard.layoutConfig')" width="500px">
       <div class="widget-config">
-        <p class="config-desc">选择要显示的工作台组件：</p>
+        <p class="config-desc">{{ $t('dashboard.selectWidgets') }}</p>
         <div class="widget-toggles">
           <div
             v-for="widget in widgetDefinitions"
@@ -39,8 +39,8 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="resetWidgets">恢复默认</el-button>
-        <el-button type="primary" @click="saveWidgetConfig">保存</el-button>
+        <el-button @click="resetWidgets">{{ $t('dashboard.restoreDefault') }}</el-button>
+        <el-button type="primary" @click="saveWidgetConfig">{{ $t('common.save') }}</el-button>
       </template>
     </el-dialog>
 
@@ -52,7 +52,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stat.value }}</span>
-          <span class="stat-label">{{ stat.label }}</span>
+          <span class="stat-label">{{ $t('dashboard.' + stat.labelKey) }}</span>
         </div>
       </div>
     </div>
@@ -67,9 +67,9 @@
               <path d="M9 11l3 3L22 4"/>
               <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
             </svg>
-            待办任务
+            {{ $t('dashboard.todoTasks') }}
           </h3>
-          <router-link to="/approval/todo" class="card-link">查看全部</router-link>
+          <router-link to="/approval/todo" class="card-link">{{ $t('dashboard.viewAll') }}</router-link>
         </div>
         <div class="todo-list">
           <div class="todo-item" v-for="item in todoList" :key="item.id">
@@ -78,10 +78,10 @@
               <span class="todo-title">{{ item.title }}</span>
               <span class="todo-meta">{{ item.type }} · {{ item.time }}</span>
             </div>
-            <button class="todo-action" @click="handleApprove(item)">处理</button>
+            <button class="todo-action" @click="handleApprove(item)">{{ $t('dashboard.handleAction') }}</button>
           </div>
           <div class="empty-state" v-if="todoList.length === 0">
-            <p>暂无待办任务</p>
+            <p>{{ $t('dashboard.noTasks') }}</p>
           </div>
         </div>
       </div>
@@ -94,9 +94,9 @@
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14,2 14,8 20,8"/>
             </svg>
-            最近合同
+            {{ $t('dashboard.recentContracts') }}
           </h3>
-          <router-link to="/contracts" class="card-link">查看全部</router-link>
+          <router-link to="/contracts" class="card-link">{{ $t('dashboard.viewAll') }}</router-link>
         </div>
         <div class="contract-list">
           <div class="contract-item" v-for="item in recentContracts" :key="item.id">
@@ -121,7 +121,7 @@
               <line x1="12" y1="20" x2="12" y2="4"/>
               <line x1="6" y1="20" x2="6" y2="14"/>
             </svg>
-            合同类型分布
+            {{ $t('dashboard.contractTypeDistribution') }}
           </h3>
         </div>
         <div class="chart-placeholder">
@@ -142,7 +142,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
-            快捷入口
+            {{ $t('dashboard.shortcuts') }}
           </h3>
         </div>
         <div class="shortcut-grid">
@@ -153,7 +153,7 @@
                 <path d="M3 9h18M9 21V9"/>
               </svg>
             </div>
-            <span>合同模板</span>
+            <span>{{ $t('dashboard.templates') }}</span>
           </router-link>
           <router-link to="/ai/review" class="shortcut-item">
             <div class="shortcut-icon">
@@ -161,7 +161,7 @@
                 <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
               </svg>
             </div>
-            <span>AI审核</span>
+            <span>{{ $t('dashboard.aiReview') }}</span>
           </router-link>
           <router-link to="/reports" class="shortcut-item">
             <div class="shortcut-icon">
@@ -171,7 +171,7 @@
                 <line x1="6" y1="20" x2="6" y2="14"/>
               </svg>
             </div>
-            <span>统计报表</span>
+            <span>{{ $t('dashboard.statisticsReport') }}</span>
           </router-link>
           <router-link to="/workflow/designer" class="shortcut-item">
             <div class="shortcut-icon">
@@ -180,7 +180,7 @@
                 <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
               </svg>
             </div>
-            <span>流程设计</span>
+            <span>{{ $t('dashboard.processDesign') }}</span>
           </router-link>
         </div>
       </div>
@@ -193,17 +193,17 @@
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
-            合同到期提醒
+            {{ $t('dashboard.expiryReminder') }}
           </h3>
         </div>
         <div class="reminder-list">
           <div class="reminder-item" v-for="item in expiringContracts" :key="item.id">
             <div class="reminder-info">
               <span class="reminder-title">{{ item.title }}</span>
-              <span class="reminder-date">到期日期: {{ item.endDate }}</span>
+              <span class="reminder-date">{{ $t('dashboard.dueDate', { date: item.endDate }) }}</span>
             </div>
             <el-tag size="small" :type="item.daysLeft <= 7 ? 'danger' : 'warning'">
-              {{ item.daysLeft }}天后
+              {{ $t('dashboard.daysLeft', { days: item.daysLeft }) }}
             </el-tag>
           </div>
         </div>
@@ -216,7 +216,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
             </svg>
-            最近操作
+            {{ $t('dashboard.recentOperations') }}
           </h3>
         </div>
         <div class="activity-list">
@@ -249,18 +249,18 @@ const authStore = useAuthStore()
 const showWidgetConfig = ref(false)
 
 const userName = computed(() => {
-  return authStore.userInfo.realName || authStore.userInfo.username || '用户'
+  return authStore.userInfo.realName || authStore.userInfo.username || t('dashboard.userFallback')
 })
 
 // Widget定义
 const defaultWidgets = {
-  stats: { visible: true, title: '统计卡片' },
-  todo: { visible: true, title: '待办任务' },
-  recentContracts: { visible: true, title: '最近合同' },
-  chart: { visible: true, title: '类型分布图' },
-  shortcuts: { visible: true, title: '快捷入口' },
-  reminder: { visible: true, title: '到期提醒' },
-  activity: { visible: true, title: '最近操作' }
+  stats: { visible: true },
+  todo: { visible: true },
+  recentContracts: { visible: true },
+  chart: { visible: true },
+  shortcuts: { visible: true },
+  reminder: { visible: true },
+  activity: { visible: true }
 }
 
 const widgets = ref({ ...defaultWidgets })
@@ -269,7 +269,7 @@ const widgets = ref({ ...defaultWidgets })
 const widgetDefinitions = computed(() => {
   return Object.entries(widgets.value).map(([key, value]) => ({
     key,
-    title: value.title,
+    title: t(`dashboard.widget.${key}`),
     visible: value.visible
   }))
 })
@@ -291,7 +291,7 @@ function loadWidgetConfig() {
 function saveWidgetConfig() {
   localStorage.setItem('dashboardWidgets', JSON.stringify(widgets.value))
   showWidgetConfig.value = false
-  ElMessage.success('布局配置已保存')
+  ElMessage.success(t('dashboard.layoutSaved'))
 }
 
 // 恢复默认
@@ -299,15 +299,15 @@ function resetWidgets() {
   widgets.value = { ...defaultWidgets }
   localStorage.removeItem('dashboardWidgets')
   showWidgetConfig.value = false
-  ElMessage.success('已恢复默认布局')
+  ElMessage.success(t('dashboard.layoutReset'))
 }
 
 // 统计数据
 const statsCards = ref([
-  { key: 'total', label: '合同总数', value: 156, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
-  { key: 'pending', label: '待审批', value: 8, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
-  { key: 'approved', label: '已通过', value: 124, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
-  { key: 'expiring', label: '即将到期', value: 5, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
+  { key: 'total', labelKey: 'totalContracts', value: 156, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
+  { key: 'pending', labelKey: 'pendingApproval', value: 8, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
+  { key: 'approved', labelKey: 'approved', value: 124, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
+  { key: 'expiring', labelKey: 'expiring', value: 5, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
 ])
 
 const stats = ref({
@@ -319,31 +319,31 @@ const stats = ref({
 
 // 待办任务
 const todoList = ref([
-  { id: 1, title: '软件开发服务合同审批', type: '服务合同', priority: 'high', time: '2小时前' },
-  { id: 2, title: '办公设备采购合同审批', type: '采购合同', priority: 'medium', time: '5小时前' },
-  { id: 3, title: '办公楼租赁合同审批', type: '租赁合同', priority: 'low', time: '昨天' }
+  { id: 1, title: t('dashboard.mock.todo1Title'), type: t('dashboard.mock.todo1Type'), priority: 'high', time: t('dashboard.time.hoursAgo', { count: 2 }) },
+  { id: 2, title: t('dashboard.mock.todo2Title'), type: t('dashboard.mock.todo2Type'), priority: 'medium', time: t('dashboard.time.hoursAgo', { count: 5 }) },
+  { id: 3, title: t('dashboard.mock.todo3Title'), type: t('dashboard.mock.todo3Type'), priority: 'low', time: t('dashboard.time.yesterday') }
 ])
 
 // 最近合同
 const recentContracts = ref([
-  { id: 1, title: '软件开发服务合同', no: 'CTR-20260227001', status: 'approved', statusText: '已通过' },
-  { id: 2, title: '办公设备采购合同', no: 'CTR-20260227002', status: 'pending', statusText: '待审批' },
-  { id: 3, title: '办公楼租赁合同', no: 'CTR-20260227003', status: 'draft', statusText: '草稿' }
+  { id: 1, title: t('dashboard.mock.contract1'), no: 'CTR-20260227001', status: 'approved', statusText: t('dashboard.status.approved') },
+  { id: 2, title: t('dashboard.mock.contract2'), no: 'CTR-20260227002', status: 'pending', statusText: t('dashboard.status.pending') },
+  { id: 3, title: t('dashboard.mock.contract3'), no: 'CTR-20260227003', status: 'draft', statusText: t('dashboard.status.draft') }
 ])
 
 // 合同类型统计
 const typeStats = ref([
-  { name: '服务合同', value: 45, percent: 80 },
-  { name: '采购合同', value: 38, percent: 65 },
-  { name: '租赁合同', value: 28, percent: 50 },
-  { name: '劳动合同', value: 18, percent: 30 }
+  { name: t('dashboard.mock.typeService'), value: 45, percent: 80 },
+  { name: t('dashboard.mock.typePurchase'), value: 38, percent: 65 },
+  { name: t('dashboard.mock.typeLease'), value: 28, percent: 50 },
+  { name: t('dashboard.mock.typeLabor'), value: 18, percent: 30 }
 ])
 
 // 即将到期合同
 const expiringContracts = ref([
-  { id: 1, title: '办公楼租赁合同', endDate: '2026-03-05', daysLeft: 5 },
-  { id: 2, title: '设备维护服务合同', endDate: '2026-03-15', daysLeft: 15 },
-  { id: 3, title: '办公用品采购合同', endDate: '2026-03-20', daysLeft: 20 }
+  { id: 1, title: t('dashboard.mock.expiring1'), endDate: '2026-03-05', daysLeft: 5 },
+  { id: 2, title: t('dashboard.mock.expiring2'), endDate: '2026-03-15', daysLeft: 15 },
+  { id: 3, title: t('dashboard.mock.expiring3'), endDate: '2026-03-20', daysLeft: 20 }
 ])
 
 // 最近操作
@@ -355,7 +355,7 @@ async function loadRecentActivities() {
     const res = await request.get('/system/logs', { params: { page: 0, size: 5 } })
     const logs = res.content || res.data?.content || []
     recentActivities.value = logs.map(log => ({
-      action: `${log.action || '操作'}: ${log.description || ''}`.trim(),
+      action: `${log.action || t('dashboard.logActionFallback')}: ${log.description || ''}`.trim(),
       time: formatTimeAgo(log.createdAt)
     }))
   } catch (error) {
@@ -391,10 +391,10 @@ async function loadStats() {
     }
     // 更新统计卡片
     statsCards.value = [
-      { key: 'total', label: '合同总数', value: total, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
-      { key: 'pending', label: '待审批', value: pending, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
-      { key: 'approved', label: '已通过', value: approved, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
-      { key: 'expiring', label: '即将到期', value: expiring, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
+      { key: 'total', labelKey: 'totalContracts', value: total, color: 'blue', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/>' },
+      { key: 'pending', labelKey: 'pendingApproval', value: pending, color: 'orange', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>' },
+      { key: 'approved', labelKey: 'approved', value: approved, color: 'green', icon: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/>' },
+      { key: 'expiring', labelKey: 'expiring', value: expiring, color: 'purple', icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' }
     ]
   } catch (error) {
     console.error('加载统计数据失败:', error)
@@ -409,8 +409,8 @@ async function loadTodoList() {
     const items = response.content || response.data || response || []
     todoList.value = items.map(item => ({
       id: item.id,
-      title: item.variables?.contractTitle || item.name || '审批任务',
-      type: item.variables?.contractType || '合同审批',
+      title: item.variables?.contractTitle || item.name || t('dashboard.taskFallback'),
+      type: item.variables?.contractType || t('dashboard.contractApprovalType'),
       priority: item.priority >= 50 ? 'high' : 'medium',
       time: formatTimeAgo(item.createTime)
     }))
@@ -478,10 +478,10 @@ function formatTimeAgo(dateString) {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 60) return `${diffMins}分钟前`
-  if (diffHours < 24) return `${diffHours}小时前`
-  if (diffDays < 7) return `${diffDays}天前`
-  return `${Math.floor(diffDays / 7)}周前`
+  if (diffMins < 60) return t('dashboard.time.minutesAgo', { count: diffMins })
+  if (diffHours < 24) return t('dashboard.time.hoursAgo', { count: diffHours })
+  if (diffDays < 7) return t('dashboard.time.daysAgo', { count: diffDays })
+  return t('dashboard.time.weeksAgo', { count: Math.floor(diffDays / 7) })
 }
 
 // 计算距离天数
@@ -496,14 +496,14 @@ function calculateDaysLeft(endDate) {
 // 获取状态文本
 function getStatusText(status) {
   const statusMap = {
-    draft: '草稿',
-    pending: '待审批',
-    reviewing: '审核中',
-    approved: '已通过',
-    rejected: '已驳回',
-    terminated: '已终止',
-    completed: '已完成',
-    archived: '已归档'
+    draft: t('dashboard.status.draft'),
+    pending: t('dashboard.status.pending'),
+    reviewing: t('dashboard.status.reviewing'),
+    approved: t('dashboard.status.approved'),
+    rejected: t('dashboard.status.rejected'),
+    terminated: t('dashboard.status.terminated'),
+    completed: t('dashboard.status.completed'),
+    archived: t('dashboard.status.archived')
   }
   return statusMap[status] || status
 }

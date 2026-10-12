@@ -3,8 +3,8 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">操作日志</h1>
-        <p class="page-desc">查看系统操作记录和审计日志</p>
+        <h1 class="page-title">{{ $t('system.logs.title') }}</h1>
+        <p class="page-desc">{{ $t('system.logs.pageDesc') }}</p>
       </div>
       <button class="btn-export" @click="handleExport">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -12,7 +12,7 @@
           <polyline points="7,10 12,15 17,10"/>
           <line x1="12" y1="15" x2="12" y2="3"/>
         </svg>
-        导出日志
+        {{ $t('system.logs.exportLog') }}
       </button>
     </div>
 
@@ -29,7 +29,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.total }}</span>
-          <span class="stat-label">日志总数</span>
+          <span class="stat-label">{{ $t('system.logs.totalLogs') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -43,7 +43,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.today }}</span>
-          <span class="stat-label">今日日志</span>
+          <span class="stat-label">{{ $t('system.logs.todayLogs') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -56,7 +56,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.error }}</span>
-          <span class="stat-label">错误日志</span>
+          <span class="stat-label">{{ $t('system.logs.errorLogs') }}</span>
         </div>
       </div>
     </div>
@@ -71,42 +71,42 @@
         <input
           v-model="searchKeyword"
           type="text"
-          placeholder="搜索操作人、操作内容..."
+          :placeholder="$t('system.logs.searchPlaceholder')"
           class="search-input"
           @keyup.enter="handleSearch"
         />
       </div>
       <div class="filter-group">
         <select v-model="filterModule" class="filter-select">
-          <option value="">全部模块</option>
-          <option value="contract">合同管理</option>
-          <option value="template">模板管理</option>
-          <option value="approval">审批管理</option>
-          <option value="system">系统管理</option>
-          <option value="auth">认证管理</option>
+          <option value="">{{ $t('system.logs.allModules') }}</option>
+          <option value="contract">{{ $t('system.logs.moduleContract') }}</option>
+          <option value="template">{{ $t('system.logs.moduleTemplate') }}</option>
+          <option value="approval">{{ $t('system.logs.moduleApproval') }}</option>
+          <option value="system">{{ $t('system.logs.moduleSystem') }}</option>
+          <option value="auth">{{ $t('system.logs.moduleAuth') }}</option>
         </select>
         <select v-model="filterAction" class="filter-select">
-          <option value="">全部操作</option>
-          <option value="create">创建</option>
-          <option value="edit">编辑</option>
-          <option value="delete">删除</option>
-          <option value="approve">审批</option>
-          <option value="login">登录</option>
-          <option value="logout">退出</option>
-          <option value="export">导出</option>
-          <option value="import">导入</option>
+          <option value="">{{ $t('system.logs.allActions') }}</option>
+          <option value="create">{{ $t('system.logs.actionCreate') }}</option>
+          <option value="edit">{{ $t('system.logs.actionEdit') }}</option>
+          <option value="delete">{{ $t('system.logs.actionDelete') }}</option>
+          <option value="approve">{{ $t('system.logs.actionApprove') }}</option>
+          <option value="login">{{ $t('system.logs.actionLogin') }}</option>
+          <option value="logout">{{ $t('system.logs.actionLogout') }}</option>
+          <option value="export">{{ $t('system.logs.actionExport') }}</option>
+          <option value="import">{{ $t('system.logs.actionImport') }}</option>
         </select>
         <select v-model="filterStatus" class="filter-select">
-          <option value="">全部状态</option>
-          <option value="success">成功</option>
-          <option value="failed">失败</option>
+          <option value="">{{ $t('system.logs.allStatus') }}</option>
+          <option value="success">{{ $t('system.logs.statusSuccess') }}</option>
+          <option value="failed">{{ $t('system.logs.statusFailed') }}</option>
         </select>
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="$t('common.to')"
+          :start-placeholder="$t('common.startDate')"
+          :end-placeholder="$t('common.endDate')"
           value-format="YYYY-MM-DD"
           class="date-picker"
         />
@@ -115,14 +115,14 @@
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
           </svg>
-          重置
+          {{ $t('common.reset') }}
         </button>
         <button class="btn-search" @click="handleSearch">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/>
             <path d="m21 21-4.35-4.35"/>
           </svg>
-          搜索
+          {{ $t('common.search') }}
         </button>
       </div>
     </div>
@@ -131,12 +131,12 @@
     <div class="logs-table">
       <el-table :data="tableData" v-loading="loading" style="width: 100%"
         :header-cell-style="{ background: '#f8fafc', color: '#475569', fontWeight: '600', fontSize: '13px' }">
-        <el-table-column prop="createdAt" label="操作时间" width="180">
+        <el-table-column prop="createdAt" :label="$t('system.logs.time')" width="180">
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column prop="username" label="操作人" width="150">
+        <el-table-column prop="username" :label="$t('system.logs.operator')" width="150">
           <template #default="{ row }">
             <div class="user-cell">
               <div class="user-avatar">{{ row.username?.charAt(0)?.toUpperCase() || '-' }}</div>
@@ -144,22 +144,22 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="module" label="模块" width="120">
+        <el-table-column prop="module" :label="$t('system.logs.module')" width="120">
           <template #default="{ row }">
             <span :class="['module-tag', row.module]">{{ getModuleText(row.module) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="action" label="操作类型" width="100">
+        <el-table-column prop="action" :label="$t('system.logs.actionType')" width="100">
           <template #default="{ row }">
             <span :class="['action-tag', row.action]">{{ getActionText(row.action) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="description" label="操作内容" min-width="250" show-overflow-tooltip />
-        <el-table-column prop="ipAddress" label="IP地址" width="140" />
-        <el-table-column prop="status" label="状态" width="80" align="center">
+        <el-table-column prop="description" :label="$t('system.logs.content')" min-width="250" show-overflow-tooltip />
+        <el-table-column prop="ipAddress" :label="$t('system.logs.ip')" width="140" />
+        <el-table-column prop="status" :label="$t('common.status')" width="80" align="center">
           <template #default="{ row }">
             <span :class="['status-tag', row.status]">
-              {{ row.status === 'success' ? '成功' : '失败' }}
+              {{ row.status === 'success' ? $t('system.logs.statusSuccess') : $t('system.logs.statusFailed') }}
             </span>
           </template>
         </el-table-column>
@@ -292,12 +292,12 @@ function handleExport() {
   const dataToExport = tableData.value
 
   if (dataToExport.length === 0) {
-    ElMessage.warning('没有可导出的数据')
+    ElMessage.warning(t('system.logs.noExportData'))
     return
   }
 
   // 创建CSV内容
-  const headers = ['操作时间', '操作人', '模块', '操作类型', '操作内容', 'IP地址', '状态']
+  const headers = [t('system.logs.time'), t('system.logs.operator'), t('system.logs.module'), t('system.logs.actionType'), t('system.logs.content'), t('system.logs.ip'), t('common.status')]
   const csvContent = [
     headers.join(','),
     ...dataToExport.map(log => [
@@ -307,7 +307,7 @@ function handleExport() {
       getActionText(log.action),
       `"${log.description || ''}"`,
       log.ipAddress || '',
-      log.status === 'success' ? '成功' : '失败'
+      log.status === 'success' ? t('system.logs.statusSuccess') : t('system.logs.statusFailed')
     ].join(','))
   ].join('\n')
 
@@ -315,10 +315,10 @@ function handleExport() {
   const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
-  link.download = `操作日志_${new Date().toISOString().slice(0, 10)}.csv`
+  link.download = t('system.logs.exportFileName', { date: new Date().toISOString().slice(0, 10) })
   link.click()
 
-  ElMessage.success(`成功导出 ${dataToExport.length} 条日志记录`)
+  ElMessage.success(t('system.logs.exportSuccess', { count: dataToExport.length }))
 }
 
 function handleSizeChange(size) {
@@ -334,25 +334,25 @@ function handleCurrentChange(page) {
 
 function getModuleText(module) {
   const texts = {
-    contract: '合同管理',
-    template: '模板管理',
-    approval: '审批管理',
-    system: '系统管理',
-    auth: '认证管理'
+    contract: t('system.logs.moduleContract'),
+    template: t('system.logs.moduleTemplate'),
+    approval: t('system.logs.moduleApproval'),
+    system: t('system.logs.moduleSystem'),
+    auth: t('system.logs.moduleAuth')
   }
   return texts[module] || module || '-'
 }
 
 function getActionText(action) {
   const texts = {
-    create: '创建',
-    edit: '编辑',
-    delete: '删除',
-    approve: '审批',
-    login: '登录',
-    logout: '退出',
-    export: '导出',
-    import: '导入'
+    create: t('system.logs.actionCreate'),
+    edit: t('system.logs.actionEdit'),
+    delete: t('system.logs.actionDelete'),
+    approve: t('system.logs.actionApprove'),
+    login: t('system.logs.actionLogin'),
+    logout: t('system.logs.actionLogout'),
+    export: t('system.logs.actionExport'),
+    import: t('system.logs.actionImport')
   }
   return texts[action] || action || '-'
 }

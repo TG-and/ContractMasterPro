@@ -11,20 +11,48 @@
     <!-- 右侧 - 用户操作区 -->
     <div class="header-right">
       <!-- 全屏按钮 -->
-      <el-tooltip content="全屏" placement="bottom">
+      <el-tooltip :content="t('nav.fullscreen')" placement="bottom">
         <div class="header-icon" @click="toggleFullscreen">
           <el-icon><FullScreen /></el-icon>
         </div>
       </el-tooltip>
 
       <!-- 消息通知 - 点击进入消息列表 -->
-      <el-tooltip content="消息" placement="bottom">
+      <el-tooltip :content="t('nav.messages')" placement="bottom">
         <div class="header-icon" @click="goToMessages">
           <el-badge :value="3" :max="99" class="badge">
             <el-icon><Bell /></el-icon>
           </el-badge>
         </div>
       </el-tooltip>
+
+      <!-- 语言切换 -->
+      <el-dropdown
+        trigger="click"
+        class="language-switcher"
+        data-testid="language-switcher"
+        @command="handleLocaleChange"
+      >
+        <div class="lang-switcher">
+          <el-icon><Connection /></el-icon>
+          <span class="lang-name">{{ currentLocaleLabel }}</span>
+        </div>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="item in localeStore.availableLocales"
+              :key="item.value"
+              :command="item.value"
+              :class="{ 'active-lang': localeStore.locale === item.value }"
+              :data-testid="'language-option-' + item.value"
+            >
+              <span class="lang-flag">{{ item.shortLabel }}</span>
+              <span>{{ item.label }}</span>
+              <el-icon v-if="localeStore.locale === item.value" class="lang-check"><Check /></el-icon>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
 
       <!-- 主题切换下拉菜单 -->
       <el-dropdown @command="handleThemeChange" trigger="click">
@@ -67,7 +95,7 @@
             <el-dropdown-menu>
               <el-dropdown-item command="profile">
                 <el-icon><User /></el-icon>
-                个人中心
+                {{ t('nav.profile') }}
               </el-dropdown-item>
               <el-dropdown-item divided command="logout">
                 <el-icon><SwitchButton /></el-icon>
@@ -87,6 +115,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
+import { useLocaleStore } from '@/stores/locale'
 import { ElMessage } from 'element-plus'
 import {
   FullScreen,
@@ -94,7 +123,9 @@ import {
   ArrowDown,
   User,
   SwitchButton,
-  Sunny
+  Sunny,
+  Connection,
+  Check
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -102,6 +133,13 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const themeStore = useThemeStore()
+const localeStore = useLocaleStore()
+
+// 当前语言显示名
+const currentLocaleLabel = computed(() => {
+  const item = localeStore.availableLocales.find((l) => l.value === localeStore.locale)
+  return item ? item.label : localeStore.locale
+})
 
 // 用户信息
 const userInfo = computed(() => authStore.userInfo)
@@ -129,26 +167,30 @@ const hasAvatar = computed(() => !!userAvatarUrl.value)
 const currentModule = computed(() => {
   const path = route.path
   if (path.startsWith('/contracts')) return t('menu.contracts')
+  if (path.startsWith('/templates')) return t('menu.templates')
   if (path.startsWith('/approval')) return t('menu.approval')
   if (path.startsWith('/ai')) return t('menu.aiAssistant')
+  if (path.startsWith('/reports')) return t('menu.reports')
+  if (path.startsWith('/workflow')) return t('menu.workflow')
   if (path.startsWith('/system')) return t('menu.system')
+  if (path.startsWith('/platform')) return t('menu.platform')
   return t('menu.dashboard')
 })
 
 // 当前页面
 const currentPage = computed(() => {
   const path = route.path
-  if (path.includes('/create')) return '创建'
-  if (path.includes('/edit')) return '编辑'
+  if (path.includes('/create')) return t('nav.create')
+  if (path.includes('/edit')) return t('nav.edit')
   if (path.includes('/todo')) return t('approval.todo')
   if (path.includes('/done')) return t('approval.done')
   if (path.includes('/review')) return t('ai.review')
-  if (path.includes('/history')) return '历史'
+  if (path.includes('/history')) return t('nav.history')
   if (path.includes('/users')) return t('system.user')
   if (path.includes('/roles')) return t('system.role')
   if (path.includes('/departments')) return t('system.department')
-  if (path.includes('/config')) return t('system.config')
-  if (path.includes('/logs')) return t('system.logs')
+  if (path.includes('/config')) return t('menu.config')
+  if (path.includes('/logs')) return t('menu.logs')
   return ''
 })
 
@@ -167,7 +209,15 @@ async function handleCommand(command) {
 // 处理主题切换
 function handleThemeChange(themeName) {
   themeStore.setTheme(themeName)
-  ElMessage.success(`主题已切换为：${themeName}`)
+  ElMessage.success(t('nav.themeSwitched', { name: themeName }))
+}
+
+// 处理语言切换
+function handleLocaleChange(localeValue) {
+  if (localeValue === localeStore.locale) return
+  localeStore.setLocale(localeValue)
+  const item = localeStore.availableLocales.find((l) => l.value === localeValue)
+  ElMessage.success(t('nav.languageChanged', { name: item ? item.label : localeValue }))
 }
 
 // 点击头像进入个人中心
@@ -309,6 +359,46 @@ function toggleFullscreen() {
 .theme-switcher:hover {
   background: #f1f5f9;
   color: var(--color-primary);
+}
+
+/* 语言切换器 */
+.lang-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+
+.lang-switcher:hover {
+  background: #f1f5f9;
+  color: var(--color-primary);
+}
+
+.lang-name {
+  font-weight: 500;
+}
+
+.lang-flag {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 8px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.lang-check {
+  margin-left: 12px;
+  color: var(--color-primary);
+}
+
+.active-lang {
+  color: var(--color-primary) !important;
+  font-weight: 500;
 }
 
 .theme-name {

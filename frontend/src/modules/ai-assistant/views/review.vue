@@ -13,8 +13,8 @@
         </svg>
       </div>
       <div class="header-info">
-        <h1 class="page-title">AI 智能审核</h1>
-        <p class="page-desc">智能分析合同风险，提供专业修改建议</p>
+        <h1 class="page-title">{{ $t('ai.reviewPage.title') }}</h1>
+        <p class="page-desc">{{ $t('ai.reviewPage.desc') }}</p>
       </div>
     </div>
 
@@ -29,7 +29,7 @@
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14,2 14,8 20,8"/>
             </svg>
-            文本输入
+            {{ $t('ai.reviewPage.tabs.text') }}
           </button>
           <button :class="['tab-btn', { active: inputMode === 'word' }]" @click="inputMode = 'word'">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -38,7 +38,7 @@
               <path d="M12 18v-6"/>
               <path d="m9 15 3 3 3-3"/>
             </svg>
-            Word上传
+            {{ $t('ai.reviewPage.tabs.word') }}
           </button>
           <button :class="['tab-btn', { active: inputMode === 'pdf' }]" @click="inputMode = 'pdf'">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -47,7 +47,7 @@
               <path d="M10 12h4"/>
               <path d="M10 16h4"/>
             </svg>
-            PDF上传
+            {{ $t('ai.reviewPage.tabs.pdf') }}
           </button>
         </div>
 
@@ -61,56 +61,56 @@
                 <line x1="16" y1="13" x2="8" y2="13"/>
                 <line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
-              合同内容
+              {{ $t('ai.reviewPage.contractContent') }}
             </h3>
             <button class="btn-clear" @click="handleClear">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="3,6 5,6 21,6"/>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
               </svg>
-              清空
+              {{ $t('common.clear') }}
             </button>
           </div>
 
           <div class="form-group">
-            <label>合同编号（可选）</label>
+            <label>{{ $t('ai.reviewPage.contractNo') }}</label>
             <input
               v-model="form.contractNo"
               type="text"
-              placeholder="请输入合同编号"
+              :placeholder="$t('ai.reviewPage.contractNoPlaceholder')"
               class="form-input"
             />
           </div>
 
           <div class="form-group">
-            <label>合同类型</label>
+            <label>{{ $t('ai.reviewPage.contractType') }}</label>
             <select v-model="form.contractType" class="form-select">
-              <option value="">请选择合同类型</option>
-              <option value="采购合同">采购合同</option>
-              <option value="服务合同">服务合同</option>
-              <option value="租赁合同">租赁合同</option>
-              <option value="劳动合同">劳动合同</option>
-              <option value="其他">其他</option>
+              <option value="">{{ $t('ai.reviewPage.contractTypePlaceholder') }}</option>
+              <option value="采购合同">{{ $t('ai.reviewPage.contractTypes.purchase') }}</option>
+              <option value="服务合同">{{ $t('ai.reviewPage.contractTypes.service') }}</option>
+              <option value="租赁合同">{{ $t('ai.reviewPage.contractTypes.rental') }}</option>
+              <option value="劳动合同">{{ $t('ai.reviewPage.contractTypes.labor') }}</option>
+              <option value="其他">{{ $t('ai.reviewPage.contractTypes.other') }}</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label>重点关注（可选）</label>
+            <label>{{ $t('ai.reviewPage.focusPoints') }}</label>
             <input
               v-model="focusPoints"
               type="text"
               class="form-input"
-              placeholder="请输入希望AI重点关注的方面，用逗号分隔，如：违约责任、付款条款"
+              :placeholder="$t('ai.reviewPage.focusPointsPlaceholder')"
             />
-            <div class="input-hint">例如：违约责任、付款条款、争议解决、知识产权</div>
+            <div class="input-hint">{{ $t('ai.reviewPage.focusPointsHint') }}</div>
           </div>
 
           <div class="form-group">
-            <label>合同正文</label>
+            <label>{{ $t('ai.reviewPage.contractBody') }}</label>
             <textarea
               v-model="form.content"
               class="form-textarea"
-              placeholder="请粘贴合同正文内容，AI将自动分析风险点并提供修改建议..."
+              :placeholder="$t('ai.reviewPage.contractBodyPlaceholder')"
               :maxlength="50000"
             ></textarea>
             <div class="word-count">{{ form.content.length }} / 50000</div>
@@ -121,7 +121,7 @@
             <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
             </svg>
-            {{ loading ? '分析中...' : '开始AI审核' }}
+            {{ loading ? $t('ai.reviewPage.analyzing') : $t('ai.reviewPage.startReview') }}
           </button>
         </div>
 
@@ -133,29 +133,29 @@
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14,2 14,8 20,8"/>
               </svg>
-              Word文档审核
+              {{ $t('ai.reviewPage.word.title') }}
             </h3>
           </div>
 
           <div class="form-group">
-            <label>合同编号（可选）</label>
+            <label>{{ $t('ai.reviewPage.contractNo') }}</label>
             <input
               v-model="form.contractNo"
               type="text"
-              placeholder="请输入合同编号"
+              :placeholder="$t('ai.reviewPage.contractNoPlaceholder')"
               class="form-input"
             />
           </div>
 
           <div class="form-group">
-            <label>合同类型</label>
+            <label>{{ $t('ai.reviewPage.contractType') }}</label>
             <select v-model="form.contractType" class="form-select">
-              <option value="">请选择合同类型</option>
-              <option value="采购合同">采购合同</option>
-              <option value="服务合同">服务合同</option>
-              <option value="租赁合同">租赁合同</option>
-              <option value="劳动合同">劳动合同</option>
-              <option value="其他">其他</option>
+              <option value="">{{ $t('ai.reviewPage.contractTypePlaceholder') }}</option>
+              <option value="采购合同">{{ $t('ai.reviewPage.contractTypes.purchase') }}</option>
+              <option value="服务合同">{{ $t('ai.reviewPage.contractTypes.service') }}</option>
+              <option value="租赁合同">{{ $t('ai.reviewPage.contractTypes.rental') }}</option>
+              <option value="劳动合同">{{ $t('ai.reviewPage.contractTypes.labor') }}</option>
+              <option value="其他">{{ $t('ai.reviewPage.contractTypes.other') }}</option>
             </select>
           </div>
 
@@ -174,8 +174,8 @@
                 <polyline points="17,8 12,3 7,8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <p>点击上传Word文档</p>
-              <span>支持 .docx, .doc 格式</span>
+              <p>{{ $t('ai.reviewPage.word.uploadText') }}</p>
+              <span>{{ $t('ai.reviewPage.word.uploadHint') }}</span>
             </div>
             <div v-else class="uploaded-file">
               <div class="file-icon docx">
@@ -201,12 +201,12 @@
             <label class="checkbox-label">
               <input type="checkbox" v-model="addComments" />
               <span class="checkbox-custom"></span>
-              在Word中添加批注
+              {{ $t('ai.reviewPage.word.addComments') }}
             </label>
             <label class="checkbox-label">
               <input type="checkbox" v-model="highlightIssues" />
               <span class="checkbox-custom"></span>
-              高亮显示风险条款
+              {{ $t('ai.reviewPage.word.highlightIssues') }}
             </label>
           </div>
 
@@ -215,7 +215,7 @@
             <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
             </svg>
-            {{ loading ? '分析中...' : '开始AI审核并添加批注' }}
+            {{ loading ? $t('ai.reviewPage.analyzing') : $t('ai.reviewPage.word.startReview') }}
           </button>
 
           <!-- 批注预览说明 -->
@@ -225,7 +225,7 @@
               <line x1="12" y1="16" x2="12" y2="12"/>
               <line x1="12" y1="8" x2="12.01" y2="8"/>
             </svg>
-            <span>审核完成后，AI将在Word文档中以批注形式添加修改建议</span>
+            <span>{{ $t('ai.reviewPage.word.commentInfo') }}</span>
           </div>
         </div>
 
@@ -237,41 +237,41 @@
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14,2 14,8 20,8"/>
               </svg>
-              PDF文档审核
+              {{ $t('ai.reviewPage.pdf.title') }}
             </h3>
           </div>
 
           <div class="form-group">
-            <label>合同编号（可选）</label>
+            <label>{{ $t('ai.reviewPage.contractNo') }}</label>
             <input
               v-model="form.contractNo"
               type="text"
-              placeholder="请输入合同编号"
+              :placeholder="$t('ai.reviewPage.contractNoPlaceholder')"
               class="form-input"
             />
           </div>
 
           <div class="form-group">
-            <label>合同类型</label>
+            <label>{{ $t('ai.reviewPage.contractType') }}</label>
             <select v-model="form.contractType" class="form-select">
-              <option value="">请选择合同类型</option>
-              <option value="采购合同">采购合同</option>
-              <option value="服务合同">服务合同</option>
-              <option value="租赁合同">租赁合同</option>
-              <option value="劳动合同">劳动合同</option>
-              <option value="其他">其他</option>
+              <option value="">{{ $t('ai.reviewPage.contractTypePlaceholder') }}</option>
+              <option value="采购合同">{{ $t('ai.reviewPage.contractTypes.purchase') }}</option>
+              <option value="服务合同">{{ $t('ai.reviewPage.contractTypes.service') }}</option>
+              <option value="租赁合同">{{ $t('ai.reviewPage.contractTypes.rental') }}</option>
+              <option value="劳动合同">{{ $t('ai.reviewPage.contractTypes.labor') }}</option>
+              <option value="其他">{{ $t('ai.reviewPage.contractTypes.other') }}</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label>重点关注（可选）</label>
+            <label>{{ $t('ai.reviewPage.focusPoints') }}</label>
             <input
               v-model="focusPoints"
               type="text"
               class="form-input"
-              placeholder="请输入希望AI重点关注的方面，用逗号分隔，如：违约责任、付款条款"
+              :placeholder="$t('ai.reviewPage.focusPointsPlaceholder')"
             />
-            <div class="input-hint">例如：违约责任、付款条款、争议解决、知识产权</div>
+            <div class="input-hint">{{ $t('ai.reviewPage.focusPointsHint') }}</div>
           </div>
 
           <!-- PDF文件上传区 -->
@@ -289,8 +289,8 @@
                 <polyline points="17,8 12,3 7,8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <p>点击上传PDF文档</p>
-              <span>支持 .pdf 格式</span>
+              <p>{{ $t('ai.reviewPage.pdf.uploadText') }}</p>
+              <span>{{ $t('ai.reviewPage.pdf.uploadHint') }}</span>
             </div>
             <div v-else class="uploaded-file">
               <div class="file-icon pdf">
@@ -317,7 +317,7 @@
             <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
             </svg>
-            {{ loading ? '分析中...' : '开始AI审核' }}
+            {{ loading ? $t('ai.reviewPage.analyzing') : $t('ai.reviewPage.startReview') }}
           </button>
         </div>
 
@@ -331,12 +331,12 @@
             </svg>
           </div>
           <div class="tips-content">
-            <h4>使用提示</h4>
+            <h4>{{ $t('ai.reviewPage.tips.title') }}</h4>
             <ul>
-              <li>支持粘贴合同正文进行AI智能分析</li>
-              <li>AI将识别潜在法律风险点和合规性问题</li>
-              <li>提供针对性修改建议，帮助完善合同条款</li>
-              <li>支持中英文合同内容分析</li>
+              <li>{{ $t('ai.reviewPage.tips.item1') }}</li>
+              <li>{{ $t('ai.reviewPage.tips.item2') }}</li>
+              <li>{{ $t('ai.reviewPage.tips.item3') }}</li>
+              <li>{{ $t('ai.reviewPage.tips.item4') }}</li>
             </ul>
           </div>
         </div>
@@ -369,9 +369,11 @@
                 <span class="risk-desc">{{ getRiskDesc(result.riskLevel) }}</span>
               </div>
             </div>
-            <div class="issue-count">
-              发现 <strong>{{ result.issues?.length || 0 }}</strong> 个风险点
-            </div>
+            <i18n-t keypath="ai.reviewPage.issueCount" tag="div" class="issue-count">
+              <template #count>
+                <strong>{{ result.issues?.length || 0 }}</strong>
+              </template>
+            </i18n-t>
           </div>
 
           <!-- 风险项列表 -->
@@ -408,7 +410,7 @@
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
               <polyline points="22,4 12,14.01 9,11.01"/>
             </svg>
-            <p>未发现风险项</p>
+            <p>{{ $t('ai.reviewPage.noIssues') }}</p>
           </div>
 
           <!-- 修改建议 -->
@@ -420,7 +422,7 @@
                 <line x1="16" y1="13" x2="8" y2="13"/>
                 <line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
-              综合修改建议
+              {{ $t('ai.reviewPage.suggestions') }}
             </h4>
             <div class="suggestions-content">
               {{ result.suggestions }}
@@ -439,8 +441,8 @@
               <circle cx="80" cy="35" r="4" fill="#22c55e"/>
             </svg>
           </div>
-          <h3>等待分析</h3>
-          <p>请在左侧输入合同内容<br/>开始AI智能审核</p>
+          <h3>{{ $t('ai.reviewPage.empty.title') }}</h3>
+          <p>{{ $t('ai.reviewPage.empty.line1') }}<br/>{{ $t('ai.reviewPage.empty.line2') }}</p>
         </div>
       </div>
     </div>
@@ -499,7 +501,7 @@ function handleClear() {
  */
 async function handleReview() {
   if (!form.content) {
-    ElMessage.warning('请输入合同内容')
+    ElMessage.warning(t('ai.reviewPage.messages.contentRequired'))
     return
   }
 
@@ -514,7 +516,7 @@ async function handleReview() {
       focusPoints: focusPoints.value
     })
     result.value = aiResult
-    ElMessage.success('AI审核完成')
+    ElMessage.success(t('ai.reviewPage.messages.reviewComplete'))
 
     // 保存审核记录到后端
     try {
@@ -530,7 +532,7 @@ async function handleReview() {
     }
   } catch (error) {
     console.error('审核失败:', error)
-    ElMessage.error(error.message || 'AI审核失败，请重试')
+    ElMessage.error(error.message || t('ai.reviewPage.messages.reviewFailed'))
   } finally {
     loading.value = false
   }
@@ -541,11 +543,11 @@ async function handleReview() {
  */
 function getRiskLabel(level) {
   const labels = {
-    high: '高风险',
-    medium: '中等风险',
-    low: '低风险'
+    high: t('ai.high'),
+    medium: t('ai.medium'),
+    low: t('ai.low')
   }
-  return labels[level] || '待评估'
+  return labels[level] || t('ai.pendingAssessment')
 }
 
 /**
@@ -553,9 +555,9 @@ function getRiskLabel(level) {
  */
 function getRiskDesc(level) {
   const descs = {
-    high: '存在较多风险点，建议仔细修改',
-    medium: '存在一些风险点，建议适当完善',
-    low: '风险较低，条款较为完善'
+    high: t('ai.reviewPage.riskDesc.high'),
+    medium: t('ai.reviewPage.riskDesc.medium'),
+    low: t('ai.reviewPage.riskDesc.low')
   }
   return descs[level] || ''
 }
@@ -565,9 +567,9 @@ function getRiskDesc(level) {
  */
 function getSeverityText(severity) {
   const texts = {
-    high: '严重',
-    medium: '中等',
-    low: '轻微'
+    high: t('ai.reviewPage.severity.high'),
+    medium: t('ai.reviewPage.severity.medium'),
+    low: t('ai.reviewPage.severity.low')
   }
   return texts[severity] || ''
 }
@@ -596,18 +598,18 @@ function handleWordFileChange(event) {
   const isValid = allowedTypes.some(type => fileName.endsWith(type))
 
   if (!isValid) {
-    ElMessage.warning('请上传 .docx 或 .doc 格式的Word文件')
+    ElMessage.warning(t('ai.reviewPage.messages.invalidWordFile'))
     return
   }
 
   // 验证文件大小 (最大10MB)
   if (file.size > 10 * 1024 * 1024) {
-    ElMessage.warning('文件大小不能超过10MB')
+    ElMessage.warning(t('ai.reviewPage.messages.fileTooLarge'))
     return
   }
 
   uploadedFile.value = file
-  ElMessage.success('文件上传成功: ' + file.name)
+  ElMessage.success(t('ai.reviewPage.messages.uploadSuccess', { name: file.name }))
 }
 
 /**
@@ -627,15 +629,15 @@ function handlePdfFileChange(event) {
   const file = event.target.files[0]
   if (file) {
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      ElMessage.warning('请上传PDF文件')
+      ElMessage.warning(t('ai.reviewPage.messages.invalidPdfFile'))
       return
     }
     if (file.size > 10 * 1024 * 1024) {
-      ElMessage.warning('文件大小不能超过10MB')
+      ElMessage.warning(t('ai.reviewPage.messages.fileTooLarge'))
       return
     }
     pdfFile.value = file
-    ElMessage.success('PDF文件上传成功')
+    ElMessage.success(t('ai.reviewPage.messages.pdfUploadSuccess'))
   }
 }
 
@@ -665,7 +667,7 @@ async function saveReviewRecord(data) {
  */
 async function handlePdfReview() {
   if (!pdfFile.value) {
-    ElMessage.warning('请先上传PDF文档')
+    ElMessage.warning(t('ai.reviewPage.messages.pdfRequired'))
     return
   }
 
@@ -683,7 +685,7 @@ async function handlePdfReview() {
 
     console.log('AI审核结果:', aiResult)
     result.value = aiResult
-    ElMessage.success('PDF文档审核完成')
+    ElMessage.success(t('ai.reviewPage.messages.pdfReviewComplete'))
 
     // 保存审核记录
     await saveReviewRecord({
@@ -700,7 +702,7 @@ async function handlePdfReview() {
     removePdfFile()
   } catch (error) {
     console.error('PDF审核失败:', error)
-    const errorMsg = error.message || '审核失败，请重试'
+    const errorMsg = error.message || t('ai.reviewPage.messages.reviewFailedRetry')
     ElMessage.error(errorMsg)
   } finally {
     loading.value = false
@@ -712,7 +714,7 @@ async function handlePdfReview() {
  */
 async function handleWordReview() {
   if (!uploadedFile.value) {
-    ElMessage.warning('请先上传Word文档')
+    ElMessage.warning(t('ai.reviewPage.messages.wordRequired'))
     return
   }
 
@@ -740,18 +742,18 @@ async function handleWordReview() {
       })
 
       // 生成文件名
-      const fileName = uploadedFile.value.name.replace('.docx', '_审核报告.docx')
+      const fileName = uploadedFile.value.name.replace('.docx', t('ai.reviewPage.word.reportFileName'))
 
       // 下载文件
       downloadWord(wordBlob, fileName)
 
-      ElMessage.success('审核完成！已生成带审核报告的Word文档')
+      ElMessage.success(t('ai.reviewPage.messages.wordReviewComplete'))
     } else {
-      ElMessage.success('AI审核完成')
+      ElMessage.success(t('ai.reviewPage.messages.reviewComplete'))
     }
   } catch (error) {
     console.error('审核失败:', error)
-    ElMessage.error(error.message || 'AI审核失败，请重试')
+    ElMessage.error(error.message || t('ai.reviewPage.messages.reviewFailed'))
   } finally {
     loading.value = false
   }

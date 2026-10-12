@@ -1,6 +1,7 @@
 package com.platform.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.platform.common.i18n.MessageSourceHolder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -56,7 +57,7 @@ public class ApiResponse<T> implements Serializable {
     public static <T> ApiResponse<T> success(T data) {
         ApiResponse<T> response = new ApiResponse<>();
         response.setSuccess(true);
-        response.setMessage("操作成功");
+        response.setMessage(MessageSourceHolder.get("common.operation.success"));
         response.setData(data);
         response.setTimestamp(System.currentTimeMillis());
         return response;

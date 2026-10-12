@@ -1,18 +1,11 @@
 // vue-i18n 多语言配置文件
 import { createI18n } from 'vue-i18n'
+import { messages, DEFAULT_LOCALE, FALLBACK_LOCALE, normalizeLocale } from '@/locales'
 
-// 静态导入语言包
-import zhCN from './locales/zh-CN.json'
-import enUS from './locales/en-US.json'
-
-// 从localStorage获取保存的语言设置，默认中文
-const savedLocale = localStorage.getItem('locale') || 'zh-CN'
-
-// 语言包
-const messages = {
-  'zh-CN': zhCN,
-  'en-US': enUS
-}
+// 从 localStorage 获取保存的语言设置，默认中文
+const savedLocale = normalizeLocale(
+  typeof localStorage !== 'undefined' ? localStorage.getItem('locale') : DEFAULT_LOCALE
+)
 
 // 日期时间格式化配置
 const datetimeFormats = {
@@ -26,23 +19,24 @@ const datetimeFormats = {
   }
 }
 
-// 数字格式化配置
+// 数字格式化配置（金额按合同币种动态格式化，见 @/utils/format）
 const numberFormats = {
   'zh-CN': {
-    currency: { style: 'currency', currency: 'CNY', currencyDisplay: 'symbol' },
-    decimal: { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    decimal: { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 },
+    integer: { style: 'decimal', maximumFractionDigits: 0 }
   },
   'en-US': {
-    currency: { style: 'currency', currency: 'USD', currencyDisplay: 'symbol' },
-    decimal: { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    decimal: { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 },
+    integer: { style: 'decimal', maximumFractionDigits: 0 }
   }
 }
 
-// 创建i18n实例
+// 创建 i18n 实例
 const i18n = createI18n({
   legacy: false,
+  globalInjection: true,
   locale: savedLocale,
-  fallbackLocale: 'zh-CN',
+  fallbackLocale: FALLBACK_LOCALE,
   messages,
   datetimeFormats,
   numberFormats

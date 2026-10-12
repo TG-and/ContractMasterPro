@@ -1,8 +1,8 @@
 <template>
   <div class="contract-no-generator">
-    <span class="label">合同编号</span>
+    <span class="label">{{ $t('contract.no') }}</span>
     <span class="value" :class="{ 'is-loading': loading }">
-      {{ loading ? '生成中...' : contractNo }}
+      {{ loading ? $t('contract.messages.generating') : contractNo }}
     </span>
   </div>
 </template>

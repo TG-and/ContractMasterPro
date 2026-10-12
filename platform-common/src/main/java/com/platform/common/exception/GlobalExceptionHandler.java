@@ -1,6 +1,7 @@
 package com.platform.common.exception;
 
 import com.platform.common.dto.ApiResponse;
+import com.platform.common.i18n.MessageSourceHolder;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,8 @@ import java.util.stream.Collectors;
 
 /**
  * 全局异常处理器
+ *
+ * <p>所有对外 message 均经 {@link MessageSourceHolder} 按 Accept-Language 本地化（zh/en）。</p>
  */
 @Slf4j
 @RestControllerAdvice
@@ -59,7 +62,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingParameterException(MissingServletRequestParameterException ex) {
-        String message = String.format("缺少必需参数: %s", ex.getParameterName());
+        String message = MessageSourceHolder.get("error.missing.parameter", ex.getParameterName());
         log.warn(message);
         return ResponseEntity.badRequest()
                 .body(ApiResponse.badRequest(message));
@@ -70,7 +73,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatchException(MethodArgumentTypeMismatchException ex) {
-        String message = String.format("参数 %s 类型错误，期望类型: %s", ex.getName(), ex.getRequiredType().getSimpleName());
+        String requiredType = ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown";
+        String message = MessageSourceHolder.get("error.type.mismatch", ex.getName(), requiredType);
         log.warn(message);
         return ResponseEntity.badRequest()
                 .body(ApiResponse.badRequest(message));
@@ -83,7 +87,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(AuthenticationException ex) {
         log.warn("认证失败: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.unauthorized("认证失败: " + ex.getMessage()));
+                .body(ApiResponse.unauthorized(MessageSourceHolder.get("error.authentication")));
     }
 
     /**
@@ -93,7 +97,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleBadCredentialsException(BadCredentialsException ex) {
         log.warn("用户名或密码错误");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.unauthorized("用户名或密码错误"));
+                .body(ApiResponse.unauthorized(MessageSourceHolder.get("error.bad.credentials")));
     }
 
     /**
@@ -103,7 +107,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAccessDeniedException(AccessDeniedException ex) {
         log.warn("访问被拒绝: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.forbidden("没有权限执行此操作"));
+                .body(ApiResponse.forbidden(MessageSourceHolder.get("error.access.denied")));
     }
 
     /**
@@ -111,7 +115,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethodNotSupportedException(HttpRequestMethodNotSupportedException ex) {
-        String message = String.format("请求方法 %s 不支持", ex.getMethod());
+        String message = MessageSourceHolder.get("error.method.not.supported", ex.getMethod());
         log.warn(message);
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ApiResponse.error("METHOD_NOT_ALLOWED", message));
@@ -124,7 +128,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleNoHandlerFoundException(NoHandlerFoundException ex) {
         log.warn("请求路径不存在: {}", ex.getRequestURL());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.notFound("请求的资源不存在"));
+                .body(ApiResponse.notFound(MessageSourceHolder.get("error.not.found")));
     }
 
     /**
@@ -134,7 +138,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(NoResourceFoundException ex) {
         log.warn("请求路径不存在: {} {}", ex.getHttpMethod(), ex.getResourcePath());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.notFound("请求的资源不存在"));
+                .body(ApiResponse.notFound(MessageSourceHolder.get("error.not.found")));
     }
 
     /**
@@ -158,6 +162,6 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.serverError("服务器内部错误，请稍后重试"));
+                .body(ApiResponse.serverError(MessageSourceHolder.get("error.server")));
     }
 }

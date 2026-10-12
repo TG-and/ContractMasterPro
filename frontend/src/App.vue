@@ -1,17 +1,22 @@
 <template>
-  <div id="app" :class="{ dark: themeStore.isDark }">
-    <router-view />
-  </div>
+  <el-config-provider :locale="localeStore.elementLocale">
+    <div id="app" :class="{ dark: themeStore.isDark }">
+      <router-view />
+    </div>
+  </el-config-provider>
 </template>
 
 <script setup>
 import { onMounted } from 'vue'
 import { useThemeStore } from '@/stores/theme'
+import { useLocaleStore } from '@/stores/locale'
 
 const themeStore = useThemeStore()
+const localeStore = useLocaleStore()
 
 onMounted(() => {
   themeStore.initTheme()
+  localeStore.init()
 })
 </script>
 

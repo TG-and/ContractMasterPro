@@ -10,7 +10,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
-          返回
+          {{ t('contract.actions.back') }}
         </button>
         <div class="header-info">
           <h1 class="page-title">{{ contract.title }}</h1>
@@ -42,14 +42,14 @@
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
             </svg>
-            编辑
+            {{ t('contract.actions.edit') }}
           </button>
           <button class="btn-primary" @click="handleSubmit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9,11 12,14 22,4"/>
               <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
             </svg>
-            提交审批
+            {{ t('contract.actions.submit') }}
           </button>
         </template>
         <template v-else-if="contract.status === 'pending' || contract.status === 'reviewing'">
@@ -58,7 +58,7 @@
               <polyline points="1,4 1,10 7,10"/>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
             </svg>
-            撤回
+            {{ t('contract.actions.withdraw') }}
           </button>
         </template>
         <template v-else-if="contract.status === 'approved'">
@@ -67,7 +67,7 @@
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
               <polyline points="22,4 12,14.01 9,11.01"/>
             </svg>
-            确认完成
+            {{ t('contract.actions.complete') }}
           </button>
         </template>
         <template v-else-if="contract.status === 'completed'">
@@ -77,7 +77,7 @@
               <rect x="1" y="3" width="22" height="5"/>
               <line x1="10" y1="12" x2="14" y2="12"/>
             </svg>
-            归档
+            {{ t('contract.actions.archive') }}
           </button>
         </template>
       </div>
@@ -99,7 +99,7 @@
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                   <polyline points="14,2 14,8 20,8"/>
                 </svg>
-                基本信息
+                {{ t('contract.detail.basicInfo') }}
               </div>
               <div
                 :class="['tab-item', { active: activeTab === 'content' }]"
@@ -109,7 +109,7 @@
                   <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                   <polyline points="14 2 14 8 20 8"/>
                 </svg>
-                合同内容
+                {{ t('contract.detail.contractContent') }}
               </div>
               <div
                 :class="['tab-item', { active: activeTab === 'approval' }]"
@@ -119,7 +119,7 @@
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                   <polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
-                审批流程
+                {{ t('contract.detail.approvalProcess') }}
               </div>
               <div
                 :class="['tab-item', { active: activeTab === 'milestone' }]"
@@ -128,7 +128,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-                里程碑
+                {{ t('contract.detail.milestoneTab') }}
               </div>
               <div
                 :class="['tab-item', { active: activeTab === 'ai-review' }]"
@@ -139,7 +139,7 @@
                   <path d="M2 17l10 5 10-5"/>
                   <path d="M2 12l10 5 10-5"/>
                 </svg>
-                AI审核
+                {{ t('contract.detail.aiReview') }}
               </div>
             </div>
           </div>
@@ -148,36 +148,36 @@
         <!-- 基本信息 -->
         <div v-show="activeTab === 'info'" class="section-card">
           <div class="card-header">
-            <h2 class="card-title">基本信息</h2>
+            <h2 class="card-title">{{ t('contract.detail.basicInfo') }}</h2>
           </div>
           <div class="info-grid">
             <div class="info-item">
-              <span class="info-label">合同类型</span>
-              <span class="info-value">{{ contract.type }}</span>
+              <span class="info-label">{{ t('contract.type') }}</span>
+              <span class="info-value">{{ getTypeText(contract.type) }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">合同金额</span>
+              <span class="info-label">{{ t('contract.amount') }}</span>
               <span class="info-value amount">{{ formatCurrency(contract.amount, contract.currency) }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">甲方</span>
+              <span class="info-label">{{ t('contract.partyA') }}</span>
               <span class="info-value">{{ contract.partyA }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">乙方</span>
+              <span class="info-label">{{ t('contract.partyB') }}</span>
               <span class="info-value">{{ contract.partyB }}</span>
             </div>
             <div class="info-item" v-if="contract.partyC">
-              <span class="info-label">丙方</span>
+              <span class="info-label">{{ t('contract.detail.partyC') }}</span>
               <span class="info-value">{{ contract.partyC }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">签订日期</span>
+              <span class="info-label">{{ t('contract.form.signDate') }}</span>
               <span class="info-value">{{ contract.signDate }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">合同期限</span>
-              <span class="info-value">{{ contract.startDate }} 至 {{ contract.endDate }}</span>
+              <span class="info-label">{{ t('contract.detail.contractTerm') }}</span>
+              <span class="info-value">{{ t('contract.detail.dateRange', { start: contract.startDate, end: contract.endDate }) }}</span>
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@
         <!-- 合同内容 -->
         <div v-show="activeTab === 'content'" class="section-card">
           <div class="card-header">
-            <h2 class="card-title">合同内容</h2>
+            <h2 class="card-title">{{ t('contract.detail.contractContent') }}</h2>
           </div>
           <div class="content-body" v-if="contract.content">
             <p>{{ contract.content }}</p>
@@ -195,14 +195,14 @@
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14,2 14,8 20,8"/>
             </svg>
-            <p>暂无合同内容</p>
+            <p>{{ t('contract.detail.noContent') }}</p>
           </div>
         </div>
 
         <!-- 审批流程 -->
         <div v-show="activeTab === 'approval'" class="section-card">
           <div class="card-header">
-            <h2 class="card-title">审批流程</h2>
+            <h2 class="card-title">{{ t('contract.detail.approvalProcess') }}</h2>
             <div class="workflow-info" v-if="contractWorkflowInfo.workflowName">
               <span class="workflow-name">{{ contractWorkflowInfo.workflowName }}</span>
               <el-tag :type="getWorkflowStatusType(contractWorkflowInfo.status)" size="small">
@@ -218,20 +218,20 @@
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12,6 12,12 16,14"/>
               </svg>
-              <span>您有待处理的审批任务：<strong>{{ pendingTask.taskName }}</strong></span>
+              <span>{{ t('contract.detail.pendingTask', { name: pendingTask.taskName }) }}</span>
             </div>
             <div class="pending-actions">
               <button class="btn-approve" @click="openApprovalDialog('approve')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="20,6 9,17 4,12"/>
                 </svg>
-                通过
+                {{ t('contract.actions.approve') }}
               </button>
               <button class="btn-reject" @click="openApprovalDialog('reject')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
-                驳回
+                {{ t('contract.actions.reject') }}
               </button>
             </div>
           </div>
@@ -265,13 +265,13 @@
         <!-- 里程碑跟踪 -->
         <div v-show="activeTab === 'milestone'" class="section-card">
           <div class="card-header">
-            <h2 class="card-title">里程碑跟踪</h2>
+            <h2 class="card-title">{{ t('contract.detail.milestones') }}</h2>
             <button class="btn-add-milestone" @click="openMilestoneDialog()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              添加里程碑
+              {{ t('contract.actions.addMilestone') }}
             </button>
           </div>
 
@@ -279,25 +279,25 @@
           <div class="milestone-stats">
             <div class="stat-item">
               <span class="stat-value">{{ milestoneStats.total }}</span>
-              <span class="stat-label">总里程碑</span>
+              <span class="stat-label">{{ t('contract.detail.totalMilestones') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value completed">{{ milestoneStats.completed }}</span>
-              <span class="stat-label">已完成</span>
+              <span class="stat-label">{{ t('contract.detail.milestoneStatus.completed') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value pending">{{ milestoneStats.pending }}</span>
-              <span class="stat-label">进行中</span>
+              <span class="stat-label">{{ t('contract.detail.inProgress') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value delayed">{{ milestoneStats.delayed }}</span>
-              <span class="stat-label">已延期</span>
+              <span class="stat-label">{{ t('contract.detail.milestoneStatus.delayed') }}</span>
             </div>
           </div>
 
           <!-- 里程碑列表 -->
           <div v-if="loadingMilestones" class="loading-state">
-            加载中...
+            {{ t('contract.messages.loading') }}
           </div>
           <div v-else-if="milestones.length > 0" class="milestone-list">
             <div
@@ -326,21 +326,21 @@
                 </div>
                 <div class="milestone-dates">
                   <div class="date-item">
-                    <span class="date-label">计划日期：</span>
+                    <span class="date-label">{{ t('contract.detail.plannedDateLabel') }}</span>
                     <span class="date-value">{{ milestone.plannedDate || '-' }}</span>
                   </div>
                   <div class="date-item" v-if="milestone.actualDate">
-                    <span class="date-label">实际日期：</span>
+                    <span class="date-label">{{ t('contract.detail.actualDateLabel') }}</span>
                     <span class="date-value completed">{{ milestone.actualDate }}</span>
                   </div>
                 </div>
                 <div class="milestone-remark" v-if="milestone.remark">
-                  <span class="remark-label">备注：</span>
+                  <span class="remark-label">{{ t('contract.detail.remarkLabel') }}</span>
                   <span class="remark-value">{{ milestone.remark }}</span>
                 </div>
                 <div class="milestone-actions">
-                  <el-button link type="primary" size="small" @click="openMilestoneDialog(milestone)">编辑</el-button>
-                  <el-button link type="danger" size="small" @click="handleDeleteMilestone(milestone.id)">删除</el-button>
+                  <el-button link type="primary" size="small" @click="openMilestoneDialog(milestone)">{{ t('contract.actions.edit') }}</el-button>
+                  <el-button link type="danger" size="small" @click="handleDeleteMilestone(milestone.id)">{{ t('contract.actions.delete') }}</el-button>
                 </div>
               </div>
             </div>
@@ -349,70 +349,70 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
-            <p>暂无里程碑</p>
-            <el-button type="primary" size="small" @click="openMilestoneDialog()">添加里程碑</el-button>
+            <p>{{ t('contract.detail.noMilestones') }}</p>
+            <el-button type="primary" size="small" @click="openMilestoneDialog()">{{ t('contract.actions.addMilestone') }}</el-button>
           </div>
         </div>
 
         <!-- 审批对话框 -->
-        <el-dialog v-model="showApprovalDialog" :title="approvalAction === 'approve' ? '审批通过' : '审批驳回'" width="500px">
+        <el-dialog v-model="showApprovalDialog" :title="approvalAction === 'approve' ? t('contract.detail.approveTitle') : t('contract.detail.rejectTitle')" width="500px">
           <div class="approval-dialog-content">
             <div class="dialog-info">
-              <span class="label">合同：</span>
+              <span class="label">{{ t('contract.detail.contractLabel') }}</span>
               <span class="value">{{ contract.title }}</span>
             </div>
             <div class="dialog-info" v-if="pendingTask">
-              <span class="label">当前任务：</span>
+              <span class="label">{{ t('contract.detail.currentTaskLabel') }}</span>
               <span class="value">{{ pendingTask.taskName }}</span>
             </div>
             <div class="form-group">
-              <label class="form-label">审批意见</label>
+              <label class="form-label">{{ t('contract.detail.approvalComment') }}</label>
               <textarea
                 v-model="approvalComment"
                 class="form-textarea"
-                :placeholder="approvalAction === 'approve' ? '请输入审批意见（可选）' : '请输入驳回原因（必填）'"
+                :placeholder="approvalAction === 'approve' ? t('contract.detail.approvalCommentPlaceholder') : t('contract.detail.rejectionReasonPlaceholder')"
                 rows="4"
               ></textarea>
             </div>
           </div>
           <template #footer>
-            <el-button @click="showApprovalDialog = false">取消</el-button>
+            <el-button @click="showApprovalDialog = false">{{ t('contract.actions.cancel') }}</el-button>
             <el-button type="primary" @click="handleApproval">
-              {{ approvalAction === 'approve' ? '确认通过' : '确认驳回' }}
+              {{ approvalAction === 'approve' ? t('contract.detail.confirmApprove') : t('contract.detail.confirmReject') }}
             </el-button>
           </template>
         </el-dialog>
 
         <!-- 里程碑对话框 -->
-        <el-dialog v-model="showMilestoneDialog" :title="editingMilestone ? '编辑里程碑' : '添加里程碑'" width="500px">
+        <el-dialog v-model="showMilestoneDialog" :title="editingMilestone ? t('contract.detail.editMilestone') : t('contract.detail.addMilestone')" width="500px">
           <div class="milestone-dialog-content">
             <div class="form-group">
-              <label class="form-label">里程碑名称 <span class="required">*</span></label>
+              <label class="form-label">{{ t('contract.detail.milestoneName') }} <span class="required">*</span></label>
               <input
                 v-model="milestoneForm.name"
                 type="text"
                 class="form-input"
-                placeholder="请输入里程碑名称"
+                :placeholder="t('contract.detail.milestoneNamePlaceholder')"
               />
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">计划日期</label>
+                <label class="form-label">{{ t('contract.detail.plannedDate') }}</label>
                 <el-date-picker
                   v-model="milestoneForm.plannedDate"
                   type="date"
-                  placeholder="选择计划日期"
+                  :placeholder="t('contract.detail.selectPlannedDate')"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
                   class="form-date-picker"
                 />
               </div>
               <div class="form-group">
-                <label class="form-label">实际日期</label>
+                <label class="form-label">{{ t('contract.detail.actualDate') }}</label>
                 <el-date-picker
                   v-model="milestoneForm.actualDate"
                   type="date"
-                  placeholder="选择实际日期"
+                  :placeholder="t('contract.detail.selectActualDate')"
                   format="YYYY-MM-DD"
                   value-format="YYYY-MM-DD"
                   class="form-date-picker"
@@ -420,27 +420,27 @@
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">状态</label>
+              <label class="form-label">{{ t('contract.detail.status') }}</label>
               <select v-model="milestoneForm.status" class="form-select">
-                <option value="pending">待完成</option>
-                <option value="completed">已完成</option>
-                <option value="delayed">已延期</option>
+                <option value="pending">{{ t('contract.detail.milestoneStatus.pending') }}</option>
+                <option value="completed">{{ t('contract.detail.milestoneStatus.completed') }}</option>
+                <option value="delayed">{{ t('contract.detail.milestoneStatus.delayed') }}</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">备注</label>
+              <label class="form-label">{{ t('contract.detail.remark') }}</label>
               <textarea
                 v-model="milestoneForm.remark"
                 class="form-textarea"
-                placeholder="请输入备注信息"
+                :placeholder="t('contract.detail.remarkPlaceholder')"
                 rows="3"
               ></textarea>
             </div>
           </div>
           <template #footer>
-            <el-button @click="showMilestoneDialog = false">取消</el-button>
+            <el-button @click="showMilestoneDialog = false">{{ t('contract.actions.cancel') }}</el-button>
             <el-button type="primary" @click="handleSaveMilestone">
-              {{ editingMilestone ? '保存' : '添加' }}
+              {{ editingMilestone ? t('contract.actions.save') : t('contract.actions.add') }}
             </el-button>
           </template>
         </el-dialog>
@@ -448,18 +448,18 @@
         <!-- AI审核历史 -->
         <div v-show="activeTab === 'ai-review'" class="section-card">
           <div class="card-header">
-            <h2 class="card-title">AI审核历史</h2>
+            <h2 class="card-title">{{ t('contract.detail.aiReviewHistory') }}</h2>
             <button class="btn-ai-review" @click="goToAIReview">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                 <path d="M2 17l10 5 10-5"/>
                 <path d="M2 12l10 5 10-5"/>
               </svg>
-              AI审核
+              {{ t('contract.detail.aiReview') }}
             </button>
           </div>
           <div v-if="loadingReviewHistory" class="loading-state">
-            加载中...
+            {{ t('contract.messages.loading') }}
           </div>
           <div v-else-if="reviewHistory.length > 0" class="review-cards">
             <div v-for="record in reviewHistory" :key="record.id" class="review-card">
@@ -470,15 +470,15 @@
                 </el-tag>
               </div>
               <div class="review-focus-points" v-if="record.focusPoints">
-                <span class="label">关注点：</span>
+                <span class="label">{{ t('contract.detail.focusPoints') }}</span>
                 <span class="value">{{ record.focusPoints }}</span>
               </div>
               <div class="review-issues" v-if="record.issues && record.issues.length > 0">
-                <span class="label">发现问题：</span>
-                <span class="value">{{ record.issues.length }} 个</span>
+                <span class="label">{{ t('contract.detail.issuesFound') }}</span>
+                <span class="value">{{ t('contract.detail.issueCount', { count: record.issues.length }) }}</span>
               </div>
               <div class="review-actions">
-                <el-button link type="primary" @click="viewReviewDetail(record)">查看详情</el-button>
+                <el-button link type="primary" @click="viewReviewDetail(record)">{{ t('contract.detail.viewDetail') }}</el-button>
               </div>
             </div>
           </div>
@@ -488,8 +488,8 @@
               <path d="M2 17l10 5 10-5"/>
               <path d="M2 12l10 5 10-5"/>
             </svg>
-            <p>暂无AI审核记录</p>
-            <el-button type="primary" size="small" @click="goToAIReview">发起AI审核</el-button>
+            <p>{{ t('contract.detail.noAIReview') }}</p>
+            <el-button type="primary" size="small" @click="goToAIReview">{{ t('contract.detail.startAIReview') }}</el-button>
           </div>
         </div>
       </div>
@@ -499,13 +499,13 @@
         <!-- 附件列表 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">合同附件</h2>
+            <h2 class="card-title">{{ t('contract.detail.attachments') }}</h2>
             <button class="btn-add-file" v-if="contract.status === 'draft'" @click="handleUpload">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              上传
+              {{ t('contract.detail.upload') }}
             </button>
           </div>
           <div class="attachment-list">
@@ -520,7 +520,7 @@
                 <span class="file-name">{{ file.name }}</span>
                 <span class="file-size">{{ file.size }}</span>
               </div>
-              <button class="btn-icon" @click="handleDownload(file)" title="下载">
+              <button class="btn-icon" @click="handleDownload(file)" :title="t('contract.actions.download')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7,10 12,15 17,10"/>
@@ -529,7 +529,7 @@
               </button>
             </div>
             <div v-if="attachments.length === 0" class="no-attachment">
-              <p>暂无附件</p>
+              <p>{{ t('contract.detail.noAttachments') }}</p>
             </div>
           </div>
         </div>
@@ -537,7 +537,7 @@
         <!-- 操作记录 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">操作记录</h2>
+            <h2 class="card-title">{{ t('contract.detail.operationLogs') }}</h2>
           </div>
           <div class="timeline">
             <div class="timeline-item" v-for="log in operationLogs" :key="log.id">
@@ -558,15 +558,22 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import ContractLifecycle from '@/components/lifecycle/ContractLifecycle.vue'
 import { getContractById, submitContract, cancelContractApproval, getMilestones, createMilestone, updateMilestone, deleteMilestone } from '@/modules/contract/api'
 import { getContractReviewHistory } from '@/modules/ai-assistant/api'
 import { getTodoList, approve, reject } from '@/modules/approval/api'
 import request from '@/utils/request'
+import { useFormat } from '@/composables/useFormat'
 
 const router = useRouter()
 const route = useRoute()
+const { t, te } = useI18n()
+const {
+  formatDateTime: formatDateTimeTz,
+  formatCurrency: formatCurrencyTz
+} = useFormat()
 
 // 当前激活的标签页
 const activeTab = ref('info')
@@ -717,7 +724,7 @@ async function fetchApprovalProgress(contractId) {
     if (data && data.hasProcess) {
       contractWorkflowInfo.value = {
         workflowId: data.processInstance?.processInstanceId || null,
-        workflowName: '合同审批流程',
+        workflowName: t('contract.detail.approvalProcessName'),
         workflowInstanceId: data.processInstance?.processInstanceId || null,
         status: data.status || ''
       }
@@ -725,8 +732,8 @@ async function fetchApprovalProgress(contractId) {
       if (data.processInstance?.tasks && data.processInstance.tasks.length > 0) {
         const tasks = data.processInstance.tasks
         approvalNodes.value = tasks.map((task, index) => ({
-          title: task.taskName || task.name || `审批节点${index + 1}`,
-          handler: task.assignee || '待处理',
+          title: task.taskName || task.name || t('contract.detail.approvalNode', { index: index + 1 }),
+          handler: task.assignee || t('contract.detail.pendingHandler'),
           status: index === 0 ? 'current' : 'pending',
           time: '',
           opinion: ''
@@ -750,7 +757,7 @@ async function fetchApprovalProgress(contractId) {
       const historicTasks = historyData.historicTasks
       if (historicTasks.length > 0) {
         const historyNodes = historicTasks.map(task => ({
-          title: task.taskName || task.name || '审批',
+          title: task.taskName || task.name || t('contract.detail.approvalNodeDefault'),
           handler: task.assignee || task.assigneeId || '-',
           status: 'completed',
           time: task.endTime || task.time || '',
@@ -796,17 +803,17 @@ async function handleApproval() {
   try {
     if (approvalAction.value === 'approve') {
       await approve(pendingTask.value.id, { comment: approvalComment.value })
-      ElMessage.success('审批已通过')
+      ElMessage.success(t('contract.messages.approvalSuccess'))
     } else {
       await reject(pendingTask.value.id, { comment: approvalComment.value })
-      ElMessage.success('已驳回')
+      ElMessage.success(t('contract.messages.rejected'))
     }
     showApprovalDialog.value = false
     // Refresh workflow info
     fetchWorkflowTasks(route.params.id)
   } catch (error) {
     console.error('审批操作失败:', error)
-    ElMessage.error('操作失败，请重试')
+    ElMessage.error(t('contract.messages.operationFailed'))
   }
 }
 
@@ -832,24 +839,13 @@ function getRiskTagType(riskLevel) {
 }
 
 function getRiskLabel(riskLevel) {
-  const labels = {
-    high: '高风险',
-    medium: '中风险',
-    low: '低风险'
-  }
-  return labels[riskLevel] || '未知'
+  const key = 'contract.detail.risk.' + riskLevel
+  return riskLevel && te(key) ? t(key) : t('contract.detail.risk.unknown')
 }
 
 function formatDateTime(dateTime) {
   if (!dateTime) return '-'
-  const date = new Date(dateTime)
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return formatDateTimeTz(dateTime, { withSeconds: false })
 }
 
 function goToAIReview() {
@@ -877,13 +873,8 @@ function getWorkflowStatusType(status) {
 }
 
 function getWorkflowStatusText(status) {
-  const texts = {
-    running: '审批中',
-    completed: '已完成',
-    rejected: '已驳回',
-    withdrawn: '已撤回'
-  }
-  return texts[status] || '未知'
+  const key = 'contract.detail.workflowStatus.' + status
+  return status && te(key) ? t(key) : t('contract.detail.workflowStatus.unknown')
 }
 
 // 里程碑相关函数
@@ -926,7 +917,7 @@ function openMilestoneDialog(milestone = null) {
 
 async function handleSaveMilestone() {
   if (!milestoneForm.value.name) {
-    ElMessage.warning('请输入里程碑名称')
+    ElMessage.warning(t('contract.messages.milestoneNameRequired'))
     return
   }
 
@@ -934,27 +925,27 @@ async function handleSaveMilestone() {
     const contractId = route.params.id
     if (editingMilestone.value) {
       await updateMilestone(contractId, editingMilestone.value.id, milestoneForm.value)
-      ElMessage.success('里程碑更新成功')
+      ElMessage.success(t('contract.messages.milestoneUpdated'))
     } else {
       await createMilestone(contractId, milestoneForm.value)
-      ElMessage.success('里程碑添加成功')
+      ElMessage.success(t('contract.messages.milestoneAdded'))
     }
     showMilestoneDialog.value = false
     fetchMilestones()
   } catch (error) {
     console.error('保存里程碑失败:', error)
-    ElMessage.error('操作失败，请重试')
+    ElMessage.error(t('contract.messages.operationFailed'))
   }
 }
 
 async function handleDeleteMilestone(id) {
   try {
     await deleteMilestone(route.params.id, id)
-    ElMessage.success('里程碑删除成功')
+    ElMessage.success(t('contract.messages.milestoneDeleted'))
     fetchMilestones()
   } catch (error) {
     console.error('删除里程碑失败:', error)
-    ElMessage.error('删除失败，请重试')
+    ElMessage.error(t('contract.messages.deleteFailedRetry'))
   }
 }
 
@@ -968,12 +959,8 @@ function getMilestoneStatusType(status) {
 }
 
 function getMilestoneStatusText(status) {
-  const texts = {
-    completed: '已完成',
-    pending: '待完成',
-    delayed: '已延期'
-  }
-  return texts[status] || '未知'
+  const key = 'contract.detail.milestoneStatus.' + status
+  return status && te(key) ? t(key) : t('contract.detail.milestoneStatus.unknown')
 }
 
 function goBack() {
@@ -987,64 +974,71 @@ function handleEdit() {
 function handleSubmit() {
   const id = route.params.id
   submitContract(id).then(() => {
-    ElMessage.success('提交审批成功')
+    ElMessage.success(t('contract.messages.submitApprovalSuccess'))
     contract.value.status = 'pending'
     // 刷新审批进度
     fetchApprovalProgress(id)
   }).catch(err => {
     console.error('提交审批失败:', err)
-    ElMessage.error('提交审批失败，请重试')
+    ElMessage.error(t('contract.messages.submitApprovalFailed'))
   })
 }
 
 function handleWithdraw() {
   const id = route.params.id
-  cancelContractApproval(id, '用户撤回').then(() => {
-    ElMessage.success('已撤回')
+  cancelContractApproval(id, t('contract.messages.withdrawReason')).then(() => {
+    ElMessage.success(t('contract.messages.withdrawn'))
     contract.value.status = 'draft'
     // 刷新审批进度
     fetchApprovalProgress(id)
   }).catch(err => {
     console.error('撤回审批失败:', err)
-    ElMessage.error('撤回失败，请重试')
+    ElMessage.error(t('contract.messages.withdrawFailed'))
   })
 }
 
 function handleComplete() {
-  ElMessage.success('合同已完成')
+  ElMessage.success(t('contract.messages.contractCompleted'))
   contract.value.status = 'completed'
 }
 
 function handleArchive() {
-  ElMessage.success('合同已归档')
+  ElMessage.success(t('contract.messages.contractArchived'))
   contract.value.status = 'archived'
 }
 
 function handleUpload() {
-  ElMessage.info('上传功能开发中')
+  ElMessage.info(t('contract.messages.uploadInDevelopment'))
 }
 
 function handleDownload(file) {
-  ElMessage.success(`开始下载 ${file.name}`)
+  ElMessage.success(t('contract.messages.downloadStarted', { name: file.name }))
 }
 
 function getStatusText(status) {
-  const texts = {
-    draft: '草稿',
-    pending: '待审批',
-    reviewing: '审核中',
-    approved: '已通过',
-    rejected: '已驳回',
-    completed: '已完成',
-    archived: '已归档'
+  if (!status) return '-'
+  const key = 'contract.status.' + status
+  return te(key) ? t(key) : status
+}
+
+/**
+ * 获取合同类型文本
+ */
+function getTypeText(type) {
+  const typeKeys = {
+    '采购合同': 'purchase',
+    '服务合同': 'service',
+    '租赁合同': 'lease',
+    '劳动合同': 'labor',
+    '其他合同': 'other'
   }
-  return texts[status] || status
+  const key = typeKeys[type]
+  return key ? t('contract.types.' + key) : (type || '-')
 }
 
 function formatCurrency(amount, currency) {
-  if (!amount) return '-'
-  const symbols = { CNY: '¥', USD: '$', EUR: '€' }
-  return `${symbols[currency] || '¥'} ${parseInt(amount).toLocaleString()}`
+  if (amount === null || amount === undefined || amount === '') return '-'
+  return formatCurrencyTz(amount, currency || contract.value?.currency || 'CNY')
 }
 
 onMounted(() => {

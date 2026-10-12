@@ -3,8 +3,8 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">已办任务</h1>
-        <p class="page-desc">查看已处理的审批任务</p>
+        <h1 class="page-title">{{ $t('approval.done') }}</h1>
+        <p class="page-desc">{{ $t('approval.doneDesc') }}</p>
       </div>
     </div>
 
@@ -19,7 +19,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ approvedCount }}</span>
-          <span class="stat-label">已通过</span>
+          <span class="stat-label">{{ $t('approval.approved') }}</span>
         </div>
       </div>
       <div class="stat-card rejected">
@@ -32,7 +32,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ rejectedCount }}</span>
-          <span class="stat-label">已驳回</span>
+          <span class="stat-label">{{ $t('approval.rejected') }}</span>
         </div>
       </div>
       <div class="stat-card total">
@@ -45,7 +45,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ totalCount }}</span>
-          <span class="stat-label">全部已办</span>
+          <span class="stat-label">{{ $t('approval.allCount') }}</span>
         </div>
       </div>
     </div>
@@ -60,22 +60,22 @@
         <input
           v-model="searchKeyword"
           type="text"
-          placeholder="搜索任务标题..."
+          :placeholder="$t('approval.searchTaskPlaceholder')"
           class="search-input"
           @keyup.enter="handleSearch"
         />
       </div>
       <div class="filter-group">
         <select v-model="filterResult" class="filter-select">
-          <option value="">全部结果</option>
-          <option value="approved">已通过</option>
-          <option value="rejected">已驳回</option>
+          <option value="">{{ $t('approval.allResults') }}</option>
+          <option value="approved">{{ $t('approval.approved') }}</option>
+          <option value="rejected">{{ $t('approval.rejected') }}</option>
         </select>
         <select v-model="filterType" class="filter-select">
-          <option value="">全部类型</option>
-          <option value="contract">合同审批</option>
-          <option value="purchase">采购审批</option>
-          <option value="lease">租赁审批</option>
+          <option value="">{{ $t('approval.allTypes') }}</option>
+          <option value="contract">{{ $t('approval.processTypes.contract') }}</option>
+          <option value="purchase">{{ $t('approval.processTypes.purchase') }}</option>
+          <option value="lease">{{ $t('approval.processTypes.lease') }}</option>
         </select>
       </div>
     </div>
@@ -114,7 +114,7 @@
               </span>
             </div>
             <div class="task-opinion" v-if="item.opinion">
-              <span class="opinion-label">审批意见：</span>
+              <span class="opinion-label">{{ $t('approval.opinionLabel') }}</span>
               <span class="opinion-text">{{ item.opinion }}</span>
             </div>
           </div>
@@ -124,7 +124,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-              查看详情
+              {{ $t('approval.buttons.viewDetail') }}
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@
             <polyline points="22,4 12,14.01 9,11.01"/>
           </svg>
         </div>
-        <p>暂无已办任务</p>
+        <p>{{ $t('approval.empty.done') }}</p>
       </div>
     </div>
 
@@ -163,8 +163,10 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { getDoneList, getTodoCount } from '../api'
+import { useFormat } from '@/composables/useFormat'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const { formatDateTime: formatDateTimeTz } = useFormat()
 const router = useRouter()
 
 const searchKeyword = ref('')
@@ -242,7 +244,7 @@ function handleSearch() {
 }
 
 function handleView(row) {
-  ElMessage.info('查看详情功能开发中')
+  ElMessage.info(t('approval.messages.detailInDevelopment'))
 }
 
 function handleSizeChange(size) {
@@ -262,28 +264,29 @@ function formatDate(date) {
   const diff = now - d
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
 
+  const time = formatDateTimeTz(d, { type: 'time' })
   if (days === 0) {
-    return '今天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return `${t('approval.today')} ${time}`
   } else if (days === 1) {
-    return '昨天 ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return `${t('approval.yesterday')} ${time}`
   } else if (days < 7) {
-    return `${days}天前`
+    return t('approval.daysAgo', { days })
   }
-  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
 }
 
 function getProcessTypeText(type) {
-  const texts = {
-    contract: '合同审批',
-    purchase: '采购审批',
-    lease: '租赁审批',
-    contract_review: '合同复核'
+  const keys = {
+    contract: 'approval.processTypes.contract',
+    purchase: 'approval.processTypes.purchase',
+    lease: 'approval.processTypes.lease',
+    contract_review: 'approval.processTypes.contract_review'
   }
-  return texts[type] || '审批流程'
+  return keys[type] ? t(keys[type]) : t('approval.defaultProcessType')
 }
 
 function getResultText(result) {
-  return result === 'approved' ? '已通过' : '已驳回'
+  return result === 'approved' ? t('approval.approved') : t('approval.rejected')
 }
 
 /**

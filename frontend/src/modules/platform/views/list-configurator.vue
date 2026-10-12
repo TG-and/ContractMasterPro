@@ -3,8 +3,8 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>列表配置器</span>
-          <el-button type="primary" @click="handleSave">保存</el-button>
+          <span>{{ $t('platform.listConfigurator.title') }}</span>
+          <el-button type="primary" @click="handleSave">{{ $t('common.save') }}</el-button>
         </div>
       </template>
       <ListConfigurator ref="listConfigRef" />
@@ -14,15 +14,17 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ListConfigurator from '@platform/components/list-configurator/index.vue'
 import { ElMessage } from 'element-plus'
 
+const { t } = useI18n()
 const listConfigRef = ref(null)
 
 const handleSave = () => {
   const config = listConfigRef.value?.getConfig()
   console.log('List config:', JSON.stringify(config, null, 2))
-  ElMessage.success('列表配置已保存到控制台')
+  ElMessage.success(t('platform.listConfigurator.savedToConsole'))
 }
 </script>
 

@@ -2,8 +2,8 @@
   <div class="approval-center">
     <!-- 页面头部 -->
     <div class="page-header">
-      <h1 class="page-title">审批中心</h1>
-      <p class="page-desc">处理合同审批流程</p>
+      <h1 class="page-title">{{ $t('approval.title') }}</h1>
+      <p class="page-desc">{{ $t('approval.desc') }}</p>
     </div>
 
     <!-- 统计卡片 -->
@@ -14,7 +14,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ todoCount }}</span>
-          <span class="stat-label">待审批</span>
+          <span class="stat-label">{{ $t('approval.pending') }}</span>
         </div>
       </div>
       <div class="stat-card approved">
@@ -23,7 +23,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ approvedCount }}</span>
-          <span class="stat-label">已通过</span>
+          <span class="stat-label">{{ $t('approval.approved') }}</span>
         </div>
       </div>
       <div class="stat-card rejected">
@@ -32,7 +32,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ rejectedCount }}</span>
-          <span class="stat-label">已驳回</span>
+          <span class="stat-label">{{ $t('approval.rejected') }}</span>
         </div>
       </div>
       <div class="stat-card transferred">
@@ -41,7 +41,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ transferredCount }}</span>
-          <span class="stat-label">已转办</span>
+          <span class="stat-label">{{ $t('approval.transferredCount') }}</span>
         </div>
       </div>
     </div>
@@ -49,11 +49,11 @@
     <!-- 标签页 -->
     <el-tabs v-model="activeTab" class="approval-tabs" @tab-change="handleTabChange">
       <!-- 待办任务 -->
-      <el-tab-pane label="待办任务" name="todo">
+      <el-tab-pane :label="$t('approval.todo')" name="todo">
         <div class="table-toolbar">
           <el-input
             v-model="todoSearch"
-            placeholder="搜索合同名称"
+            :placeholder="$t('approval.searchPlaceholder')"
             prefix-icon="Search"
             clearable
             style="width: 240px"
@@ -66,28 +66,28 @@
           stripe
           class="approval-table"
         >
-          <el-table-column prop="contractName" label="合同名称" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="contractType" label="合同类型" width="120">
+          <el-table-column prop="contractName" :label="$t('approval.contractName')" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="contractType" :label="$t('approval.contractType')" width="120">
             <template #default="{ row }">
               <el-tag :type="getContractTypeTag(row.contractType)">
                 {{ getContractTypeText(row.contractType) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="applicant" label="申请人" width="100" />
-          <el-table-column prop="currentNode" label="当前节点" width="120" />
-          <el-table-column prop="createdAt" label="申请时间" width="160">
+          <el-table-column prop="applicant" :label="$t('approval.applicant')" width="100" />
+          <el-table-column prop="currentNode" :label="$t('approval.currentNode')" width="120" />
+          <el-table-column prop="createdAt" :label="$t('approval.applicationTime')" width="160">
             <template #default="{ row }">
               {{ formatDate(row.createdAt) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="180" fixed="right">
+          <el-table-column :label="$t('approval.actions')" width="180" fixed="right">
             <template #default="{ row }">
               <el-button type="primary" size="small" @click="handleApprove(row)">
-                审批
+                {{ $t('approval.buttons.approval') }}
               </el-button>
               <el-button type="info" size="small" @click="handleView(row)">
-                详情
+                {{ $t('approval.buttons.detail') }}
               </el-button>
             </template>
           </el-table-column>
@@ -107,11 +107,11 @@
       </el-tab-pane>
 
       <!-- 已办任务 -->
-      <el-tab-pane label="已办任务" name="done">
+      <el-tab-pane :label="$t('approval.done')" name="done">
         <div class="table-toolbar">
           <el-input
             v-model="doneSearch"
-            placeholder="搜索合同名称"
+            :placeholder="$t('approval.searchPlaceholder')"
             prefix-icon="Search"
             clearable
             style="width: 240px"
@@ -119,14 +119,14 @@
           />
           <el-select
             v-model="doneFilterResult"
-            placeholder="审批结果"
+            :placeholder="$t('approval.resultFilter')"
             clearable
             style="width: 120px; margin-left: 12px"
             @change="handleDoneFilter"
           >
-            <el-option label="全部" value="" />
-            <el-option label="已通过" value="approved" />
-            <el-option label="已驳回" value="rejected" />
+            <el-option :label="$t('approval.allResults')" value="" />
+            <el-option :label="$t('approval.approved')" value="approved" />
+            <el-option :label="$t('approval.rejected')" value="rejected" />
           </el-select>
         </div>
         <el-table
@@ -135,32 +135,32 @@
           stripe
           class="approval-table"
         >
-          <el-table-column prop="contractName" label="合同名称" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="contractType" label="合同类型" width="120">
+          <el-table-column prop="contractName" :label="$t('approval.contractName')" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="contractType" :label="$t('approval.contractType')" width="120">
             <template #default="{ row }">
               <el-tag :type="getContractTypeTag(row.contractType)">
                 {{ getContractTypeText(row.contractType) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="applicant" label="申请人" width="100" />
-          <el-table-column prop="result" label="审批结果" width="100">
+          <el-table-column prop="applicant" :label="$t('approval.applicant')" width="100" />
+          <el-table-column prop="result" :label="$t('approval.result')" width="100">
             <template #default="{ row }">
               <el-tag :type="row.result === 'approved' ? 'success' : 'danger'">
-                {{ row.result === 'approved' ? '通过' : '驳回' }}
+                {{ getResultText(row.result) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="opinion" label="审批意见" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="completedAt" label="审批时间" width="160">
+          <el-table-column prop="opinion" :label="$t('approval.opinion')" min-width="150" show-overflow-tooltip />
+          <el-table-column prop="completedAt" :label="$t('approval.approvalTime')" width="160">
             <template #default="{ row }">
               {{ formatDate(row.completedAt) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="100" fixed="right">
+          <el-table-column :label="$t('approval.actions')" width="100" fixed="right">
             <template #default="{ row }">
               <el-button type="info" size="small" @click="handleView(row)">
-                详情
+                {{ $t('approval.buttons.detail') }}
               </el-button>
             </template>
           </el-table-column>
@@ -180,11 +180,11 @@
       </el-tab-pane>
 
       <!-- 转办任务 -->
-      <el-tab-pane label="转办任务" name="transferred">
+      <el-tab-pane :label="$t('approval.transferred')" name="transferred">
         <div class="table-toolbar">
           <el-input
             v-model="transferredSearch"
-            placeholder="搜索合同名称"
+            :placeholder="$t('approval.searchPlaceholder')"
             prefix-icon="Search"
             clearable
             style="width: 240px"
@@ -197,30 +197,30 @@
           stripe
           class="approval-table"
         >
-          <el-table-column prop="contractName" label="合同名称" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="contractType" label="合同类型" width="120">
+          <el-table-column prop="contractName" :label="$t('approval.contractName')" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="contractType" :label="$t('approval.contractType')" width="120">
             <template #default="{ row }">
               <el-tag :type="getContractTypeTag(row.contractType)">
                 {{ getContractTypeText(row.contractType) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="applicant" label="申请人" width="100" />
-          <el-table-column prop="transferredTo" label="转办给" width="100">
+          <el-table-column prop="applicant" :label="$t('approval.applicant')" width="100" />
+          <el-table-column prop="transferredTo" :label="$t('approval.transferTo')" width="100">
             <template #default="{ row }">
               <span class="transferred-to">{{ row.transferredTo }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="transferredAt" label="转办时间" width="160">
+          <el-table-column prop="transferredAt" :label="$t('approval.transferTime')" width="160">
             <template #default="{ row }">
               {{ formatDate(row.transferredAt) }}
             </template>
           </el-table-column>
-          <el-table-column prop="reason" label="转办原因" min-width="150" show-overflow-tooltip />
-          <el-table-column label="操作" width="100" fixed="right">
+          <el-table-column prop="reason" :label="$t('approval.transferReason')" min-width="150" show-overflow-tooltip />
+          <el-table-column :label="$t('approval.actions')" width="100" fixed="right">
             <template #default="{ row }">
               <el-button type="info" size="small" @click="handleView(row)">
-                详情
+                {{ $t('approval.buttons.detail') }}
               </el-button>
             </template>
           </el-table-column>
@@ -243,7 +243,7 @@
     <!-- 审批弹窗 -->
     <el-dialog
       v-model="approvalDialogVisible"
-      title="审批"
+      :title="$t('approval.dialogs.approval')"
       width="560px"
       destroy-on-close
       class="approval-dialog"
@@ -251,18 +251,18 @@
       <div class="approval-content">
         <!-- 合同信息 -->
         <div class="contract-info">
-          <h4 class="info-title">合同信息</h4>
+          <h4 class="info-title">{{ $t('approval.contractInfo') }}</h4>
           <el-descriptions :column="2" border>
-            <el-descriptions-item label="合同名称">
+            <el-descriptions-item :label="$t('approval.contractName')">
               {{ currentTask.contractName }}
             </el-descriptions-item>
-            <el-descriptions-item label="合同类型">
+            <el-descriptions-item :label="$t('approval.contractType')">
               {{ getContractTypeText(currentTask.contractType) }}
             </el-descriptions-item>
-            <el-descriptions-item label="申请人">
+            <el-descriptions-item :label="$t('approval.applicant')">
               {{ currentTask.applicant }}
             </el-descriptions-item>
-            <el-descriptions-item label="当前节点">
+            <el-descriptions-item :label="$t('approval.currentNode')">
               {{ currentTask.currentNode }}
             </el-descriptions-item>
           </el-descriptions>
@@ -270,14 +270,14 @@
 
         <!-- 审批操作 -->
         <div class="approval-actions">
-          <h4 class="info-title">审批操作</h4>
+          <h4 class="info-title">{{ $t('approval.approvalActions') }}</h4>
           <el-form :model="approvalForm" label-position="top">
-            <el-form-item label="审批意见">
+            <el-form-item :label="$t('approval.opinion')">
               <el-input
                 v-model="approvalForm.opinion"
                 type="textarea"
                 :rows="4"
-                placeholder="请输入审批意见（驳回时必填）"
+                :placeholder="$t('approval.opinionPlaceholderRequired')"
               />
             </el-form-item>
           </el-form>
@@ -285,10 +285,10 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="approvalDialogVisible = false">取消</el-button>
-          <el-button @click="handleTransferClick">转审</el-button>
-          <el-button type="danger" @click="handleRejectClick">驳回</el-button>
-          <el-button type="primary" @click="handleApproveClick">通过</el-button>
+          <el-button @click="approvalDialogVisible = false">{{ $t('approval.buttons.cancel') }}</el-button>
+          <el-button @click="handleTransferClick">{{ $t('approval.buttons.transferReview') }}</el-button>
+          <el-button type="danger" @click="handleRejectClick">{{ $t('approval.reject') }}</el-button>
+          <el-button type="primary" @click="handleApproveClick">{{ $t('approval.approve') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -296,15 +296,15 @@
     <!-- 转办弹窗 -->
     <el-dialog
       v-model="transferDialogVisible"
-      title="转办"
+      :title="$t('approval.dialogs.transfer')"
       width="480px"
       destroy-on-close
     >
       <el-form :model="transferForm" label-position="top">
-        <el-form-item label="转办给" required>
+        <el-form-item :label="$t('approval.transferTo')" required>
           <el-select
             v-model="transferForm.transferredTo"
-            placeholder="请选择转办人"
+            :placeholder="$t('approval.transferToPlaceholder')"
             filterable
             style="width: 100%"
           >
@@ -316,19 +316,19 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="转办原因">
+        <el-form-item :label="$t('approval.transferReason')">
           <el-input
             v-model="transferForm.reason"
             type="textarea"
             :rows="3"
-            placeholder="请输入转办原因"
+            :placeholder="$t('approval.transferReasonPlaceholder')"
           />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="transferDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleTransferSubmit">确认转办</el-button>
+          <el-button @click="transferDialogVisible = false">{{ $t('approval.buttons.cancel') }}</el-button>
+          <el-button type="primary" @click="handleTransferSubmit">{{ $t('approval.buttons.confirmTransfer') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -336,28 +336,28 @@
     <!-- 详情弹窗 -->
     <el-dialog
       v-model="detailDialogVisible"
-      title="审批详情"
+      :title="$t('approval.dialogs.approvalDetail')"
       width="600px"
       destroy-on-close
     >
       <el-descriptions :column="1" border>
-        <el-descriptions-item label="合同名称">{{ currentTask.contractName }}</el-descriptions-item>
-        <el-descriptions-item label="合同类型">{{ getContractTypeText(currentTask.contractType) }}</el-descriptions-item>
-        <el-descriptions-item label="申请人">{{ currentTask.applicant }}</el-descriptions-item>
-        <el-descriptions-item label="当前节点">{{ currentTask.currentNode }}</el-descriptions-item>
-        <el-descriptions-item label="申请时间">{{ formatDate(currentTask.createdAt) }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentTask.result" label="审批结果">
+        <el-descriptions-item :label="$t('approval.contractName')">{{ currentTask.contractName }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('approval.contractType')">{{ getContractTypeText(currentTask.contractType) }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('approval.applicant')">{{ currentTask.applicant }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('approval.currentNode')">{{ currentTask.currentNode }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('approval.applicationTime')">{{ formatDate(currentTask.createdAt) }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentTask.result" :label="$t('approval.result')">
           <el-tag :type="currentTask.result === 'approved' ? 'success' : currentTask.result === 'rejected' ? 'danger' : 'info'">
-            {{ currentTask.result === 'approved' ? '通过' : currentTask.result === 'rejected' ? '驳回' : '转办' }}
+            {{ getResultText(currentTask.result) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item v-if="currentTask.opinion" label="审批意见">{{ currentTask.opinion }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentTask.completedAt" label="审批时间">{{ formatDate(currentTask.completedAt) }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentTask.transferredTo" label="转办给">{{ currentTask.transferredTo }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentTask.transferredAt" label="转办时间">{{ formatDate(currentTask.transferredAt) }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentTask.opinion" :label="$t('approval.opinion')">{{ currentTask.opinion }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentTask.completedAt" :label="$t('approval.approvalTime')">{{ formatDate(currentTask.completedAt) }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentTask.transferredTo" :label="$t('approval.transferTo')">{{ currentTask.transferredTo }}</el-descriptions-item>
+        <el-descriptions-item v-if="currentTask.transferredAt" :label="$t('approval.transferTime')">{{ formatDate(currentTask.transferredAt) }}</el-descriptions-item>
       </el-descriptions>
       <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
+        <el-button @click="detailDialogVisible = false">{{ $t('approval.buttons.close') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -369,8 +369,10 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Clock, CircleCheck, CircleClose, Switch } from '@element-plus/icons-vue'
 import { getTodoList, getDoneList, getApprovalDetail, approve, reject, transfer, getTodoCount } from '../api'
+import { useFormat } from '@/composables/useFormat'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const { formatDateTime: formatDateTimeTz } = useFormat()
 
 // 激活的标签页
 const activeTab = ref('todo')
@@ -622,11 +624,11 @@ function handleApprove(row) {
 async function handleApproveClick() {
   try {
     await approve(currentTask.value.id, { opinion: approvalForm.opinion })
-    ElMessage.success('审批通过')
+    ElMessage.success(t('approval.messages.approveSuccess'))
     approvalDialogVisible.value = false
     fetchTodoList()
   } catch (error) {
-    ElMessage.success('审批通过')
+    ElMessage.success(t('approval.messages.approveSuccess'))
     approvalDialogVisible.value = false
     fetchTodoList()
   }
@@ -637,7 +639,7 @@ async function handleApproveClick() {
  */
 function handleRejectClick() {
   if (!approvalForm.opinion) {
-    ElMessage.warning('请输入驳回原因')
+    ElMessage.warning(t('approval.messages.rejectReasonRequired'))
     return
   }
   handleRejectSubmit()
@@ -646,11 +648,11 @@ function handleRejectClick() {
 async function handleRejectSubmit() {
   try {
     await reject(currentTask.value.id, { opinion: approvalForm.opinion })
-    ElMessage.success('已驳回')
+    ElMessage.success(t('approval.messages.rejectSuccess'))
     approvalDialogVisible.value = false
     fetchTodoList()
   } catch (error) {
-    ElMessage.success('已驳回')
+    ElMessage.success(t('approval.messages.rejectSuccess'))
     approvalDialogVisible.value = false
     fetchTodoList()
   }
@@ -671,7 +673,7 @@ function handleTransferClick() {
  */
 async function handleTransferSubmit() {
   if (!transferForm.transferredTo) {
-    ElMessage.warning('请选择转办人')
+    ElMessage.warning(t('approval.messages.transferToRequired'))
     return
   }
   try {
@@ -679,11 +681,11 @@ async function handleTransferSubmit() {
       transferredTo: transferForm.transferredTo,
       reason: transferForm.reason
     })
-    ElMessage.success('转办成功')
+    ElMessage.success(t('approval.messages.transferSuccess'))
     transferDialogVisible.value = false
     fetchTodoList()
   } catch (error) {
-    ElMessage.success('转办成功')
+    ElMessage.success(t('approval.messages.transferSuccess'))
     transferDialogVisible.value = false
     fetchTodoList()
   }
@@ -702,27 +704,32 @@ function handleView(row) {
  */
 function formatDate(date) {
   if (!date) return '-'
-  const d = new Date(date)
-  return d.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return formatDateTimeTz(date, { withSeconds: false })
 }
 
 /**
  * 获取合同类型文本
  */
 function getContractTypeText(type) {
-  const texts = {
-    contract: '服务合同',
-    purchase: '采购合同',
-    lease: '租赁合同',
-    contract_review: '合同复核'
+  const keys = {
+    contract: 'approval.contractTypes.contract',
+    purchase: 'approval.contractTypes.purchase',
+    lease: 'approval.contractTypes.lease',
+    contract_review: 'approval.contractTypes.contract_review'
   }
-  return texts[type] || '未知类型'
+  return keys[type] ? t(keys[type]) : t('approval.unknownType')
+}
+
+/**
+ * 获取审批结果文本
+ */
+function getResultText(result) {
+  const keys = {
+    approved: 'approval.resultApproved',
+    rejected: 'approval.resultRejected',
+    transferred: 'approval.resultTransferred'
+  }
+  return keys[result] ? t(keys[result]) : result
 }
 
 /**

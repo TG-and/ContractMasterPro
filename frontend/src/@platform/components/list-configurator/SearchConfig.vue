@@ -7,22 +7,25 @@
         class="search-item"
       >
         <el-select v-model="item.type" class="type-select">
-          <el-option label="文本输入" value="input" />
-          <el-option label="下拉选择" value="select" />
-          <el-option label="日期" value="date" />
-          <el-option label="日期范围" value="daterange" />
-          <el-option label="数字" value="number" />
+          <el-option :label="$t('platform.searchType.input')" value="input" />
+          <el-option :label="$t('platform.searchType.select')" value="select" />
+          <el-option :label="$t('platform.searchType.date')" value="date" />
+          <el-option :label="$t('platform.searchType.daterange')" value="daterange" />
+          <el-option :label="$t('platform.searchType.number')" value="number" />
         </el-select>
-        <el-input v-model="item.label" class="label-input" placeholder="标签" />
-        <el-input v-model="item.field" class="field-input" placeholder="字段名" />
-        <el-button type="danger" size="small" @click="remove(index)">删除</el-button>
+        <el-input v-model="item.label" class="label-input" :placeholder="$t('platform.listConfigurator.label')" />
+        <el-input v-model="item.field" class="field-input" :placeholder="$t('platform.listConfigurator.fieldName')" />
+        <el-button type="danger" size="small" @click="remove(index)">{{ $t('common.delete') }}</el-button>
       </div>
     </div>
-    <el-button type="primary" @click="add">添加搜索条件</el-button>
+    <el-button type="primary" @click="add">{{ $t('platform.listConfigurator.addSearchCondition') }}</el-button>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const props = defineProps({
   modelValue: Array
 })
@@ -34,7 +37,7 @@ const search = props.modelValue
 function add() {
   search.push({
     field: `search_${Date.now()}`,
-    label: '搜索条件',
+    label: t('platform.listConfigurator.searchCondition'),
     type: 'input'
   })
 }

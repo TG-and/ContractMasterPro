@@ -19,7 +19,7 @@
                 <el-icon v-if="menu.icon" class="menu-icon">
                   <component :is="getIcon(menu.icon)" />
                 </el-icon>
-                <span class="menu-title">{{ menu.name }}</span>
+                <span class="menu-title">{{ menuTitle(menu) }}</span>
               </template>
               <template v-for="child in menu.children" :key="child.path">
                 <template v-if="child.children && child.children.length > 0">
@@ -28,7 +28,7 @@
                       <el-icon v-if="child.icon" class="menu-icon">
                         <component :is="getIcon(child.icon)" />
                       </el-icon>
-                      <span class="menu-title">{{ child.name }}</span>
+                      <span class="menu-title">{{ menuTitle(child) }}</span>
                     </template>
                     <el-menu-item
                       v-for="grandchild in child.children"
@@ -39,7 +39,7 @@
                         <component :is="getIcon(grandchild.icon)" />
                       </el-icon>
                       <template #title>
-                        <span class="menu-title">{{ grandchild.name }}</span>
+                        <span class="menu-title">{{ menuTitle(grandchild) }}</span>
                       </template>
                     </el-menu-item>
                   </el-sub-menu>
@@ -50,7 +50,7 @@
                       <component :is="getIcon(child.icon)" />
                     </el-icon>
                     <template #title>
-                      <span class="menu-title">{{ child.name }}</span>
+                      <span class="menu-title">{{ menuTitle(child) }}</span>
                     </template>
                   </el-menu-item>
                 </template>
@@ -63,7 +63,7 @@
                 <component :is="getIcon(menu.icon)" />
               </el-icon>
               <template #title>
-                <span class="menu-title">{{ menu.name }}</span>
+                <span class="menu-title">{{ menuTitle(menu) }}</span>
               </template>
             </el-menu-item>
           </template>
@@ -76,7 +76,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { getMenuI18nKey } from '@/config/menuI18n'
 import {
   Odometer, Document, CircleCheck, DataAnalysis, 
   CopyDocument, Connection, Setting, MagicStick, Grid, 
@@ -103,6 +105,17 @@ const emit = defineEmits(['menu-click'])
 
 const route = useRoute()
 const authStore = useAuthStore()
+const { t, te } = useI18n()
+
+/**
+ * 菜单标题：优先使用 i18n，缺失时回退后端菜单名。
+ * @param {{path?: string, name?: string}} menu
+ */
+const menuTitle = (menu) => {
+  const key = getMenuI18nKey(menu)
+  if (key && te(key)) return t(key)
+  return menu?.name || ''
+}
 
 const handleMenuClick = (path) => {
   emit('menu-click', path)

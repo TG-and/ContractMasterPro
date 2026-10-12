@@ -5,7 +5,7 @@
     @drop="onDrop"
   >
     <div v-if="fields.length === 0" class="empty-tip">
-      从左侧拖拽字段到这里
+      {{ $t('platform.formCanvas.emptyTip') }}
     </div>
     <div
       v-for="(field, index) in fields"
@@ -19,7 +19,7 @@
         <component :is="getFieldComponent(field.type)" :field="field" />
       </div>
       <div class="field-actions">
-        <el-button size="small" @click.stop="removeField(index)">删除</el-button>
+        <el-button size="small" @click.stop="removeField(index)">{{ $t('common.delete') }}</el-button>
       </div>
     </div>
   </div>
@@ -27,6 +27,7 @@
 
 <script setup>
 import { ElInput, ElSelect, ElOption, ElRadio, ElRadioGroup, ElCheckbox, ElCheckboxGroup, ElDatePicker, ElSwitch, ElButton } from 'element-plus'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   fields: {
@@ -40,6 +41,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['drop', 'select', 'remove'])
+
+const { t } = useI18n()
 
 function onDrop() {
   emit('drop')

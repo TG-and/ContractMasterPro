@@ -1,6 +1,6 @@
 <template>
   <div class="field-palette">
-    <div class="palette-title">字段组件</div>
+    <div class="palette-title">{{ $t('platform.designer.fieldComponents') }}</div>
     <div class="field-list">
       <div
         v-for="field in fieldTypes"
@@ -10,7 +10,7 @@
         @dragstart="onDragStart(field)"
       >
         <span class="field-icon">{{ field.icon }}</span>
-        <span class="field-label">{{ field.label }}</span>
+        <span class="field-label">{{ fieldTypeLabel(field.type) }}</span>
       </div>
     </div>
   </div>
@@ -18,6 +18,13 @@
 
 <script setup>
 import { fieldTypes } from './formConfig.js'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+function fieldTypeLabel(type) {
+  return t(`platform.fieldType.${type}`)
+}
 
 const emit = defineEmits(['drag-start'])
 

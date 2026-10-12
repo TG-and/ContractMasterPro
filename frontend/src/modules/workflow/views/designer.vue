@@ -3,24 +3,24 @@
     <!-- 顶部操作栏 -->
     <div class="designer-header">
       <div class="header-left">
-        <el-button @click="handleBack" :icon="ArrowLeft">返回</el-button>
+        <el-button @click="handleBack" :icon="ArrowLeft">{{ $t('workflow.messages.back') }}</el-button>
         <el-input
           v-model="workflowName"
-          placeholder="请输入流程名称"
+          :placeholder="$t('workflow.designer.processNamePlaceholder')"
           class="workflow-name-input"
           style="width: 200px"
         />
         <el-input
           v-model="workflowKey"
-          placeholder="流程Key"
+          :placeholder="$t('workflow.designer.processKeyPlaceholder')"
           class="workflow-key-input"
           style="width: 180px"
         />
       </div>
       <div class="header-right">
-        <el-button @click="handlePreview">预览</el-button>
-        <el-button @click="handleSave" type="primary" :icon="Check">保存</el-button>
-        <el-button @click="handlePublish" type="success" :icon="Upload">发布</el-button>
+        <el-button @click="handlePreview"> {{ $t('workflow.designer.preview') }}</el-button>
+        <el-button @click="handleSave" type="primary" :icon="Check"> {{ $t('workflow.messages.save') }}</el-button>
+        <el-button @click="handlePublish" type="success" :icon="Upload"> {{ $t('workflow.designer.publish') }}</el-button>
       </div>
     </div>
 
@@ -28,7 +28,7 @@
     <div class="designer-body">
       <!-- 左侧节点组件库 -->
       <div class="node-palette">
-        <div class="palette-title">节点组件</div>
+        <div class="palette-title">{{ $t('workflow.designer.nodePalette') }}</div>
         <div class="palette-nodes">
           <div
             v-for="nodeType in nodeTypes"
@@ -70,36 +70,36 @@
       <!-- 右侧属性配置面板 -->
       <div class="property-panel" v-if="selectedNode || selectedEdge">
         <div class="panel-title">
-          {{ selectedNode ? '节点配置' : '连线配置' }}
+          {{ selectedNode ? $t('workflow.designer.nodeConfig') : $t('workflow.designer.edgeConfig') }}
         </div>
 
         <!-- 节点配置 -->
         <div v-if="selectedNode" class="panel-content">
           <el-form label-width="80px" size="small">
-            <el-form-item label="节点类型">
+            <el-form-item :label="$t('workflow.designer.nodeType')">
               <el-tag :type="getNodeTypeInfo(selectedNode.type).tagType">
                 {{ getNodeTypeInfo(selectedNode.type).label }}
               </el-tag>
             </el-form-item>
 
-            <el-form-item label="节点名称">
-              <el-input v-model="selectedNode.data.label" placeholder="请输入节点名称" />
+            <el-form-item :label="$t('workflow.designer.nodeName')">
+              <el-input v-model="selectedNode.data.label" :placeholder="$t('workflow.designer.nodeNamePlaceholder')" />
             </el-form-item>
 
             <!-- 审批节点特有配置 -->
             <template v-if="['approval', 'counterSign', 'orSign'].includes(selectedNode.type)">
-              <el-form-item label="审批人">
+              <el-form-item :label="$t('workflow.designer.approver')">
                 <el-radio-group v-model="selectedNode.data.approverType">
-                  <el-radio value="user">指定用户</el-radio>
-                  <el-radio value="role">指定角色</el-radio>
+                  <el-radio value="user"> {{ $t('workflow.designer.specifyUser') }}</el-radio>
+                  <el-radio value="role"> {{ $t('workflow.designer.specifyRole') }}</el-radio>
                 </el-radio-group>
               </el-form-item>
 
-              <el-form-item label="选择审批人" v-if="selectedNode.data.approverType === 'user'">
+              <el-form-item :label="$t('workflow.designer.selectApprover')" v-if="selectedNode.data.approverType === 'user'">
                 <el-select
                   v-model="selectedNode.data.approvers"
                   multiple
-                  placeholder="请选择审批人"
+                  :placeholder="$t('workflow.designer.selectApproverPlaceholder')"
                   style="width: 100%"
                 >
                   <el-option
@@ -111,11 +111,11 @@
                 </el-select>
               </el-form-item>
 
-              <el-form-item label="选择角色" v-if="selectedNode.data.approverType === 'role'">
+              <el-form-item :label="$t('workflow.designer.selectRole')" v-if="selectedNode.data.approverType === 'role'">
                 <el-select
                   v-model="selectedNode.data.roles"
                   multiple
-                  placeholder="请选择角色"
+                  :placeholder="$t('workflow.designer.selectRolePlaceholder')"
                   style="width: 100%"
                 >
                   <el-option
@@ -127,133 +127,133 @@
                 </el-select>
               </el-form-item>
 
-              <el-form-item label="审批期限">
+              <el-form-item :label="$t('workflow.designer.deadline')">
                 <el-input-number
                   v-model="selectedNode.data.deadline"
                   :min="1"
                   :max="30"
-                  placeholder="天数"
+                  :placeholder="$t('workflow.designer.daysPlaceholder')"
                 />
-                <span style="margin-left: 8px">天</span>
+                <span style="margin-left: 8px">{{ $t('workflow.designer.days') }}</span>
               </el-form-item>
             </template>
 
             <!-- 网关节点特有配置 -->
             <template v-if="selectedNode.type === 'gateway'">
-              <el-form-item label="网关类型">
-                <el-select v-model="selectedNode.data.gatewayType" placeholder="请选择网关类型" style="width: 100%">
-                  <el-option value="exclusive" label="排他网关 (Exclusive)" />
-                  <el-option value="parallel" label="并行网关 (Parallel)" />
-                  <el-option value="inclusive" label="包容网关 (Inclusive)" />
+              <el-form-item :label="$t('workflow.designer.gatewayType')">
+                <el-select v-model="selectedNode.data.gatewayType" :placeholder="$t('workflow.designer.selectGatewayTypePlaceholder')" style="width: 100%">
+                  <el-option value="exclusive" :label="$t('workflow.designer.gatewayExclusive')" />
+                  <el-option value="parallel" :label="$t('workflow.designer.gatewayParallel')" />
+                  <el-option value="inclusive" :label="$t('workflow.designer.gatewayInclusive')" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="网关描述">
+              <el-form-item :label="$t('workflow.designer.gatewayDescription')">
                 <el-input
                   v-model="selectedNode.data.description"
                   type="textarea"
                   :rows="2"
-                  placeholder="请输入网关描述"
+                  :placeholder="$t('workflow.designer.gatewayDescriptionPlaceholder')"
                 />
               </el-form-item>
             </template>
 
             <!-- 条件节点特有配置 -->
             <template v-if="selectedNode.type === 'condition'">
-              <el-form-item label="条件类型">
-                <el-select v-model="selectedNode.data.conditionType" placeholder="请选择条件类型" style="width: 100%">
-                  <el-option value="amount" label="金额条件" />
-                  <el-option value="type" label="类型条件" />
-                  <el-option value="custom" label="自定义条件" />
+              <el-form-item :label="$t('workflow.designer.conditionType')">
+                <el-select v-model="selectedNode.data.conditionType" :placeholder="$t('workflow.designer.selectConditionTypePlaceholder')" style="width: 100%">
+                  <el-option value="amount" :label="$t('workflow.designer.conditionAmount')" />
+                  <el-option value="type" :label="$t('workflow.designer.conditionContractType')" />
+                  <el-option value="custom" :label="$t('workflow.designer.conditionCustom')" />
                 </el-select>
               </el-form-item>
 
               <template v-if="selectedNode.data.conditionType === 'amount'">
-                <el-form-item label="金额运算符">
-                  <el-select v-model="selectedNode.data.amountOperator" placeholder="请选择" style="width: 100%">
-                    <el-option value=">" label="大于" />
-                    <el-option value=">=" label="大于等于" />
-                    <el-option value="<" label="小于" />
-                    <el-option value="<=" label="小于等于" />
-                    <el-option value="==" label="等于" />
-                    <el-option value="!=" label="不等于" />
+                <el-form-item :label="$t('workflow.designer.amountOperator')">
+                  <el-select v-model="selectedNode.data.amountOperator" :placeholder="$t('workflow.designer.selectPlaceholder')" style="width: 100%">
+                    <el-option value=">" :label="$t('workflow.designer.opGt')" />
+                    <el-option value=">=" :label="$t('workflow.designer.opGte')" />
+                    <el-option value="<" :label="$t('workflow.designer.opLt')" />
+                    <el-option value="<=" :label="$t('workflow.designer.opLte')" />
+                    <el-option value="==" :label="$t('workflow.designer.opEq')" />
+                    <el-option value="!=" :label="$t('workflow.designer.opNe')" />
                   </el-select>
                 </el-form-item>
-                <el-form-item label="金额阈值">
+                <el-form-item :label="$t('workflow.designer.amountThreshold')">
                   <el-input-number
                     v-model="selectedNode.data.amountValue"
                     :min="0"
                     :step="10000"
-                    placeholder="金额阈值"
+                    :placeholder="$t('workflow.designer.amountThreshold')"
                     style="width: 100%"
                   />
                 </el-form-item>
               </template>
 
               <template v-if="selectedNode.data.conditionType === 'type'">
-                <el-form-item label="合同类型">
-                  <el-select v-model="selectedNode.data.contractType" placeholder="请选择合同类型" style="width: 100%">
-                    <el-option value="PURCHASE" label="采购合同" />
-                    <el-option value="SALE" label="销售合同" />
-                    <el-option value="SERVICE" label="服务合同" />
+                <el-form-item :label="$t('workflow.designer.contractType')">
+                  <el-select v-model="selectedNode.data.contractType" :placeholder="$t('workflow.designer.selectContractTypePlaceholder')" style="width: 100%">
+                    <el-option value="PURCHASE" :label="$t('workflow.designer.contractPurchase')" />
+                    <el-option value="SALE" :label="$t('workflow.designer.contractSale')" />
+                    <el-option value="SERVICE" :label="$t('workflow.designer.contractService')" />
                   </el-select>
                 </el-form-item>
               </template>
 
-              <el-form-item label="条件表达式">
+              <el-form-item :label="$t('workflow.designer.conditionExpression')">
                 <el-input
                   v-model="selectedNode.data.condition"
                   type="textarea"
                   :rows="3"
-                  placeholder="例如: amount > 100000"
+                  :placeholder="$t('workflow.designer.conditionExpressionPlaceholder')"
                 />
               </el-form-item>
-              <el-form-item label="条件描述">
+              <el-form-item :label="$t('workflow.designer.conditionDescription')">
                 <el-input
                   v-model="selectedNode.data.description"
-                  placeholder="请输入条件描述"
+                  :placeholder="$t('workflow.designer.conditionDescriptionPlaceholder')"
                 />
               </el-form-item>
             </template>
 
             <!-- 开始节点配置 -->
             <template v-if="selectedNode.type === 'start'">
-              <el-form-item label="开始节点ID">
-                <el-input v-model="selectedNode.data.nodeId" placeholder="开始节点标识" disabled />
+              <el-form-item :label="$t('workflow.designer.startNodeId')">
+                <el-input v-model="selectedNode.data.nodeId" :placeholder="$t('workflow.designer.startNodeIdPlaceholder')" disabled />
               </el-form-item>
-              <el-form-item label="描述">
+              <el-form-item :label="$t('workflow.messages.description')">
                 <el-input
                   v-model="selectedNode.data.description"
                   type="textarea"
                   :rows="2"
-                  placeholder="请输入描述"
+                  :placeholder="$t('workflow.designer.descriptionPlaceholder')"
                 />
               </el-form-item>
             </template>
 
             <!-- 结束节点配置 -->
             <template v-if="selectedNode.type === 'end'">
-              <el-form-item label="结束节点ID">
-                <el-input v-model="selectedNode.data.nodeId" placeholder="结束节点标识" disabled />
+              <el-form-item :label="$t('workflow.designer.endNodeId')">
+                <el-input v-model="selectedNode.data.nodeId" :placeholder="$t('workflow.designer.endNodeIdPlaceholder')" disabled />
               </el-form-item>
-              <el-form-item label="结束结果">
-                <el-select v-model="selectedNode.data.endResult" placeholder="请选择结束结果" style="width: 100%">
-                  <el-option value="approved" label="审批通过" />
-                  <el-option value="rejected" label="审批拒绝" />
-                  <el-option value="cancelled" label="取消" />
+              <el-form-item :label="$t('workflow.designer.endResult')">
+                <el-select v-model="selectedNode.data.endResult" :placeholder="$t('workflow.designer.selectEndResultPlaceholder')" style="width: 100%">
+                  <el-option value="approved" :label="$t('workflow.designer.endApproved')" />
+                  <el-option value="rejected" :label="$t('workflow.designer.endRejected')" />
+                  <el-option value="cancelled" :label="$t('workflow.designer.endCancelled')" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="描述">
+              <el-form-item :label="$t('workflow.messages.description')">
                 <el-input
                   v-model="selectedNode.data.description"
                   type="textarea"
                   :rows="2"
-                  placeholder="请输入描述"
+                  :placeholder="$t('workflow.designer.descriptionPlaceholder')"
                 />
               </el-form-item>
             </template>
 
             <el-form-item>
-              <el-button type="danger" @click="handleDeleteNode">删除节点</el-button>
+              <el-button type="danger" @click="handleDeleteNode"> {{ $t('workflow.designer.deleteNode') }}</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -261,55 +261,55 @@
         <!-- 连线配置 -->
         <div v-else-if="selectedEdge" class="panel-content">
           <el-form label-width="80px" size="small">
-            <el-form-item label="连线名称">
-              <el-input v-model="selectedEdge.label" placeholder="请输入连线名称" />
+            <el-form-item :label="$t('workflow.designer.edgeName')">
+              <el-input v-model="selectedEdge.label" :placeholder="$t('workflow.designer.edgeNamePlaceholder')" />
             </el-form-item>
             <!-- Condition Type -->
-            <el-form-item label="条件类型">
-              <el-select v-model="selectedEdge.data.conditionType" placeholder="请选择">
-                <el-option label="无条件" value="" />
-                <el-option label="金额条件" value="amount" />
-                <el-option label="类型条件" value="type" />
-                <el-option label="表达式" value="expression" />
+            <el-form-item :label="$t('workflow.designer.conditionType')">
+              <el-select v-model="selectedEdge.data.conditionType" :placeholder="$t('workflow.designer.selectPlaceholder')">
+                <el-option :label="$t('workflow.designer.conditionNone')" value="" />
+                <el-option :label="$t('workflow.designer.conditionAmount')" value="amount" />
+                <el-option :label="$t('workflow.designer.conditionContractType')" value="type" />
+                <el-option :label="$t('workflow.designer.expression')" value="expression" />
               </el-select>
             </el-form-item>
 
             <!-- Amount Condition -->
             <template v-if="selectedEdge.data.conditionType === 'amount'">
-              <el-form-item label="运算符">
+              <el-form-item :label="$t('workflow.designer.operator')">
                 <el-select v-model="selectedEdge.data.amountOperator">
-                  <el-option label="大于" value="gt" />
-                  <el-option label="小于" value="lt" />
-                  <el-option label="大于等于" value="gte" />
-                  <el-option label="小于等于" value="lte" />
-                  <el-option label="等于" value="eq" />
+                  <el-option :label="$t('workflow.designer.opGt')" value="gt" />
+                  <el-option :label="$t('workflow.designer.opLt')" value="lt" />
+                  <el-option :label="$t('workflow.designer.opGte')" value="gte" />
+                  <el-option :label="$t('workflow.designer.opLte')" value="lte" />
+                  <el-option :label="$t('workflow.designer.opEq')" value="eq" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="金额">
+              <el-form-item :label="$t('workflow.designer.amount')">
                 <el-input-number v-model="selectedEdge.data.amountValue" :min="0" />
               </el-form-item>
             </template>
 
             <!-- Type Condition -->
             <template v-if="selectedEdge.data.conditionType === 'type'">
-              <el-form-item label="合同类型">
+              <el-form-item :label="$t('workflow.designer.contractType')">
                 <el-select v-model="selectedEdge.data.typeValue">
-                  <el-option label="采购合同" value="PURCHASE" />
-                  <el-option label="销售合同" value="SALE" />
-                  <el-option label="租赁合同" value="RENT" />
+                  <el-option :label="$t('workflow.designer.contractPurchase')" value="PURCHASE" />
+                  <el-option :label="$t('workflow.designer.contractSale')" value="SALE" />
+                  <el-option :label="$t('workflow.designer.contractRent')" value="RENT" />
                 </el-select>
               </el-form-item>
             </template>
 
             <!-- Expression -->
             <template v-if="selectedEdge.data.conditionType === 'expression'">
-              <el-form-item label="表达式">
+              <el-form-item :label="$t('workflow.designer.expression')">
                 <el-input v-model="selectedEdge.data.expression" placeholder="${amount > 100000}" />
               </el-form-item>
             </template>
 
             <el-form-item>
-              <el-button type="danger" @click="handleDeleteEdge">删除连线</el-button>
+              <el-button type="danger" @click="handleDeleteEdge"> {{ $t('workflow.designer.deleteEdge') }}</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -317,12 +317,12 @@
 
       <!-- 空状态提示 -->
       <div v-else class="property-panel empty-panel">
-        <el-empty description="点击节点或连线查看配置" :image-size="80" />
+        <el-empty :description="$t('workflow.designer.emptyTip')" :image-size="80" />
       </div>
     </div>
 
     <!-- 预览对话框 -->
-    <el-dialog v-model="previewVisible" title="流程预览" width="80%" top="5vh">
+    <el-dialog v-model="previewVisible" :title="$t('workflow.designer.previewTitle')" width="80%" top="5vh">
       <div class="preview-content">
         <VueFlow
           v-model:nodes="previewNodes"
@@ -340,7 +340,7 @@
 </template>
 
 <script setup>
-import { ref, watch, shallowRef } from 'vue'
+import { ref, computed, watch, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -356,57 +356,57 @@ import {
 const { t } = useI18n()
 
 // 节点类型配置
-const nodeTypes = [
+const nodeTypes = computed(() => [
   {
     type: 'start',
-    label: '开始节点',
+    label: t('workflow.nodeTypes.startNode'),
     color: '#67C23A',
     icon: 'VideoPlay',
-    defaultLabel: '开始'
+    defaultLabel: t('workflow.nodeTypes.start')
   },
   {
     type: 'approval',
-    label: '审批节点',
+    label: t('workflow.nodeTypes.approvalNode'),
     color: '#409EFF',
     icon: 'User',
-    defaultLabel: '审批节点'
+    defaultLabel: t('workflow.nodeTypes.approvalNode')
   },
   {
     type: 'counterSign',
-    label: '会签节点',
+    label: t('workflow.nodeTypes.counterSignNode'),
     color: '#E6A23C',
     icon: 'UserFilled',
-    defaultLabel: '会签节点'
+    defaultLabel: t('workflow.nodeTypes.counterSignNode')
   },
   {
     type: 'orSign',
-    label: '或签节点',
+    label: t('workflow.nodeTypes.orSignNode'),
     color: '#909399',
     icon: 'Avatar',
-    defaultLabel: '或签节点'
+    defaultLabel: t('workflow.nodeTypes.orSignNode')
   },
   {
     type: 'condition',
-    label: '条件节点',
+    label: t('workflow.nodeTypes.conditionNode'),
     color: '#67C23A',
     icon: 'Switch',
-    defaultLabel: '条件节点'
+    defaultLabel: t('workflow.nodeTypes.conditionNode')
   },
   {
     type: 'gateway',
-    label: '网关节点',
+    label: t('workflow.nodeTypes.gatewayNode'),
     icon: 'Share',
     color: '#8E44AD',
-    defaultLabel: '网关'
+    defaultLabel: t('workflow.nodeTypes.gateway')
   },
   {
     type: 'end',
-    label: '结束节点',
+    label: t('workflow.nodeTypes.endNode'),
     color: '#F56C6C',
     icon: 'CircleClose',
-    defaultLabel: '结束'
+    defaultLabel: t('workflow.nodeTypes.end')
   }
-]
+])
 
 // 获取路由信息
 const route = useRoute()
@@ -414,7 +414,7 @@ const router = useRouter()
 const workflowId = route.params.id || route.query.id
 
 // 流程数据
-const workflowName = ref('新流程')
+const workflowName = ref(t('workflow.designer.newProcess'))
 const workflowKey = ref('')
 const nodes = ref([])
 const edges = ref([])
@@ -429,10 +429,10 @@ const selectedEdge = ref(null)
 
 // 用户和角色列表
 const userList = ref([])
-const roleList = ref([
-  { id: 1, name: '部门经理' },
-  { id: 2, name: '财务经理' },
-  { id: 3, name: '总经理' }
+const roleList = computed(() => [
+  { id: 1, name: t('workflow.sampleRoles.deptManager') },
+  { id: 2, name: t('workflow.sampleRoles.financeManager') },
+  { id: 3, name: t('workflow.sampleRoles.generalManager') }
 ])
 
 // 预览
@@ -474,7 +474,7 @@ onMounted(async () => {
     try {
       const res = await getWorkflow(workflowId)
       // API返回格式: { ... } (直接是流程对象)
-      workflowName.value = res.name || res.data?.name || '新流程'
+      workflowName.value = res.name || res.data?.name || t('workflow.designer.newProcess')
       workflowKey.value = res.key || res.data?.key || workflowKey.value
       nodes.value = res.nodes || res.data?.nodes || []
       edges.value = res.edges || res.data?.edges || []
@@ -501,9 +501,9 @@ onMounted(async () => {
     console.error('加载用户列表失败:', error)
     // 使用模拟数据
     userList.value = [
-      { id: 1, name: '张三' },
-      { id: 2, name: '李四' },
-      { id: 3, name: '王五' }
+      { id: 1, name: t('workflow.sampleUsers.zhang') },
+      { id: 2, name: t('workflow.sampleUsers.li') },
+      { id: 3, name: t('workflow.sampleUsers.wang') }
     ]
   }
 
@@ -532,7 +532,7 @@ const initializeFlow = () => {
     type: 'start',
     position: { x: 250, y: 50 },
     data: {
-      label: '开始',
+      label: t('workflow.nodeTypes.start'),
       type: 'start'
     }
   }
@@ -543,7 +543,7 @@ const initializeFlow = () => {
     type: 'end',
     position: { x: 250, y: 400 },
     data: {
-      label: '结束',
+      label: t('workflow.nodeTypes.end'),
       type: 'end'
     }
   }
@@ -556,15 +556,15 @@ const initializeFlow = () => {
       id: 'e1-2',
       source: 'start-1',
       target: 'end-1',
-      label: '默认流程'
+      label: t('workflow.designer.defaultFlow')
     }
   ]
 }
 
 // 获取节点类型信息
 const getNodeTypeInfo = (type) => {
-  const info = nodeTypes.find(n => n.type === type)
-  return info || { label: '未知', color: '#999', tagType: 'info' }
+  const info = nodeTypes.value.find(n => n.type === type)
+  return info || { label: t('workflow.designer.unknown'), color: '#999', tagType: 'info' }
 }
 
 // 拖拽开始
@@ -687,9 +687,9 @@ const handlePaneClick = () => {
 const handleDeleteNode = () => {
   if (!selectedNode.value) return
 
-  ElMessageBox.confirm('确定要删除该节点吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm(t('workflow.designer.deleteNodeConfirm'), t('workflow.messages.prompt'), {
+    confirmButtonText: t('workflow.messages.confirm'),
+    cancelButtonText: t('workflow.messages.cancel'),
     type: 'warning'
   }).then(() => {
     // 删除节点及其相关的连线
@@ -697,7 +697,7 @@ const handleDeleteNode = () => {
     nodes.value = nodes.value.filter(n => n.id !== nodeId)
     edges.value = edges.value.filter(e => e.source !== nodeId && e.target !== nodeId)
     selectedNode.value = null
-    ElMessage.success('删除成功')
+    ElMessage.success(t('workflow.messages.deleteSuccess'))
   }).catch(() => {})
 }
 
@@ -705,14 +705,14 @@ const handleDeleteNode = () => {
 const handleDeleteEdge = () => {
   if (!selectedEdge.value) return
 
-  ElMessageBox.confirm('确定要删除该连线吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm(t('workflow.designer.deleteEdgeConfirm'), t('workflow.messages.prompt'), {
+    confirmButtonText: t('workflow.messages.confirm'),
+    cancelButtonText: t('workflow.messages.cancel'),
     type: 'warning'
   }).then(() => {
     edges.value = edges.value.filter(e => e.id !== selectedEdge.value.id)
     selectedEdge.value = null
-    ElMessage.success('删除成功')
+    ElMessage.success(t('workflow.messages.deleteSuccess'))
   }).catch(() => {})
 }
 
@@ -724,7 +724,7 @@ const handleBack = () => {
 // 保存
 const handleSave = async () => {
   if (!workflowName.value) {
-    ElMessage.warning('请输入流程名称')
+    ElMessage.warning(t('workflow.designer.processNameRequired'))
     return
   }
 
@@ -743,23 +743,23 @@ const handleSave = async () => {
   try {
     if (workflowId) {
       await updateWorkflow(workflowId, data)
-      ElMessage.success('保存成功')
+      ElMessage.success(t('workflow.messages.saveSuccess'))
     } else {
       const res = await createWorkflow(data)
-      ElMessage.success('创建成功')
+      ElMessage.success(t('workflow.messages.createSuccess'))
       // 跳转到编辑页面
       router.replace(`/workflow/designer/${res.data.id}`)
     }
   } catch (error) {
     console.error('保存失败:', error)
-    ElMessage.error('保存失败')
+    ElMessage.error(t('workflow.messages.saveFailed'))
   }
 }
 
 // 发布 - 转换为BPMN XML并部署到Flowable
 const handlePublish = async () => {
   if (!workflowName.value) {
-    ElMessage.warning('请输入流程名称')
+    ElMessage.warning(t('workflow.designer.processNameRequired'))
     return
   }
 
@@ -770,7 +770,7 @@ const handlePublish = async () => {
 
   try {
     // 显示加载状态
-    ElMessage.info('正在部署流程...')
+    ElMessage.info(t('workflow.designer.deploying'))
 
     // 转换Vue Flow为BPMN XML并部署
     const res = await convertAndDeployProcess({
@@ -781,14 +781,14 @@ const handlePublish = async () => {
     })
 
     if (res.data?.deploymentId || res.deploymentId) {
-      ElMessage.success('发布成功！流程已部署到Flowable引擎')
+      ElMessage.success(t('workflow.designer.publishSuccess'))
     } else {
-      ElMessage.warning('发布完成，但无法确认部署结果')
+      ElMessage.warning(t('workflow.designer.publishUncertain'))
     }
   } catch (error) {
     console.error('发布失败:', error)
     // 如果后端API失败，使用本地保存
-    ElMessage.warning('部署到引擎失败，将保存为草稿')
+    ElMessage.warning(t('workflow.designer.deployFailedDraft'))
     await handleSave()
   }
 }

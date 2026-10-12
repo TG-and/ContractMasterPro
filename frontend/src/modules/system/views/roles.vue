@@ -3,15 +3,15 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">角色管理</h1>
-        <p class="page-desc">管理系统角色和权限配置</p>
+        <h1 class="page-title">{{ $t('system.roles.title') }}</h1>
+        <p class="page-desc">{{ $t('system.roles.pageDesc') }}</p>
       </div>
       <button class="btn-add" @click="handleAdd">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        新增角色
+        {{ $t('system.roles.add') }}
       </button>
     </div>
 
@@ -28,7 +28,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.total }}</span>
-          <span class="stat-label">角色总数</span>
+          <span class="stat-label">{{ $t('system.roles.totalRoles') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -40,7 +40,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.active }}</span>
-          <span class="stat-label">启用角色</span>
+          <span class="stat-label">{{ $t('system.roles.activeRoles') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -54,7 +54,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.userCount }}</span>
-          <span class="stat-label">用户数量</span>
+          <span class="stat-label">{{ $t('system.roles.userCountLabel') }}</span>
         </div>
       </div>
     </div>
@@ -63,40 +63,40 @@
     <div class="roles-table">
       <el-table :data="tableData" v-loading="loading" style="width: 100%"
         :header-cell-style="{ background: '#f8fafc', color: '#475569', fontWeight: '600', fontSize: '13px' }">
-        <el-table-column prop="name" label="角色名称" min-width="150">
+        <el-table-column prop="name" :label="$t('system.roles.name')" min-width="150">
           <template #default="{ row }">
             <div class="role-name-cell">
               <span class="role-name">{{ row.name }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="code" label="角色编码" width="150" />
-        <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="userCount" label="用户数" width="100" align="center" />
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column prop="code" :label="$t('system.roles.code')" width="150" />
+        <el-table-column prop="description" :label="$t('common.description')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="userCount" :label="$t('system.roles.userCount')" width="100" align="center" />
+        <el-table-column prop="status" :label="$t('common.status')" width="100" align="center">
           <template #default="{ row }">
             <span :class="['status-tag', row.status]">
-              {{ row.status === 'active' ? '启用' : '禁用' }}
+              {{ row.status === 'active' ? $t('common.enabled') : $t('common.disabled') }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="createdAt" :label="$t('common.createTime')" width="180" />
+        <el-table-column :label="$t('common.actions')" width="200" fixed="right">
           <template #default="{ row }">
             <div class="action-buttons">
-              <button class="btn-action" @click="handleEdit(row)" title="编辑">
+              <button class="btn-action" @click="handleEdit(row)" :title="$t('common.edit')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
-              <button class="btn-action" @click="handlePermission(row)" title="权限配置">
+              <button class="btn-action" @click="handlePermission(row)" :title="$t('system.roles.permissions')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
               </button>
-              <button class="btn-action delete" @click="handleDelete(row)" title="删除">
+              <button class="btn-action delete" @click="handleDelete(row)" :title="$t('common.delete')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="3,6 5,6 21,6"/>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -123,35 +123,35 @@
     </div>
 
     <!-- 角色编辑对话框 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑角色' : '新增角色'" width="500px" destroy-on-close>
+    <el-dialog v-model="dialogVisible" :title="isEdit ? $t('system.roles.edit') : $t('system.roles.add')" width="500px" destroy-on-close>
       <el-form :model="form" label-width="100px">
-        <el-form-item label="角色名称" required>
-          <el-input v-model="form.name" placeholder="请输入角色名称" />
+        <el-form-item :label="$t('system.roles.name')" required>
+          <el-input v-model="form.name" :placeholder="$t('system.roles.namePlaceholder')" />
         </el-form-item>
-        <el-form-item label="角色编码" required>
-          <el-input v-model="form.code" placeholder="请输入角色编码" :disabled="isEdit" />
+        <el-form-item :label="$t('system.roles.code')" required>
+          <el-input v-model="form.code" :placeholder="$t('system.roles.codePlaceholder')" :disabled="isEdit" />
         </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="form.description" type="textarea" :rows="3" placeholder="请输入描述" />
+        <el-form-item :label="$t('common.description')">
+          <el-input v-model="form.description" type="textarea" :rows="3" :placeholder="$t('system.roles.descriptionPlaceholder')" />
         </el-form-item>
-        <el-form-item label="状态">
+        <el-form-item :label="$t('common.status')">
           <el-radio-group v-model="form.status">
-            <el-radio value="active">启用</el-radio>
-            <el-radio value="inactive">禁用</el-radio>
+            <el-radio value="active">{{ $t('common.enabled') }}</el-radio>
+            <el-radio value="inactive">{{ $t('common.disabled') }}</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit">{{ $t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 权限配置对话框 -->
-    <el-dialog v-model="permissionVisible" title="权限配置" width="700px" destroy-on-close>
+    <el-dialog v-model="permissionVisible" :title="$t('system.roles.permissions')" width="700px" destroy-on-close>
       <div class="permission-config" v-if="currentRole">
         <div class="permission-header">
-          <span class="role-name">当前角色：{{ currentRole.name }}</span>
+          <span class="role-name">{{ $t('system.roles.currentRole', { name: currentRole.name }) }}</span>
         </div>
         <div class="menu-permission-list">
           <el-tree
@@ -172,10 +172,10 @@
                     size="small"
                     @change="() => {}"
                   >
-                    <el-checkbox-button value="view">查看</el-checkbox-button>
-                    <el-checkbox-button value="create">新增</el-checkbox-button>
-                    <el-checkbox-button value="update">编辑</el-checkbox-button>
-                    <el-checkbox-button value="delete">删除</el-checkbox-button>
+                    <el-checkbox-button value="view">{{ $t('system.roles.permView') }}</el-checkbox-button>
+                    <el-checkbox-button value="create">{{ $t('system.roles.permCreate') }}</el-checkbox-button>
+                    <el-checkbox-button value="update">{{ $t('system.roles.permUpdate') }}</el-checkbox-button>
+                    <el-checkbox-button value="delete">{{ $t('system.roles.permDelete') }}</el-checkbox-button>
                   </el-checkbox-group>
                 </div>
               </div>
@@ -184,8 +184,8 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="permissionVisible = false">取消</el-button>
-        <el-button type="primary" @click="handlePermissionSubmit">保存</el-button>
+        <el-button @click="permissionVisible = false">{{ $t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handlePermissionSubmit">{{ $t('common.save') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -229,10 +229,10 @@ const form = reactive({
 
 // 菜单权限选项
 const permissionOptions = [
-  { label: '查看', value: 'view' },
-  { label: '新增', value: 'create' },
-  { label: '编辑', value: 'update' },
-  { label: '删除', value: 'delete' }
+  { label: t('system.roles.permView'), value: 'view' },
+  { label: t('system.roles.permCreate'), value: 'create' },
+  { label: t('system.roles.permUpdate'), value: 'update' },
+  { label: t('system.roles.permDelete'), value: 'delete' }
 ]
 
 // 选中的菜单和权限
@@ -298,20 +298,20 @@ function handleEdit(row) {
 
 async function handleDelete(row) {
   try {
-    await ElMessageBox.confirm(`确定删除角色"${row.name}"吗？`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(t('system.roles.deleteConfirm', { name: row.name }), t('common.confirmDelete'), { type: 'warning' })
     await deleteRole(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     fetchData()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('common.deleteFailed'))
     }
   }
 }
 
 function handleSubmit() {
   if (!form.name || !form.code) {
-    ElMessage.warning('请填写完整信息')
+    ElMessage.warning(t('system.roles.fillRequired'))
     return
   }
 
@@ -327,12 +327,12 @@ function handleSubmit() {
 
   request
     .then(() => {
-      ElMessage.success(isEdit.value ? '修改成功' : '添加成功')
+      ElMessage.success(isEdit.value ? t('common.updateSuccess') : t('common.addSuccess'))
       dialogVisible.value = false
       fetchData()
     })
     .catch(() => {
-      ElMessage.error(isEdit.value ? '修改失败' : '添加失败')
+      ElMessage.error(isEdit.value ? t('common.updateFailed') : t('common.createFailed'))
     })
 }
 
@@ -369,7 +369,7 @@ async function handlePermission(row) {
       menuPermissions.value[m.menuId || m.id] = m.permissions || []
     })
   } catch (error) {
-    ElMessage.error('获取权限数据失败')
+    ElMessage.error(t('system.roles.loadPermissionsFailed'))
   }
 }
 
@@ -384,10 +384,10 @@ async function handlePermissionSubmit() {
     }))
 
     await assignMenus(currentRole.value.id, { menus: menuData })
-    ElMessage.success('权限保存成功')
+    ElMessage.success(t('system.roles.permissionSaveSuccess'))
     permissionVisible.value = false
   } catch (error) {
-    ElMessage.error('权限保存失败')
+    ElMessage.error(t('system.roles.permissionSaveFailed'))
   }
 }
 

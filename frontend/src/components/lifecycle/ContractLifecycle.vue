@@ -41,6 +41,9 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   status: {
@@ -57,18 +60,72 @@ const props = defineProps({
   }
 })
 
-const stages = [
-  { key: 'draft', label: '草稿', statusText: '草稿中', description: '合同正在起草，尚未提交审批', icon: 'edit' },
-  { key: 'pending', label: '待审批', statusText: '等待审批', description: '合同已提交，等待审批人处理', icon: 'clock' },
-  { key: 'reviewing', label: '审核中', statusText: '审核中', description: '合同正在审批流程中', icon: 'search' },
-  { key: 'approved', label: '已通过', statusText: '已通过', description: '合同已通过审批，等待签署', icon: 'check' },
-  { key: 'signed', label: '已签署', statusText: '已签署', description: '合同已签署生效，进入执行阶段', icon: 'file-signature' },
-  { key: 'executing', label: '执行中', statusText: '执行中', description: '合同正在履行中', icon: 'play' },
-  { key: 'completed', label: '已完成', statusText: '已完成', description: '合同已履行完成', icon: 'flag' },
-  { key: 'archived', label: '已归档', statusText: '已归档', description: '合同已归档保存', icon: 'archive' }
-]
+const stages = computed(() => [
+  {
+    key: 'draft',
+    label: t('contract.lifecycle.stages.draft.label'),
+    statusText: t('contract.lifecycle.stages.draft.statusText'),
+    description: t('contract.lifecycle.stages.draft.description'),
+    icon: 'edit'
+  },
+  {
+    key: 'pending',
+    label: t('contract.lifecycle.stages.pending.label'),
+    statusText: t('contract.lifecycle.stages.pending.statusText'),
+    description: t('contract.lifecycle.stages.pending.description'),
+    icon: 'clock'
+  },
+  {
+    key: 'reviewing',
+    label: t('contract.lifecycle.stages.reviewing.label'),
+    statusText: t('contract.lifecycle.stages.reviewing.statusText'),
+    description: t('contract.lifecycle.stages.reviewing.description'),
+    icon: 'search'
+  },
+  {
+    key: 'approved',
+    label: t('contract.lifecycle.stages.approved.label'),
+    statusText: t('contract.lifecycle.stages.approved.statusText'),
+    description: t('contract.lifecycle.stages.approved.description'),
+    icon: 'check'
+  },
+  {
+    key: 'signed',
+    label: t('contract.lifecycle.stages.signed.label'),
+    statusText: t('contract.lifecycle.stages.signed.statusText'),
+    description: t('contract.lifecycle.stages.signed.description'),
+    icon: 'file-signature'
+  },
+  {
+    key: 'executing',
+    label: t('contract.lifecycle.stages.executing.label'),
+    statusText: t('contract.lifecycle.stages.executing.statusText'),
+    description: t('contract.lifecycle.stages.executing.description'),
+    icon: 'play'
+  },
+  {
+    key: 'completed',
+    label: t('contract.lifecycle.stages.completed.label'),
+    statusText: t('contract.lifecycle.stages.completed.statusText'),
+    description: t('contract.lifecycle.stages.completed.description'),
+    icon: 'flag'
+  },
+  {
+    key: 'archived',
+    label: t('contract.lifecycle.stages.archived.label'),
+    statusText: t('contract.lifecycle.stages.archived.statusText'),
+    description: t('contract.lifecycle.stages.archived.description'),
+    icon: 'archive'
+  }
+])
 
-const rejectedStage = { key: 'rejected', label: '已驳回', statusText: '已驳回', description: '合同未通过审批，已被驳回', icon: 'x' }
+const rejectedStage = computed(() => ({
+  key: 'rejected',
+  label: t('contract.lifecycle.rejected.label'),
+  statusText: t('contract.lifecycle.rejected.statusText'),
+  description: t('contract.lifecycle.rejected.description'),
+  icon: 'x'
+}))
 
 // 状态映射到阶段
 const statusToStage = {
@@ -85,8 +142,8 @@ const statusToStage = {
 
 const currentStage = computed(() => {
   const stageKey = statusToStage[props.status]
-  if (stageKey === 'rejected') return rejectedStage
-  return stages.find(s => s.key === stageKey)
+  if (stageKey === 'rejected') return rejectedStage.value
+  return stages.value.find(s => s.key === stageKey)
 })
 
 const currentStatusClass = computed(() => {
@@ -106,8 +163,8 @@ const currentStageInfo = computed(() => {
 })
 
 function isCompleted(key) {
-  const currentIndex = stages.findIndex(s => s.key === statusToStage[props.status])
-  const targetIndex = stages.findIndex(s => s.key === key)
+  const currentIndex = stages.value.findIndex(s => s.key === statusToStage[props.status])
+  const targetIndex = stages.value.findIndex(s => s.key === key)
 
   if (props.status === 'rejected') {
     // 驳回状态：只有之前完成的阶段算完成
@@ -130,7 +187,7 @@ function isRejected(key) {
 }
 
 function isLineActive(index) {
-  const currentIndex = stages.findIndex(s => s.key === statusToStage[props.status])
+  const currentIndex = stages.value.findIndex(s => s.key === statusToStage[props.status])
   if (props.status === 'rejected') {
     return false // 驳回状态不显示连线
   }

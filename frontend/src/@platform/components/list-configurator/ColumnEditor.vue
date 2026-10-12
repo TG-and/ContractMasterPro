@@ -10,15 +10,18 @@
         <el-input v-model="col.label" class="label-input" />
         <el-input v-model="col.prop" class="prop-input" />
         <el-input-number v-model="col.width" :min="50" :max="500" />
-        <el-checkbox v-model="col.sortable">排序</el-checkbox>
-        <el-button type="danger" size="small" @click="remove(index)">删除</el-button>
+        <el-checkbox v-model="col.sortable">{{ $t('common.sort') }}</el-checkbox>
+        <el-button type="danger" size="small" @click="remove(index)">{{ $t('common.delete') }}</el-button>
       </div>
     </div>
-    <el-button type="primary" @click="add">添加列</el-button>
+    <el-button type="primary" @click="add">{{ $t('platform.listConfigurator.addColumn') }}</el-button>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const props = defineProps({
   modelValue: Array
 })
@@ -30,7 +33,7 @@ const columns = props.modelValue
 function add() {
   columns.push({
     prop: `column_${Date.now()}`,
-    label: '新列',
+    label: t('platform.listConfigurator.newColumn'),
     width: 120,
     sortable: false,
     visible: true

@@ -3,6 +3,10 @@
  * 用于调用MiniMax大模型进行AI分析
  */
 import axios from 'axios'
+import i18n from '@/i18n'
+
+// 本地化翻译（服务层错误消息随当前语言）
+const tr = (key, params) => i18n.global.t(key, params)
 
 // MiniMax API 配置
 // 请在环境变量中配置: VITE_MINIMAX_API_KEY
@@ -51,7 +55,7 @@ export async function readWordFile(file) {
  */
 export async function callMiniMax(text, prompt) {
   if (!MINI_MAX_CONFIG.apiKey) {
-    throw new Error('请配置 MiniMax API Key (环境变量: VITE_MINIMAX_API_KEY)')
+    throw new Error(tr('ai.errors.minimaxApiKey'))
   }
 
   const systemPrompt = `你是一位专业的法律顾问和合同审核专家。你的职责是：
@@ -109,21 +113,21 @@ ${text}`
     }
 
     if (response.data?.base_resp?.status_code) {
-      throw new Error(`API错误: ${response.data.base_resp.status_msg || '未知错误'}`)
+      throw new Error(tr('ai.errors.apiError', { message: response.data.base_resp.status_msg || tr('ai.errors.unknownError') }))
     }
 
-    throw new Error('API返回格式异常')
+    throw new Error(tr('ai.errors.invalidResponse'))
   } catch (error) {
     console.error('MiniMax API调用失败:', error.response?.data || error.message)
 
     // 提供更详细的错误信息
     if (error.response?.data?.base_resp?.status_msg) {
-      throw new Error(`API错误: ${error.response.data.base_resp.status_msg}`)
+      throw new Error(tr('ai.errors.apiError', { message: error.response.data.base_resp.status_msg }))
     }
     if (error.code === 'ECONNABORTED') {
-      throw new Error('API请求超时，请检查网络连接')
+      throw new Error(tr('ai.errors.timeout'))
     }
-    throw new Error(error.message || 'API调用失败')
+    throw new Error(error.message || tr('ai.errors.callFailed'))
   }
 }
 
@@ -168,7 +172,7 @@ export async function reviewContractWithAI({ text, file, contractType }) {
   }
 
   if (!contractText || contractText.trim().length === 0) {
-    throw new Error('合同内容不能为空')
+    throw new Error(tr('ai.errors.emptyContent'))
   }
 
   // 构建提示词

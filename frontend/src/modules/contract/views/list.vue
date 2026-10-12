@@ -99,14 +99,14 @@
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            搜索
+            {{ t('contract.list.searchBtn') }}
           </button>
           <button class="filter-btn" @click="handleReset">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
             </svg>
-            重置
+            {{ t('contract.list.reset') }}
           </button>
           <button class="filter-btn" @click="handleExport">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -114,7 +114,7 @@
               <polyline points="7,10 12,15 17,10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            导出Excel
+            {{ t('contract.list.exportExcel') }}
           </button>
         </div>
       </div>
@@ -146,7 +146,7 @@
             </td>
             <td class="contract-id">{{ row.contractNo }}</td>
             <td class="contract-name">{{ row.title }}</td>
-            <td>{{ row.type }}</td>
+            <td>{{ getTypeText(row.type) }}</td>
             <td class="party-cell">{{ row.partyA }}</td>
             <td class="party-cell">{{ row.partyB }}</td>
             <td class="amount">{{ formatCurrency(row.amount, row.currency) }}</td>
@@ -170,7 +170,7 @@
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   </svg>
                 </button>
-                <button class="action-btn" @click="handleApprove(row)" title="Approve" v-if="row.status === 'pending'">
+                <button class="action-btn" @click="handleApprove(row)" :title="t('contract.actions.approve')" v-if="row.status === 'pending'">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="20,6 9,17 4,12"/>
                   </svg>
@@ -192,7 +192,7 @@
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                   <polyline points="14,2 14,8 20,8"/>
                 </svg>
-                <p>No contracts found</p>
+                <p>{{ t('contract.list.empty') }}</p>
               </div>
             </td>
           </tr>
@@ -202,19 +202,27 @@
       <!-- 分页 -->
       <div class="pagination">
         <div class="pagination-left">
-          <span class="pagination-info">
-            显示 <span class="font-semibold">{{ (pagination.page - 1) * pagination.size + 1 }}</span> 到 <span class="font-semibold">{{ Math.min(pagination.page * pagination.size, pagination.total) }}</span> 条，共 <span class="font-semibold">{{ pagination.total }}</span> 条
-          </span>
+          <i18n-t keypath="contract.list.showing" tag="span" class="pagination-info">
+            <template #start>
+              <span class="font-semibold">{{ (pagination.page - 1) * pagination.size + 1 }}</span>
+            </template>
+            <template #end>
+              <span class="font-semibold">{{ Math.min(pagination.page * pagination.size, pagination.total) }}</span>
+            </template>
+            <template #total>
+              <span class="font-semibold">{{ pagination.total }}</span>
+            </template>
+          </i18n-t>
           <div class="page-size-selector">
-            <span class="page-size-label">每页</span>
+            <span class="page-size-label">{{ t('contract.list.perPage') }}</span>
             <select v-model.number="pagination.size" class="page-size-select" @change="handleSizeChange">
               <option v-for="size in pageSizeOptions" :key="size" :value="size">{{ size }}</option>
             </select>
-            <span class="page-size-label">条</span>
+            <span class="page-size-label">{{ t('contract.list.items') }}</span>
           </div>
         </div>
         <div class="pagination-buttons">
-          <button class="page-btn" :disabled="pagination.page <= 1" @click="handlePrevPage">上一页</button>
+          <button class="page-btn" :disabled="pagination.page <= 1" @click="handlePrevPage">{{ t('contract.list.prevPage') }}</button>
           <button
             v-for="p in visiblePages"
             :key="p"
@@ -225,7 +233,7 @@
           </button>
           <span v-if="showDots" class="page-dots">...</span>
           <button v-if="pagination.page < totalPages - 2" class="page-btn page-num" @click="goToPage(totalPages)">{{ totalPages }}</button>
-          <button class="page-btn" :disabled="pagination.page >= totalPages" @click="handleNextPage">下一页</button>
+          <button class="page-btn" :disabled="pagination.page >= totalPages" @click="handleNextPage">{{ t('contract.list.nextPage') }}</button>
         </div>
       </div>
     </div>
@@ -238,8 +246,9 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { getContractList, advancedSearch, deleteContract, getContractStats } from '../api'
+import { formatCurrency as formatCurrencyUtil } from '@/utils/format'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 
 // 加载状态
@@ -410,16 +419,16 @@ function handleApprove(row) {
 async function handleDelete(row) {
   try {
     await ElMessageBox.confirm(
-      `Delete contract "${row.title}"?`,
-      'Confirm Delete',
+      t('contract.messages.deleteConfirm', { title: row.title }),
+      t('contract.messages.deleteConfirmTitle'),
       { type: 'warning' }
     )
     await deleteContract(row.id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success(t('contract.messages.deleteSuccess'))
     fetchData()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('Delete failed')
+      ElMessage.error(t('contract.messages.deleteFailed'))
     }
   }
 }
@@ -438,19 +447,19 @@ function handleSearch() {
 function handleExport() {
   // 构建导出数据
   const exportData = tableData.value.map(row => ({
-    '合同编号': row.contractNo,
-    '合同名称': row.title,
-    '合同类型': row.type,
-    '甲方': row.partyA,
-    '乙方': row.partyB,
-    '金额': formatCurrency(row.amount, row.currency),
-    '开始日期': row.startDate || '--',
-    '状态': getStatusText(row.status)
+    [t('contract.columns.no')]: row.contractNo,
+    [t('contract.columns.title')]: row.title,
+    [t('contract.columns.type')]: getTypeText(row.type),
+    [t('contract.columns.partyA')]: row.partyA,
+    [t('contract.columns.partyB')]: row.partyB,
+    [t('contract.columns.amount')]: formatCurrency(row.amount, row.currency),
+    [t('contract.columns.startDate')]: row.startDate || '--',
+    [t('contract.columns.status')]: getStatusText(row.status)
   }))
 
   // 使用 ExcelJS/SheetJS 导出
   if (exportData.length === 0) {
-    ElMessage.warning('没有数据可导出')
+    ElMessage.warning(t('contract.messages.noDataToExport'))
     return
   }
 
@@ -464,11 +473,11 @@ function handleExport() {
   const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
-  link.download = `合同列表_${new Date().toISOString().split('T')[0]}.csv`
+  link.download = `${t('contract.list.exportFileName', { date: new Date().toISOString().split('T')[0] })}.csv`
   link.click()
   URL.revokeObjectURL(link.href)
 
-  ElMessage.success('导出成功')
+  ElMessage.success(t('contract.messages.exportSuccess'))
 }
 
 /**
@@ -528,30 +537,39 @@ function handleReset() {
  * 获取状态文本
  */
 function getStatusText(status) {
-  const texts = {
-    draft: 'Draft',
-    pending: 'Reviewing',
-    approved: 'Active',
-    rejected: 'Terminated',
-    completed: 'Completed',
-    archived: 'Archived'
+  const statusKeys = {
+    draft: 'draft',
+    pending: 'reviewing',
+    approved: 'active',
+    rejected: 'terminated',
+    completed: 'completed',
+    archived: 'archived'
   }
-  return texts[status] || status
+  const key = statusKeys[status]
+  return key ? t('contract.status.' + key) : (status || '-')
 }
 
 /**
- * 格式化金额
+ * 获取合同类型文本
+ */
+function getTypeText(type) {
+  const typeKeys = {
+    '采购合同': 'purchase',
+    '服务合同': 'service',
+    '租赁合同': 'lease',
+    '劳动合同': 'labor',
+    '其他合同': 'other'
+  }
+  const key = typeKeys[type]
+  return key ? t('contract.types.' + key) : (type || '-')
+}
+
+/**
+ * 格式化金额（按币种 + 当前语言本地化）
  */
 function formatCurrency(amount, currency) {
-  if (!amount) return '-'
-  const locale = currency === 'USD' ? 'en-US' : 'zh-CN'
-  const curr = currency || 'USD'
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: curr,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(amount)
+  if (amount === null || amount === undefined || amount === '') return '-'
+  return formatCurrencyUtil(amount, currency || 'CNY', locale.value)
 }
 
 // 页面加载时获取数据

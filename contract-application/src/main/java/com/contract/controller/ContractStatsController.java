@@ -53,15 +53,15 @@ public class ContractStatsController {
         // 统计已过期的合同数量
         long expiredCount = contractRepository.countExpiredContracts(now);
 
-        // 统计总金额
-        BigDecimal totalAmount = contractRepository.sumTotalAmount();
+        // 金额按币种分组（不同币种不可直接相加）
+        List<Map<String, Object>> amountByCurrency = groupByCurrency(contractRepository.findAll());
 
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("totalCount", totalCount);
         stats.put("statusCount", statusCount);
         stats.put("expiringCount", expiringCount);
         stats.put("expiredCount", expiredCount);
-        stats.put("totalAmount", totalAmount != null ? totalAmount.doubleValue() : 0.0);
+        stats.put("amountByCurrency", amountByCurrency);
 
         return ResponseEntity.ok(stats);
     }
@@ -93,12 +93,8 @@ public class ContractStatsController {
             item.put("type", entry.getKey());
             item.put("count", entry.getValue().size());
 
-            // 统计该类型的总金额
-            double typeAmount = entry.getValue().stream()
-                    .filter(c -> c.getAmount() != null)
-                    .mapToDouble(c -> c.getAmount().doubleValue())
-                    .sum();
-            item.put("totalAmount", typeAmount);
+            // 该类型金额按币种分组，避免跨币种直接相加
+            item.put("amountByCurrency", groupByCurrency(entry.getValue()));
 
             distribution.add(item);
         }
@@ -131,44 +127,14 @@ public class ContractStatsController {
     public ResponseEntity<Map<String, Object>> getAmountStats() {
         List<Contract> contracts = contractRepository.findAll();
 
-        // 总金额
-        double totalAmount = contracts.stream()
-                .filter(c -> c.getAmount() != null)
-                .mapToDouble(c -> c.getAmount().doubleValue())
-                .sum();
-
-        // 平均金额
-        double avgAmount = contracts.isEmpty() ? 0 :
-                contracts.stream()
-                        .filter(c -> c.getAmount() != null)
-                        .mapToDouble(c -> c.getAmount().doubleValue())
-                        .average()
-                        .orElse(0);
-
-        // 最大金额
-        double maxAmount = contracts.stream()
-                .filter(c -> c.getAmount() != null)
-                .mapToDouble(c -> c.getAmount().doubleValue())
-                .max()
-                .orElse(0);
-
-        // 最小金额
-        double minAmount = contracts.stream()
-                .filter(c -> c.getAmount() != null)
-                .mapToDouble(c -> c.getAmount().doubleValue())
-                .min()
-                .orElse(0);
-
         // 合同数量（有金额的）
         long countWithAmount = contracts.stream()
                 .filter(c -> c.getAmount() != null)
                 .count();
 
         Map<String, Object> stats = new LinkedHashMap<>();
-        stats.put("totalAmount", totalAmount);
-        stats.put("averageAmount", Math.round(avgAmount * 100.0) / 100.0);
-        stats.put("maxAmount", maxAmount);
-        stats.put("minAmount", minAmount);
+        // 金额按币种分组，不同币种不直接相加
+        stats.put("byCurrency", groupByCurrency(contracts));
         stats.put("countWithAmount", countWithAmount);
 
         return ResponseEntity.ok(stats);
@@ -200,11 +166,8 @@ public class ContractStatsController {
             item.put("month", entry.getKey());
             item.put("count", entry.getValue().size());
 
-            double monthAmount = entry.getValue().stream()
-                    .filter(c -> c.getAmount() != null)
-                    .mapToDouble(c -> c.getAmount().doubleValue())
-                    .sum();
-            item.put("totalAmount", monthAmount);
+            // 该月金额按币种分组
+            item.put("amountByCurrency", groupByCurrency(entry.getValue()));
 
             monthlyStats.add(item);
         }
@@ -372,21 +335,19 @@ public class ContractStatsController {
         // 已过期数量
         long expiredCount = contractRepository.countExpiredContracts(now);
 
-        // 总金额
-        BigDecimal totalAmount = contractRepository.sumTotalAmount();
+        // 金额按币种分组（不跨币种相加）
+        List<Contract> allContracts = contractRepository.findAll();
+        List<Map<String, Object>> amountByCurrency = groupByCurrency(allContracts);
 
         // 本月新增合同
         LocalDateTime startOfMonth = now.withDayOfMonth(1).atStartOfDay();
-        long thisMonthCount = contractRepository.findAll().stream()
+        List<Contract> thisMonthContracts = allContracts.stream()
                 .filter(c -> c.getCreatedAt() != null && c.getCreatedAt().isAfter(startOfMonth))
-                .count();
+                .toList();
+        long thisMonthCount = thisMonthContracts.size();
 
-        // 本月新增金额
-        double thisMonthAmount = contractRepository.findAll().stream()
-                .filter(c -> c.getCreatedAt() != null && c.getCreatedAt().isAfter(startOfMonth))
-                .filter(c -> c.getAmount() != null)
-                .mapToDouble(c -> c.getAmount().doubleValue())
-                .sum();
+        // 本月新增金额（按币种分组）
+        List<Map<String, Object>> thisMonthAmountByCurrency = groupByCurrency(thisMonthContracts);
 
         // 流程实例统计
         List<com.contract.entity.WorkflowInstance> instances = workflowInstanceRepository.findAll();
@@ -405,12 +366,64 @@ public class ContractStatsController {
         dashboard.put("draftCount", draftCount);
         dashboard.put("expiringCount", expiringCount);
         dashboard.put("expiredCount", expiredCount);
-        dashboard.put("totalAmount", totalAmount != null ? totalAmount.doubleValue() : 0.0);
+        dashboard.put("amountByCurrency", amountByCurrency);
         dashboard.put("thisMonthCount", thisMonthCount);
-        dashboard.put("thisMonthAmount", thisMonthAmount);
+        dashboard.put("thisMonthAmountByCurrency", thisMonthAmountByCurrency);
         dashboard.put("approvalRunning", approvalRunning);
         dashboard.put("approvalCompleted", approvalCompleted);
 
         return ResponseEntity.ok(dashboard);
+    }
+
+    /**
+     * 按币种统计金额。
+     * 路径: /api/contracts/stats-by-currency
+     * 不同币种之间不做换算、不直接相加。
+     */
+    @GetMapping("/stats-by-currency")
+    public ResponseEntity<List<Map<String, Object>>> getStatsByCurrency() {
+        return ResponseEntity.ok(groupByCurrency(contractRepository.findAll()));
+    }
+
+    /**
+     * 将合同金额按币种分组统计。
+     *
+     * @param contracts 合同集合
+     * @return 每个币种一组：currency / count / totalAmount / averageAmount / maxAmount / minAmount
+     */
+    private List<Map<String, Object>> groupByCurrency(List<Contract> contracts) {
+        Map<String, List<Contract>> groups = new LinkedHashMap<>();
+        for (Contract contract : contracts) {
+            String currency = contract.getCurrency();
+            if (currency == null || currency.isBlank()) {
+                currency = "CNY";
+            }
+            groups.computeIfAbsent(currency.toUpperCase(), k -> new ArrayList<>()).add(contract);
+        }
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map.Entry<String, List<Contract>> entry : groups.entrySet()) {
+            List<Contract> items = entry.getValue();
+            List<Contract> withAmount = items.stream()
+                    .filter(c -> c.getAmount() != null)
+                    .toList();
+
+            double total = withAmount.stream().mapToDouble(c -> c.getAmount().doubleValue()).sum();
+            double average = withAmount.isEmpty() ? 0.0
+                    : withAmount.stream().mapToDouble(c -> c.getAmount().doubleValue()).average().orElse(0.0);
+            double max = withAmount.stream().mapToDouble(c -> c.getAmount().doubleValue()).max().orElse(0.0);
+            double min = withAmount.stream().mapToDouble(c -> c.getAmount().doubleValue()).min().orElse(0.0);
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("currency", entry.getKey());
+            item.put("count", items.size());
+            item.put("amountCount", withAmount.size());
+            item.put("totalAmount", Math.round(total * 100.0) / 100.0);
+            item.put("averageAmount", Math.round(average * 100.0) / 100.0);
+            item.put("maxAmount", max);
+            item.put("minAmount", min);
+            result.add(item);
+        }
+        return result;
     }
 }

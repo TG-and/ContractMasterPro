@@ -8,20 +8,23 @@
       >
         <el-input v-model="action.label" class="label-input" />
         <el-select v-model="action.type" class="type-select">
-          <el-option label="主要" value="primary" />
-          <el-option label="默认" value="default" />
-          <el-option label="危险" value="danger" />
-          <el-option label="成功" value="success" />
+          <el-option :label="$t('platform.actionType.primary')" value="primary" />
+          <el-option :label="$t('platform.actionType.default')" value="default" />
+          <el-option :label="$t('platform.actionType.danger')" value="danger" />
+          <el-option :label="$t('platform.actionType.success')" value="success" />
         </el-select>
-        <el-input v-model="action.icon" class="icon-input" placeholder="图标" />
-        <el-button type="danger" size="small" @click="remove(index)">删除</el-button>
+        <el-input v-model="action.icon" class="icon-input" :placeholder="$t('platform.listConfigurator.icon')" />
+        <el-button type="danger" size="small" @click="remove(index)">{{ $t('common.delete') }}</el-button>
       </div>
     </div>
-    <el-button type="primary" @click="add">添加操作</el-button>
+    <el-button type="primary" @click="add">{{ $t('platform.listConfigurator.addAction') }}</el-button>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const props = defineProps({
   modelValue: Array
 })
@@ -33,7 +36,7 @@ const operations = props.modelValue
 function add() {
   operations.push({
     action: `action_${Date.now()}`,
-    label: '操作',
+    label: t('common.operation'),
     type: 'default'
   })
 }

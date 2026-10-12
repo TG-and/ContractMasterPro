@@ -1,6 +1,7 @@
 package com.platform.security.interceptor;
 
 import com.platform.common.annotation.RequiresPermissions;
+import com.platform.common.i18n.MessageSourceHolder;
 import com.platform.security.jwt.JwtTokenProvider;
 import com.platform.system.entity.SysMenu;
 import com.platform.system.entity.SysRoleMenu;
@@ -65,13 +66,13 @@ public class PermissionInterceptor implements HandlerInterceptor {
         // 从请求头中获取Token
         String token = extractToken(request);
         if (token == null) {
-            sendForbiddenResponse(response, "未提供认证令牌");
+            sendForbiddenResponse(response, MessageSourceHolder.get("error.permission.token.missing"));
             return false;
         }
 
         // 验证Token
         if (!jwtTokenProvider.validateToken(token)) {
-            sendForbiddenResponse(response, "令牌无效或已过期");
+            sendForbiddenResponse(response, MessageSourceHolder.get("error.permission.token.invalid"));
             return false;
         }
 
@@ -81,7 +82,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         // 获取用户信息
         Optional<SysUser> userOpt = userService.getUserByUsername(username);
         if (userOpt.isEmpty()) {
-            sendForbiddenResponse(response, "用户不存在");
+            sendForbiddenResponse(response, MessageSourceHolder.get("error.permission.user.not.found"));
             return false;
         }
 
@@ -89,7 +90,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         // 检查用户状态
         if (user.getStatus() != 1) {
-            sendForbiddenResponse(response, "用户已被禁用");
+            sendForbiddenResponse(response, MessageSourceHolder.get("error.permission.user.disabled"));
             return false;
         }
 
@@ -100,7 +101,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
             if (user.getRoleId() != null) {
                 roleIds = Collections.singletonList(user.getRoleId());
             } else {
-                sendForbiddenResponse(response, "用户没有分配角色");
+                sendForbiddenResponse(response, MessageSourceHolder.get("error.permission.no.role"));
                 return false;
             }
         }
@@ -111,7 +112,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
         // 验证用户是否拥有所有所需的权限
         for (String requiredPermission : requiredPermissions) {
             if (!hasPermission(userPermissions, requiredPermission)) {
-                sendForbiddenResponse(response, "权限不足: 需要权限 " + requiredPermission);
+                sendForbiddenResponse(response,
+                        MessageSourceHolder.get("error.permission.denied") + ": " + requiredPermission);
                 return false;
             }
         }

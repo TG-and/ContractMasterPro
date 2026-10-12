@@ -118,6 +118,9 @@ public class AuthService {
         userInfo.put("deptId", user.getDeptId());
         userInfo.put("roleIds", roleIds);
         userInfo.put("avatar", user.getAvatar());
+        userInfo.put("locale", user.getLocale());
+        userInfo.put("timezone", user.getTimezone());
+        userInfo.put("defaultCurrency", user.getDefaultCurrency());
         userInfo.put("roles", rolesInfo);
         userInfo.put("menus", distinctMenus);
         userInfo.put("permissions", new ArrayList<>(allPermissions));
@@ -195,6 +198,9 @@ public class AuthService {
         userInfo.put("deptId", user.getDeptId());
         userInfo.put("roleIds", roleIds);
         userInfo.put("avatar", user.getAvatar());
+        userInfo.put("locale", user.getLocale());
+        userInfo.put("timezone", user.getTimezone());
+        userInfo.put("defaultCurrency", user.getDefaultCurrency());
         userInfo.put("roles", rolesInfo);
         userInfo.put("menus", distinctMenus);
         userInfo.put("permissions", new ArrayList<>(allPermissions));

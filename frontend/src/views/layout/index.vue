@@ -12,12 +12,12 @@
             <img src="/logo.png" alt="logo" />
           </div>
           <div class="logo-text">
-            <h1 class="logo-title">合同管理</h1>
-            <p class="logo-subtitle">企业合同管理系统</p>
+            <h1 class="logo-title">{{ $t('nav.appName') }}</h1>
+            <p class="logo-subtitle">{{ $t('auth.brandName') }}</p>
           </div>
         </div>
         <!-- 收起按钮 -->
-        <button class="collapse-btn" @click="toggleSidebar" :title="sidebarCollapsed ? '展开' : '收起'">
+        <button class="collapse-btn" @click="toggleSidebar" :title="sidebarCollapsed ? $t('common.expand') : $t('common.collapse')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline v-if="sidebarCollapsed" points="9,18 15,12 9,6"/>
             <polyline v-else points="15,18 9,12 15,6"/>
@@ -46,7 +46,7 @@
           <h2 class="page-title">{{ pageTitle }}</h2>
           <span class="header-divider"></span>
           <nav class="breadcrumb">
-            <a class="breadcrumb-link" href="#">首页</a>
+            <a class="breadcrumb-link" href="#">{{ $t('nav.home') }}</a>
             <span class="breadcrumb-sep">/</span>
             <span class="breadcrumb-current">{{ pageTitle }}</span>
           </nav>
@@ -74,12 +74,12 @@
             </template>
             <div class="notification-panel">
               <div class="notification-header">
-                <span class="notification-title">消息通知</span>
-                <span v-if="unreadCount > 0" class="notification-mark-read" @click="markAllRead">全部已读</span>
+                <span class="notification-title">{{ $t('nav.notificationsTitle') }}</span>
+                <span v-if="unreadCount > 0" class="notification-mark-read" @click="markAllRead">{{ $t('nav.markAllRead') }}</span>
               </div>
               <div class="notification-list">
                 <div v-if="notifications.length === 0" class="notification-empty">
-                  暂无新消息
+                  {{ $t('nav.noNewMessages') }}
                 </div>
                 <div
                   v-for="item in notifications"
@@ -94,7 +94,7 @@
                 </div>
               </div>
               <div class="notification-footer">
-                <router-link to="/messages">查看全部消息</router-link>
+                <router-link to="/messages">{{ $t('nav.viewAllMessages') }}</router-link>
               </div>
             </div>
           </el-popover>
@@ -108,6 +108,34 @@
               <rect x="3" y="14" width="7" height="7"/>
             </svg>
           </button>
+
+          <!-- 语言切换下拉菜单（全站） -->
+          <el-dropdown @command="handleLocaleChange" trigger="click">
+            <div class="lang-switcher" data-testid="language-switcher">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span class="lang-name">{{ currentLocaleLabel }}</span>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  v-for="item in localeStore.availableLocales"
+                  :key="item.value"
+                  :command="item.value"
+                  :class="{ 'active-lang': localeStore.locale === item.value }"
+                >
+                  <span class="lang-option" :data-testid="'language-option-' + item.value">
+                    <span class="lang-flag">{{ item.shortLabel }}</span>
+                    <span>{{ item.label }}</span>
+                    <el-icon v-if="localeStore.locale === item.value" class="lang-check"><Check /></el-icon>
+                  </span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
 
           <!-- 主题切换下拉菜单 -->
           <el-dropdown @command="handleThemeChange" trigger="click">
@@ -147,13 +175,13 @@
                 <img v-if="userInfo.avatar" :src="userInfo.avatar" alt="avatar" />
                 <span v-else>{{ userInitial }}</span>
               </div>
-              <span class="user-name-top">{{ userInfo.realName || userInfo.username || '管理员' }}</span>
+              <span class="user-name-top">{{ userInfo.realName || userInfo.username || $t('nav.administrator') }}</span>
               <el-icon class="user-dropdown-arrow"><ArrowDown /></el-icon>
             </div>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+                <el-dropdown-item command="profile">{{ $t('nav.profile') }}</el-dropdown-item>
+                <el-dropdown-item divided command="logout">{{ $t('nav.logout') }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -178,7 +206,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
-import { ArrowDown } from '@element-plus/icons-vue'
+import { useLocaleStore } from '@/stores/locale'
+import { ArrowDown, Check } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import SidebarMenu from './components/SidebarMenu.vue'
 
@@ -187,6 +216,21 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const themeStore = useThemeStore()
+const localeStore = useLocaleStore()
+
+/** 当前语言显示名（如 English / 简体中文），顶部语言切换器使用 */
+const currentLocaleLabel = computed(() => {
+  const item = localeStore.availableLocales.find((l) => l.value === localeStore.locale)
+  return item ? item.label : localeStore.locale
+})
+
+/** 切换全站语言（即时生效 + 持久化 + 同步用户偏好） */
+function handleLocaleChange(localeValue) {
+  if (localeValue === localeStore.locale) return
+  localeStore.setLocale(localeValue)
+  const item = localeStore.availableLocales.find((l) => l.value === localeValue)
+  ElMessage.success(t('nav.languageChanged', { name: item ? item.label : localeValue }))
+}
 
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
@@ -232,9 +276,9 @@ const userInitial = computed(() => {
 
 // 通知消息
 const notifications = ref([
-  { id: 1, title: '合同审批提醒', content: '您有待审批的合同需要处理', time: '10分钟前', read: false, link: '/approval/todo' },
-  { id: 2, title: '合同到期提醒', content: '3份合同即将到期', time: '1小时前', read: false, link: '/contracts?status=expiring' },
-  { id: 3, title: '系统通知', content: '系统将于今晚22:00进行维护', time: '昨天', read: true, link: '/system' }
+  { id: 1, title: t('nav.notificationApprovalTitle'), content: t('nav.notificationApprovalContent'), time: t('nav.minutesAgo', { count: 10 }), read: false, link: '/approval/todo' },
+  { id: 2, title: t('nav.notificationExpiryTitle'), content: t('nav.notificationExpiryContent'), time: t('nav.hoursAgo', { count: 1 }), read: false, link: '/contracts?status=expiring' },
+  { id: 3, title: t('nav.notificationSystemTitle'), content: t('nav.notificationSystemContent'), time: t('nav.yesterday'), read: true, link: '/system' }
 ])
 
 const unreadCount = computed(() => notifications.value.filter(n => !n.read).length)
@@ -301,33 +345,33 @@ const menuItems = computed(() => [
     iconType: 'setting',
     expanded: false,
     children: [
-      { path: '/system/users', label: t('menu.users') || '用户管理' },
+      { path: '/system/users', label: t('menu.users') },
       {
         path: '/system/roles',
-        label: t('menu.roles') || '角色权限',
+        label: t('nav.rolePermissions'),
         expanded: false,
         children: [
-          { path: '/system/roles', label: '角色管理', expanded: false },
-          { path: '/system/roles/permissions', label: '权限分配', expanded: false }
+          { path: '/system/roles', label: t('menu.roles'), expanded: false },
+          { path: '/system/roles/permissions', label: t('nav.permissionAssign'), expanded: false }
         ]
       },
       {
         path: '/system/org',
-        label: '组织架构',
+        label: t('nav.organization'),
         expanded: false,
         children: [
-          { path: '/system/departments', label: '部门管理', expanded: false },
-          { path: '/system/posts', label: '岗位管理', expanded: false }
+          { path: '/system/departments', label: t('menu.departments'), expanded: false },
+          { path: '/system/posts', label: t('menu.posts'), expanded: false }
         ]
       },
       {
         path: '/system/config',
-        label: t('menu.config') || '系统配置',
+        label: t('nav.systemConfig'),
         expanded: false,
         children: [
-          { path: '/system/config/ai', label: 'AI服务配置', expanded: false },
-          { path: '/system/config/approval', label: '审批规则配置', expanded: false },
-          { path: '/system/config/file', label: '文件存储配置', expanded: false }
+          { path: '/system/config/ai', label: t('nav.aiServiceConfig'), expanded: false },
+          { path: '/system/config/approval', label: t('nav.approvalRuleConfig'), expanded: false },
+          { path: '/system/config/file', label: t('nav.fileStorageConfig'), expanded: false }
         ]
       }
     ]
@@ -391,7 +435,7 @@ function handleCommand(command) {
 // 处理主题切换
 function handleThemeChange(themeName) {
   themeStore.setTheme(themeName)
-  ElMessage.success(`主题已切换为：${themeName}`)
+  ElMessage.success(t('nav.themeSwitched', { name: themeName }))
 }
 </script>
 
@@ -1057,6 +1101,48 @@ function handleThemeChange(themeName) {
   transition: all 0.2s;
   font-size: 13px;
   margin-left: 8px;
+}
+
+/* 语言切换器（全站） */
+.lang-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.lang-switcher:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--text-primary);
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-flag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 26px;
+}
+
+.lang-check {
+  margin-left: 4px;
+  color: #635bff;
+}
+
+.active-lang {
+  color: #635bff;
+  font-weight: 600;
 }
 
 .theme-switcher:hover {

@@ -1,31 +1,32 @@
 <template>
   <div v-if="selectedField" class="field-config">
-    <div class="config-title">字段属性</div>
+    <div class="config-title">{{ $t('platform.fieldConfig.title') }}</div>
     <el-form label-width="100px" size="small">
-      <el-form-item label="字段类型">
+      <el-form-item :label="$t('platform.fieldConfig.fieldType')">
         <el-input :value="selectedField.type" disabled />
       </el-form-item>
-      <el-form-item label="字段名">
+      <el-form-item :label="$t('platform.fieldConfig.fieldName')">
         <el-input v-model="localField.field" />
       </el-form-item>
-      <el-form-item label="标签">
+      <el-form-item :label="$t('platform.fieldConfig.label')">
         <el-input v-model="localField.label" />
       </el-form-item>
-      <el-form-item label="占位符">
+      <el-form-item :label="$t('platform.fieldConfig.placeholder')">
         <el-input v-model="localField.props.placeholder" />
       </el-form-item>
-      <el-form-item label="必填">
+      <el-form-item :label="$t('platform.fieldConfig.required')">
         <el-switch v-model="localField.rules.required" />
       </el-form-item>
     </el-form>
   </div>
   <div v-else class="empty-config">
-    <p>请选择字段进行配置</p>
+    <p>{{ $t('platform.fieldConfig.empty') }}</p>
   </div>
 </template>
 
 <script setup>
 import { watch, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   selectedField: {
@@ -35,6 +36,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['change'])
+
+const { t } = useI18n()
 
 const localField = ref(null)
 

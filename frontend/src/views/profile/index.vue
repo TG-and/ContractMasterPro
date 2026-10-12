@@ -1,8 +1,8 @@
 <template>
   <div class="profile-page">
     <div class="page-header">
-      <h1 class="page-title">个人中心</h1>
-      <p class="page-desc">管理您的个人信息和账户设置</p>
+      <h1 class="page-title">{{ $t('profile.title') }}</h1>
+      <p class="page-desc">{{ $t('profile.desc') }}</p>
     </div>
 
     <div class="content-wrapper">
@@ -10,40 +10,40 @@
       <div class="profile-main">
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">基本信息</h2>
+            <h2 class="card-title">{{ $t('profile.basicInfo') }}</h2>
             <div class="header-actions" v-if="isEditing">
-              <button class="btn-cancel" @click="handleCancel">取消</button>
-              <button class="btn-save" @click="handleSave">保存</button>
+              <button class="btn-cancel" @click="handleCancel">{{ $t('common.cancel') }}</button>
+              <button class="btn-save" @click="handleSave">{{ $t('common.save') }}</button>
             </div>
             <button class="btn-edit" @click="isEditing = !isEditing" v-else>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
               </svg>
-              编辑
+              {{ $t('profile.editProfile') }}
             </button>
           </div>
           <div class="profile-info">
             <div class="avatar-section">
               <div class="avatar-large" v-if="hasAvatar && !isEditing">
-                <img :src="userAvatarUrl" alt="头像" />
+                <img :src="userAvatarUrl" :alt="$t('profile.avatarAlt')" />
               </div>
               <div class="avatar-large" v-else-if="formData.avatar && isEditing">
-                <img :src="formData.avatar" alt="头像" />
+                <img :src="formData.avatar" :alt="$t('profile.avatarAlt')" />
               </div>
               <div class="avatar-large" v-else>
                 {{ userInfo.realName?.charAt(0) || userInfo.username?.charAt(0) || 'U' }}
               </div>
               <button class="btn-change-avatar" @click="showAvatarPicker = true" v-if="isEditing">
-                更换头像
+                {{ $t('profile.changeAvatar') }}
               </button>
               <button class="btn-change-avatar" @click="isEditing = true" v-else>
-                编辑资料
+                {{ $t('profile.editProfile') }}
               </button>
             </div>
 
             <!-- 头像选择器 -->
-            <el-dialog v-model="showAvatarPicker" title="选择头像" width="500px">
+            <el-dialog v-model="showAvatarPicker" :title="$t('profile.chooseAvatar')" width="500px">
               <div class="avatar-picker">
                 <div
                   v-for="url in avatarOptions"
@@ -51,42 +51,42 @@
                   :class="['avatar-option', { selected: formData.avatar === url }]"
                   @click="selectAvatar(url)"
                 >
-                  <img :src="url" alt="头像选项" />
+                  <img :src="url" :alt="$t('profile.avatarOptionAlt')" />
                 </div>
               </div>
               <template #footer>
-                <el-button @click="showAvatarPicker = false">取消</el-button>
-                <el-button type="primary" @click="showAvatarPicker = false">确认</el-button>
+                <el-button @click="showAvatarPicker = false">{{ $t('common.cancel') }}</el-button>
+                <el-button type="primary" @click="showAvatarPicker = false">{{ $t('common.confirm') }}</el-button>
               </template>
             </el-dialog>
             <div class="info-grid">
               <div class="info-item">
-                <span class="label">用户名</span>
+                <span class="label">{{ $t('profile.username') }}</span>
                 <input v-if="isEditing" v-model="formData.username" class="form-input" />
                 <span v-else class="value">{{ userInfo.username }}</span>
               </div>
               <div class="info-item">
-                <span class="label">姓名</span>
+                <span class="label">{{ $t('profile.realName') }}</span>
                 <input v-if="isEditing" v-model="formData.realName" class="form-input" />
                 <span v-else class="value">{{ userInfo.realName || '-' }}</span>
               </div>
               <div class="info-item">
-                <span class="label">邮箱</span>
+                <span class="label">{{ $t('profile.email') }}</span>
                 <input v-if="isEditing" v-model="formData.email" class="form-input" />
                 <span v-else class="value">{{ userInfo.email || '-' }}</span>
               </div>
               <div class="info-item">
-                <span class="label">手机号</span>
+                <span class="label">{{ $t('profile.phone') }}</span>
                 <input v-if="isEditing" v-model="formData.phone" class="form-input" />
                 <span v-else class="value">{{ userInfo.phone || '-' }}</span>
               </div>
               <div class="info-item">
-                <span class="label">角色</span>
+                <span class="label">{{ $t('profile.role') }}</span>
                 <span class="value role-badge">{{ getRoleText(userInfo.role) }}</span>
               </div>
               <div class="info-item">
-                <span class="label">部门</span>
-                <span class="value">{{ userInfo.department || '技术研发部' }}</span>
+                <span class="label">{{ $t('profile.department') }}</span>
+                <span class="value">{{ userInfo.department || $t('profile.defaultDepartment') }}</span>
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@
         <!-- 安全设置 -->
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">安全设置</h2>
+            <h2 class="card-title">{{ $t('profile.securitySettings') }}</h2>
           </div>
           <div class="security-list">
             <div class="security-item">
@@ -105,11 +105,11 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
                 <div>
-                  <span class="security-title">登录密码</span>
-                  <span class="security-desc">定期更换密码可保护账户安全</span>
+                  <span class="security-title">{{ $t('profile.loginPassword') }}</span>
+                  <span class="security-desc">{{ $t('profile.loginPasswordDesc') }}</span>
                 </div>
               </div>
-              <button class="btn-secondary" @click="handleChangePassword">修改密码</button>
+              <button class="btn-secondary" @click="handleChangePassword">{{ $t('profile.changePasswordBtn') }}</button>
             </div>
             <div class="security-item">
               <div class="security-info">
@@ -117,11 +117,11 @@
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
                 </svg>
                 <div>
-                  <span class="security-title">绑定手机</span>
-                  <span class="security-desc">已绑定：{{ userInfo.phone || '未绑定' }}</span>
+                  <span class="security-title">{{ $t('profile.bindPhone') }}</span>
+                  <span class="security-desc">{{ $t('profile.boundPhone', { phone: userInfo.phone || $t('profile.notBound') }) }}</span>
                 </div>
               </div>
-              <button class="btn-secondary" @click="handleChangePhone">修改</button>
+              <button class="btn-secondary" @click="handleChangePhone">{{ $t('profile.modify') }}</button>
             </div>
             <div class="security-item">
               <div class="security-info">
@@ -131,11 +131,11 @@
                   <line x1="21" y1="12" x2="9" y2="12"/>
                 </svg>
                 <div>
-                  <span class="security-title">退出登录</span>
-                  <span class="security-desc">安全退出当前账户</span>
+                  <span class="security-title">{{ $t('profile.logoutSection') }}</span>
+                  <span class="security-desc">{{ $t('profile.logoutDesc') }}</span>
                 </div>
               </div>
-              <button class="btn-logout" @click="handleLogout">退出登录</button>
+              <button class="btn-logout" @click="handleLogout">{{ $t('nav.logout') }}</button>
             </div>
           </div>
         </div>
@@ -145,48 +145,48 @@
       <div class="profile-side">
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">工作统计</h2>
+            <h2 class="card-title">{{ $t('profile.workStats') }}</h2>
           </div>
           <div class="stats-grid">
             <div class="stat-item">
               <span class="stat-value">12</span>
-              <span class="stat-label">待审批</span>
+              <span class="stat-label">{{ $t('profile.pendingApproval') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value">45</span>
-              <span class="stat-label">已审批</span>
+              <span class="stat-label">{{ $t('profile.approved') }}</span>
             </div>
             <div class="stat-item">
               <span class="stat-value">28</span>
-              <span class="stat-label">我创建的</span>
+              <span class="stat-label">{{ $t('profile.myCreated') }}</span>
             </div>
           </div>
         </div>
 
         <div class="section-card">
           <div class="card-header">
-            <h2 class="card-title">最近操作</h2>
+            <h2 class="card-title">{{ $t('profile.recentOperations') }}</h2>
           </div>
           <div class="activity-list">
             <div class="activity-item">
               <div class="activity-dot"></div>
               <div class="activity-content">
-                <span class="activity-text">创建合同软件开发服务合同</span>
-                <span class="activity-time">2小时前</span>
+                <span class="activity-text">{{ $t('profile.activityCreated') }}</span>
+                <span class="activity-time">{{ $t('profile.timeTwoHoursAgo') }}</span>
               </div>
             </div>
             <div class="activity-item">
               <div class="activity-dot"></div>
               <div class="activity-content">
-                <span class="activity-text">审批通过采购合同</span>
-                <span class="activity-time">昨天</span>
+                <span class="activity-text">{{ $t('profile.activityApproved') }}</span>
+                <span class="activity-time">{{ $t('profile.timeYesterday') }}</span>
               </div>
             </div>
             <div class="activity-item">
               <div class="activity-dot"></div>
               <div class="activity-content">
-                <span class="activity-text">上传合同附件</span>
-                <span class="activity-time">3天前</span>
+                <span class="activity-text">{{ $t('profile.activityUploaded') }}</span>
+                <span class="activity-time">{{ $t('profile.timeThreeDaysAgo') }}</span>
               </div>
             </div>
           </div>
@@ -224,12 +224,12 @@ const formData = ref({
 
 function getRoleText(role) {
   const roles = {
-    admin: '管理员',
-    legal: '法务',
-    business: '业务',
-    demo: '预览用户'
+    admin: t('profile.roleAdmin'),
+    legal: t('profile.roleLegal'),
+    business: t('profile.roleBusiness'),
+    demo: t('profile.roleDemo')
   }
-  return roles[role] || '用户'
+  return roles[role] || t('profile.roleDefault')
 }
 
 // 保存用户信息
@@ -241,7 +241,7 @@ function handleSave() {
   }
   authStore.setUserInfo(updatedInfo)
   isEditing.value = false
-  ElMessage.success('保存成功')
+  ElMessage.success(t('profile.saveSuccess'))
 }
 
 // 取消编辑
@@ -277,20 +277,20 @@ function selectAvatar(url) {
 
 // 修改密码
 function handleChangePassword() {
-  ElMessage.info('修改密码功能开发中')
+  ElMessage.info(t('profile.changePasswordInProgress'))
 }
 
 // 修改手机号
 function handleChangePhone() {
-  ElMessage.info('修改手机号功能开发中')
+  ElMessage.info(t('profile.changePhoneInProgress'))
 }
 
 // 退出登录
 async function handleLogout() {
   try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('profile.confirmLogout'), t('common.tip'), {
+      confirmButtonText: t('common.ok'),
+      cancelButtonText: t('common.cancel'),
       type: 'warning'
     })
     await authStore.logout()

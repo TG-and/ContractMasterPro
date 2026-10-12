@@ -5,6 +5,13 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import i18n from '@/i18n'
+
+// 便捷翻译函数（非组件上下文）
+const translate = (key, fallback) => {
+  const result = i18n.global.t(key)
+  return result === key && fallback ? fallback : result
+}
 
 // 创建axios实例
 const service = axios.create({
@@ -24,6 +31,9 @@ service.interceptors.request.use(
     if (authStore.token) {
       config.headers['Authorization'] = `Bearer ${authStore.token}`
     }
+
+    // 携带当前语言，后端据此返回本地化消息
+    config.headers['Accept-Language'] = i18n.global.locale.value || 'zh-CN'
 
     return config
   },
@@ -49,8 +59,9 @@ service.interceptors.response.use(
       if (res.success) {
         return res.data !== undefined ? res.data : res
       } else {
-        ElMessage.error(res.message || '请求失败')
-        return Promise.reject(new Error(res.message || '请求失败'))
+        const msg = res.message || translate('common.requestFailed', '请求失败')
+        ElMessage.error(msg)
+        return Promise.reject(new Error(msg))
       }
     }
 
@@ -67,26 +78,26 @@ service.interceptors.response.use(
       switch (status) {
         case 401:
           // 未授权，清除token并跳转登录
-          ElMessage.error('登录已过期，请重新登录')
+          ElMessage.error(translate('auth.sessionExpired', '登录已过期，请重新登录'))
           authStore.logout()
           window.location.href = '/login'
           break
         case 403:
-          ElMessage.error('没有权限执行此操作')
+          ElMessage.error(translate('common.noPermission', '没有权限执行此操作'))
           break
         case 404:
-          ElMessage.error('请求的资源不存在')
+          ElMessage.error(translate('common.notFound', '请求的资源不存在'))
           break
         case 500:
-          ElMessage.error('服务器内部错误')
+          ElMessage.error(translate('common.serverError', '服务器内部错误'))
           break
         default:
-          ElMessage.error(error.response.data?.message || '请求失败')
+          ElMessage.error(error.response.data?.message || translate('common.requestFailed', '请求失败'))
       }
     } else if (error.code === 'ECONNABORTED') {
-      ElMessage.error('请求超时，请稍后重试')
+      ElMessage.error(translate('common.requestTimeout', '请求超时，请稍后重试'))
     } else {
-      ElMessage.error('网络错误，请检查网络连接')
+      ElMessage.error(translate('common.networkError', '网络错误，请检查网络连接'))
     }
 
     return Promise.reject(error)

@@ -10,8 +10,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="page-title">审核历史</h1>
-          <p class="page-desc">查看历史AI审核记录</p>
+          <h1 class="page-title">{{ $t('ai.history') }}</h1>
+          <p class="page-desc">{{ $t('ai.historyPage.desc') }}</p>
         </div>
       </div>
     </div>
@@ -22,9 +22,9 @@
         <el-date-picker
           v-model="filterDateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="$t('common.to')"
+          :start-placeholder="$t('common.startDate')"
+          :end-placeholder="$t('common.endDate')"
           format="YYYY-MM-DD"
           value-format="YYYY-MM-DD"
           clearable
@@ -34,7 +34,7 @@
       <div class="filter-item">
         <el-input
           v-model="searchKeyword"
-          placeholder="合同编号/合同名称"
+          :placeholder="$t('ai.historyPage.searchPlaceholder')"
           clearable
           style="width: 220px"
           @keyup.enter="handleSearch"
@@ -47,22 +47,22 @@
       <div class="filter-item">
         <el-select
           v-model="filterReviewer"
-          placeholder="审核人"
+          :placeholder="$t('ai.historyPage.reviewerPlaceholder')"
           clearable
           style="width: 150px"
         >
-          <el-option label="全部" value="" />
-          <el-option label="AI审核" value="AI审核" />
-          <el-option label="张三" value="张三" />
-          <el-option label="李四" value="李四" />
+          <el-option :label="$t('common.all')" value="" />
+          <el-option :label="$t('ai.historyPage.reviewerOptions.ai')" value="AI审核" />
+          <el-option :label="$t('ai.historyPage.reviewerOptions.zhangSan')" value="张三" />
+          <el-option :label="$t('ai.historyPage.reviewerOptions.liSi')" value="李四" />
         </el-select>
       </div>
       <div class="filter-actions">
         <el-button type="primary" @click="handleSearch">
           <el-icon><Search /></el-icon>
-          搜索
+          {{ $t('common.search') }}
         </el-button>
-        <el-button @click="handleReset">重置</el-button>
+        <el-button @click="handleReset">{{ $t('common.reset') }}</el-button>
       </div>
     </div>
 
@@ -75,24 +75,24 @@
         border
         style="width: 100%"
       >
-        <el-table-column prop="contractNo" label="合同编号" width="180" />
-        <el-table-column prop="contractType" label="合同类型" width="120" />
-        <el-table-column prop="focusPoints" label="关注点" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="riskLevel" label="风险等级" width="100" align="center">
+        <el-table-column prop="contractNo" :label="$t('ai.historyPage.columns.contractNo')" width="180" />
+        <el-table-column prop="contractType" :label="$t('ai.historyPage.columns.contractType')" width="120" />
+        <el-table-column prop="focusPoints" :label="$t('ai.historyPage.columns.focusPoints')" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="riskLevel" :label="$t('ai.riskLevel')" width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="getRiskTagType(row.riskLevel)" effect="plain">
               {{ getRiskText(row.riskLevel) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="reviewTime" label="审核时间" width="180" />
-        <el-table-column prop="reviewer" label="审核人" width="100" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column prop="reviewTime" :label="$t('ai.historyPage.columns.reviewTime')" width="180" />
+        <el-table-column prop="reviewer" :label="$t('ai.historyPage.columns.reviewer')" width="100" />
+        <el-table-column :label="$t('common.actions')" width="200" fixed="right" align="center">
           <template #default="{ row }">
             <div class="table-actions">
               <el-button type="primary" link @click="handleView(row)">
                 <el-icon><View /></el-icon>
-                详情
+                {{ $t('common.detail') }}
               </el-button>
               <el-button
                 v-if="row.reportUrl"
@@ -101,7 +101,7 @@
                 @click="handleDownloadReport(row)"
               >
                 <el-icon><Download /></el-icon>
-                下载报告
+                {{ $t('ai.historyPage.downloadReport') }}
               </el-button>
             </div>
           </template>
@@ -126,7 +126,7 @@
     <!-- 详情对话框 -->
     <el-dialog
       v-model="detailVisible"
-      title="审核详情"
+      :title="$t('ai.historyPage.detailTitle')"
       width="800px"
       destroy-on-close
       :close-on-click-modal="false"
@@ -143,21 +143,21 @@
         </div>
 
         <el-descriptions :column="2" border class="detail-descriptions">
-          <el-descriptions-item label="合同名称">{{ currentItem.title }}</el-descriptions-item>
-          <el-descriptions-item label="合同类型">{{ currentItem.contractType }}</el-descriptions-item>
-          <el-descriptions-item label="审核人">{{ currentItem.reviewer }}</el-descriptions-item>
-          <el-descriptions-item label="审核时间">{{ currentItem.reviewTime }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('ai.historyPage.contractName')">{{ currentItem.title }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('ai.historyPage.columns.contractType')">{{ currentItem.contractType }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('ai.historyPage.columns.reviewer')">{{ currentItem.reviewer }}</el-descriptions-item>
+          <el-descriptions-item :label="$t('ai.historyPage.columns.reviewTime')">{{ currentItem.reviewTime }}</el-descriptions-item>
         </el-descriptions>
 
         <div class="detail-section">
-          <h4 class="section-title">审核结果</h4>
+          <h4 class="section-title">{{ $t('ai.reviewResult') }}</h4>
           <p class="result-text">{{ currentItem.summary }}</p>
         </div>
 
         <div class="detail-section" v-if="currentItem.risks && currentItem.risks.length > 0">
           <h4 class="section-title">
             <el-icon><Warning /></el-icon>
-            发现的风险点 ({{ currentItem.risks.length }})
+            {{ $t('ai.historyPage.risksFound', { count: currentItem.risks.length }) }}
           </h4>
           <div class="risk-list">
             <div
@@ -168,13 +168,13 @@
             >
               <div class="risk-header">
                 <el-tag :type="getRiskTagType(risk.level)" size="small">
-                  {{ risk.level === 'high' ? '高风险' : risk.level === 'medium' ? '中风险' : '低风险' }}
+                  {{ getRiskText(risk.level) }}
                 </el-tag>
                 <span class="risk-title">{{ risk.title }}</span>
               </div>
               <p class="risk-desc">{{ risk.description }}</p>
               <div class="risk-suggestion" v-if="risk.suggestion">
-                <strong>修改建议：</strong>{{ risk.suggestion }}
+                <strong>{{ $t('ai.historyPage.suggestionLabel') }}</strong>{{ risk.suggestion }}
               </div>
             </div>
           </div>
@@ -183,7 +183,7 @@
         <div class="detail-section" v-if="currentItem.suggestions && currentItem.suggestions.length > 0">
           <h4 class="section-title">
             <el-icon><Edit /></el-icon>
-            修改建议
+            {{ $t('ai.suggestions') }}
           </h4>
           <ul class="suggestion-list">
             <li v-for="(suggestion, idx) in currentItem.suggestions" :key="idx">
@@ -200,9 +200,9 @@
             @click="handleDownloadReport(currentItem)"
           >
             <el-icon><Download /></el-icon>
-            下载Word报告
+            {{ $t('ai.historyPage.downloadWordReport') }}
           </el-button>
-          <el-button @click="detailVisible = false">关闭</el-button>
+          <el-button @click="detailVisible = false">{{ $t('common.close') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -261,12 +261,12 @@ async function fetchData() {
       return {
         id: record.id,
         contractNo: record.contractNo || record.contractId || '-',
-        title: record.contractType || '合同审核',
+        title: record.contractType || t('ai.historyPage.defaultTitle'),
         contractType: record.contractType || '-',
         focusPoints: record.focusPoints || '-',
         riskLevel: record.riskLevel || 'low',
         reviewTime: record.createdAt ? formatDate(record.createdAt) : '-',
-        reviewer: record.reviewerName || 'AI审核',
+        reviewer: record.reviewerName || t('ai.review'),
         summary: suggestions || '',
         risks: issues,
         suggestions: Array.isArray(suggestions) ? suggestions : [suggestions],
@@ -275,7 +275,7 @@ async function fetchData() {
     })
   } catch (error) {
     console.error('获取审核历史失败:', error)
-    ElMessage.error('获取数据失败')
+    ElMessage.error(t('ai.historyPage.messages.fetchFailed'))
     tableData.value = []
     pagination.total = 0
   } finally {
@@ -316,7 +316,7 @@ function handleView(row) {
 
 function handleDownloadReport(row) {
   // 模拟下载Word报告
-  ElMessage.success(`正在下载 ${row.contractNo} 的审核报告...`)
+  ElMessage.success(t('ai.historyPage.messages.downloading', { contractNo: row.contractNo }))
   // 实际项目中，这里应该调用API下载文件
   // window.open(row.reportUrl, '_blank')
 }
@@ -332,7 +332,7 @@ function handleCurrentChange(page) {
 }
 
 function getRiskText(level) {
-  const texts = { high: '高风险', medium: '中风险', low: '低风险' }
+  const texts = { high: t('ai.high'), medium: t('ai.medium'), low: t('ai.low') }
   return texts[level] || level
 }
 

@@ -3,15 +3,15 @@
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-info">
-        <h1 class="page-title">用户管理</h1>
-        <p class="page-desc">管理系统用户账号和权限</p>
+        <h1 class="page-title">{{ $t('system.users.title') }}</h1>
+        <p class="page-desc">{{ $t('system.users.desc') }}</p>
       </div>
       <button class="btn-add" @click="handleAdd">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        新增用户
+        {{ $t('system.users.add') }}
       </button>
     </div>
 
@@ -28,7 +28,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.total }}</span>
-          <span class="stat-label">总用户数</span>
+          <span class="stat-label">{{ $t('system.users.totalUsers') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -40,7 +40,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.active }}</span>
-          <span class="stat-label">启用用户</span>
+          <span class="stat-label">{{ $t('system.users.activeUsers') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -52,7 +52,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.inactive }}</span>
-          <span class="stat-label">禁用用户</span>
+          <span class="stat-label">{{ $t('system.users.disabledUsers') }}</span>
         </div>
       </div>
       <div class="stat-card">
@@ -63,7 +63,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.admin }}</span>
-          <span class="stat-label">管理员</span>
+          <span class="stat-label">{{ $t('system.users.admins') }}</span>
         </div>
       </div>
     </div>
@@ -79,7 +79,7 @@
           <input
             v-model="searchKeyword"
             type="text"
-            placeholder="搜索用户名、姓名、邮箱..."
+            :placeholder="$t('system.users.searchPlaceholder')"
             @keyup.enter="handleSearch"
           />
         </div>
@@ -89,13 +89,13 @@
         <table>
           <thead>
             <tr>
-              <th>用户</th>
-              <th>姓名</th>
-              <th>邮箱</th>
-              <th>手机号</th>
-              <th>状态</th>
-              <th>创建时间</th>
-              <th>操作</th>
+              <th>{{ $t('system.users.user') }}</th>
+              <th>{{ $t('system.users.realName') }}</th>
+              <th>{{ $t('system.users.email') }}</th>
+              <th>{{ $t('system.users.mobile') }}</th>
+              <th>{{ $t('system.users.status') }}</th>
+              <th>{{ $t('system.users.createTime') }}</th>
+              <th>{{ $t('common.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -113,7 +113,7 @@
               <td>{{ user.mobile || '-' }}</td>
               <td>
                 <span :class="['status-badge', user.status === 1 ? 'active' : 'inactive']">
-                  {{ user.status === 1 ? '启用' : '禁用' }}
+                  {{ user.status === 1 ? $t('system.users.enabled') : $t('system.users.disabled') }}
                 </span>
               </td>
               <td class="date-cell">{{ formatDate(user.createdAt) }}</td>
@@ -140,7 +140,7 @@
 
       <!-- 分页 -->
       <div class="pagination-wrapper">
-        <span class="total-count">共 {{ pagination.total }} 条记录</span>
+        <span class="total-count">{{ $t('system.users.totalRecords', { total: pagination.total }) }}</span>
         <el-pagination
           v-model:current-page="pagination.page"
           v-model:page-size="pagination.size"
@@ -157,25 +157,25 @@
     <!-- 用户表单对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑用户' : '新增用户'"
+      :title="isEdit ? $t('system.users.edit') : $t('system.users.add')"
       width="480px"
       destroy-on-close
       class="user-dialog"
     >
       <el-form :model="form" :rules="rules" ref="formRef" label-position="top">
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" :disabled="isEdit" placeholder="请输入用户名" />
+        <el-form-item :label="$t('system.users.username')" prop="username">
+          <el-input v-model="form.username" :disabled="isEdit" :placeholder="$t('system.users.usernamePlaceholder')" />
         </el-form-item>
-        <el-form-item label="姓名" prop="realName">
-          <el-input v-model="form.realName" placeholder="请输入姓名" />
+        <el-form-item :label="$t('system.users.realName')" prop="realName">
+          <el-input v-model="form.realName" :placeholder="$t('system.users.realNamePlaceholder')" />
         </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="请输入邮箱" />
+        <el-form-item :label="$t('system.users.email')" prop="email">
+          <el-input v-model="form.email" :placeholder="$t('system.users.emailPlaceholder')" />
         </el-form-item>
-        <el-form-item label="手机号" prop="mobile">
-          <el-input v-model="form.mobile" placeholder="请输入手机号" />
+        <el-form-item :label="$t('system.users.mobile')" prop="mobile">
+          <el-input v-model="form.mobile" :placeholder="$t('system.users.mobilePlaceholder')" />
         </el-form-item>
-        <el-form-item label="状态" prop="status">
+        <el-form-item :label="$t('system.users.status')" prop="status">
           <div class="status-toggle">
             <button
               type="button"
@@ -186,7 +186,7 @@
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                 <polyline points="22,4 12,14.01 9,11.01"/>
               </svg>
-              启用
+              {{ $t('system.users.enabled') }}
             </button>
             <button
               type="button"
@@ -197,15 +197,15 @@
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
               </svg>
-              禁用
+              {{ $t('system.users.disabled') }}
             </button>
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit">保存</el-button>
+          <el-button @click="dialogVisible = false">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" @click="handleSubmit">{{ $t('common.save') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -252,10 +252,10 @@ const form = reactive({
 })
 
 const rules = {
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+  username: [{ required: true, message: t('system.users.usernameRequired'), trigger: 'blur' }],
+  realName: [{ required: true, message: t('system.users.realNameRequired'), trigger: 'blur' }],
   email: [
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
+    { type: 'email', message: t('system.users.emailInvalid'), trigger: 'blur' }
   ]
 }
 
@@ -347,15 +347,15 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateUser(currentId.value, form)
-      ElMessage.success('更新成功')
+      ElMessage.success(t('common.updateSuccess'))
     } else {
       await createUser(form)
-      ElMessage.success('创建成功')
+      ElMessage.success(t('common.createSuccess'))
     }
     dialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.success('操作成功')
+    ElMessage.success(t('common.operationSuccess'))
     dialogVisible.value = false
     fetchData()
   }
@@ -366,13 +366,13 @@ async function handleSubmit() {
  */
 async function handleDelete(row) {
   try {
-    await ElMessageBox.confirm(`确定删除用户"${row.username}"吗？`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(t('system.users.deleteConfirm', { name: row.username }), t('common.confirmDelete'), { type: 'warning' })
     await deleteUser(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('common.deleteSuccess'))
     fetchData()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('common.deleteFailed'))
     }
   }
 }

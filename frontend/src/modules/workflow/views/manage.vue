@@ -1,11 +1,11 @@
 <template>
   <div class="workflow-manage">
     <div class="page-header">
-      <h2>流程管理</h2>
+      <h2>{{ $t('workflow.manage.title') }}</h2>
       <div class="header-actions">
         <el-button type="primary" @click="handleCreate">
           <el-icon><Plus /></el-icon>
-          新建流程
+          {{ $t('workflow.manage.createProcess') }}
         </el-button>
       </div>
     </div>
@@ -13,67 +13,67 @@
     <!-- Tabs 切换 -->
     <el-tabs v-model="activeTab" class="workflow-tabs" @tab-change="handleTabChange">
       <!-- 业务流程配置 -->
-      <el-tab-pane label="业务流程配置" name="business-flow">
+      <el-tab-pane :label="$t('workflow.businessFlow.title')" name="business-flow">
         <div class="tab-content">
           <!-- 说明卡片 -->
           <el-alert
-            title="业务流程配置说明"
+            :title="$t('workflow.businessFlow.alertTitle')"
             type="info"
             :closable="false"
             show-icon
             style="margin-bottom: 16px"
           >
             <template #default>
-              在此配置系统中各业务类型对应的审批流程。当业务触发审批时，系统将根据此配置自动选择对应的流程模板。
+              {{ $t('workflow.businessFlow.alertDesc') }}
             </template>
           </el-alert>
 
           <!-- 操作栏 -->
           <div class="search-bar">
             <el-button @click="handleInitDefaultBusiness" :loading="initializing">
-              初始化常用业务
+              {{ $t('workflow.businessFlow.initDefault') }}
             </el-button>
             <el-button type="primary" @click="handleAddBusiness">
               <el-icon><Plus /></el-icon>
-              新增业务
+              {{ $t('workflow.businessFlow.addBusiness') }}
             </el-button>
           </div>
 
           <!-- 业务列表表格 -->
           <el-table :data="businessList" v-loading="businessLoading" stripe>
-            <el-table-column prop="businessKey" label="业务标识" min-width="150">
+            <el-table-column prop="businessKey" :label="$t('workflow.businessFlow.businessKey')" min-width="150">
               <template #default="{ row }">
                 <el-tag type="info">{{ row.businessKey }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="businessName" label="业务名称" min-width="150" />
-            <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-            <el-table-column label="关联流程" min-width="200">
+            <el-table-column prop="businessName" :label="$t('workflow.businessFlow.businessName')" min-width="150" />
+            <el-table-column prop="description" :label="$t('workflow.messages.description')" min-width="200" show-overflow-tooltip />
+            <el-table-column :label="$t('workflow.businessFlow.relatedProcess')" min-width="200">
               <template #default="{ row }">
                 <el-tag v-if="row.processDefinitionName" type="success">
                   {{ row.processDefinitionName }}
                 </el-tag>
-                <el-tag v-else type="danger">未配置</el-tag>
+                <el-tag v-else type="danger"> {{ $t('workflow.messages.notConfigured') }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="状态" width="80">
+            <el-table-column :label="$t('workflow.messages.status')" width="80">
               <template #default="{ row }">
                 <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-                  {{ row.status === 1 ? '启用' : '禁用' }}
+                  {{ row.status === 1 ? $t('workflow.messages.enabled') : $t('workflow.messages.disabled') }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="180" fixed="right">
+            <el-table-column :label="$t('workflow.messages.actions')" width="180" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleEditBusiness(row)">编辑</el-button>
+                <el-button type="primary" link @click="handleEditBusiness(row)"> {{ $t('workflow.messages.edit') }}</el-button>
                 <el-button
                   :type="row.status === 1 ? 'warning' : 'success'"
                   link
                   @click="handleToggleBusinessStatus(row)"
                 >
-                  {{ row.status === 1 ? '禁用' : '启用' }}
+                  {{ row.status === 1 ? $t('workflow.businessFlow.disable') : $t('workflow.businessFlow.enable') }}
                 </el-button>
-                <el-button type="danger" link @click="handleDeleteBusiness(row)">删除</el-button>
+                <el-button type="danger" link @click="handleDeleteBusiness(row)"> {{ $t('workflow.messages.delete') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -81,13 +81,13 @@
       </el-tab-pane>
 
       <!-- 流程定义 -->
-      <el-tab-pane label="流程定义" name="definitions">
+      <el-tab-pane :label="$t('workflow.manage.definitions')" name="definitions">
         <div class="tab-content">
           <!-- 搜索栏 -->
           <div class="search-bar">
             <el-input
               v-model="definitionSearch"
-              placeholder="搜索流程名称或Key"
+              :placeholder="$t('workflow.manage.searchDefinitionPlaceholder')"
               clearable
               style="width: 300px"
               @input="handleDefinitionSearch"
@@ -100,30 +100,30 @@
 
           <!-- 流程定义表格 -->
           <el-table :data="definitionList" v-loading="definitionLoading" stripe>
-            <el-table-column prop="name" label="流程名称" min-width="150" />
-            <el-table-column prop="key" label="流程Key" min-width="120" />
-            <el-table-column prop="version" label="版本" width="80" />
-            <el-table-column label="状态" width="100">
+            <el-table-column prop="name" :label="$t('workflow.manage.processName')" min-width="150" />
+            <el-table-column prop="key" :label="$t('workflow.manage.processKey')" min-width="120" />
+            <el-table-column prop="version" :label="$t('workflow.manage.version')" width="80" />
+            <el-table-column :label="$t('workflow.messages.status')" width="100">
               <template #default="{ row }">
                 <el-tag :type="row.suspended ? 'danger' : 'success'" size="small">
-                  {{ row.suspended ? '已挂起' : '激活' }}
+                  {{ row.suspended ? $t('workflow.manage.suspended') : $t('workflow.manage.active') }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="deploymentTime" label="部署时间" width="180" />
-            <el-table-column label="操作" width="250" fixed="right">
+            <el-table-column prop="deploymentTime" :label="$t('workflow.manage.deploymentTime')" width="180" />
+            <el-table-column :label="$t('workflow.messages.actions')" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleEditProcess(row)">编辑</el-button>
-                <el-button type="primary" link @click="handleViewProcess(row)">查看</el-button>
-                <el-button type="primary" link @click="handleCopyProcess(row)">复制</el-button>
+                <el-button type="primary" link @click="handleEditProcess(row)"> {{ $t('workflow.messages.edit') }}</el-button>
+                <el-button type="primary" link @click="handleViewProcess(row)"> {{ $t('workflow.messages.view') }}</el-button>
+                <el-button type="primary" link @click="handleCopyProcess(row)"> {{ $t('workflow.messages.copy') }}</el-button>
                 <el-button
                   :type="row.suspended ? 'success' : 'warning'"
                   link
                   @click="handleToggleStatus(row)"
                 >
-                  {{ row.suspended ? '激活' : '挂起' }}
+                  {{ row.suspended ? $t('workflow.manage.activate') : $t('workflow.manage.suspend') }}
                 </el-button>
-                <el-button type="danger" link @click="handleDeleteProcess(row)">删除</el-button>
+                <el-button type="danger" link @click="handleDeleteProcess(row)"> {{ $t('workflow.messages.delete') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -144,13 +144,13 @@
       </el-tab-pane>
 
       <!-- 流程实例 -->
-      <el-tab-pane label="流程实例" name="instances">
+      <el-tab-pane :label="$t('workflow.manage.instances')" name="instances">
         <div class="tab-content">
           <!-- 搜索栏 -->
           <div class="search-bar">
             <el-input
               v-model="instanceSearch"
-              placeholder="搜索流程Key或业务Key"
+              :placeholder="$t('workflow.manage.searchInstancePlaceholder')"
               clearable
               style="width: 300px"
               @input="handleInstanceSearch"
@@ -163,24 +163,24 @@
 
           <!-- 流程实例表格 -->
           <el-table :data="instanceList" v-loading="instanceLoading" stripe>
-            <el-table-column prop="id" label="实例ID" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="processDefinitionKey" label="流程Key" min-width="120" />
-            <el-table-column prop="businessKey" label="业务Key" min-width="100" />
-            <el-table-column prop="name" label="实例名称" min-width="150" />
-            <el-table-column label="状态" width="100">
+            <el-table-column prop="id" :label="$t('workflow.manage.instanceId')" min-width="200" show-overflow-tooltip />
+            <el-table-column prop="processDefinitionKey" :label="$t('workflow.manage.processKey')" min-width="120" />
+            <el-table-column prop="businessKey" :label="$t('workflow.manage.businessKey')" min-width="100" />
+            <el-table-column prop="name" :label="$t('workflow.manage.instanceName')" min-width="150" />
+            <el-table-column :label="$t('workflow.messages.status')" width="100">
               <template #default="{ row }">
                 <el-tag :type="row.suspended ? 'warning' : 'success'" size="small">
-                  {{ row.suspended ? '已暂停' : '运行中' }}
+                  {{ row.suspended ? $t('workflow.manage.paused') : $t('workflow.manage.running') }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="startTime" label="开始时间" width="180" />
-            <el-table-column label="操作" width="200" fixed="right">
+            <el-table-column prop="startTime" :label="$t('workflow.manage.startTime')" width="180" />
+            <el-table-column :label="$t('workflow.messages.actions')" width="200" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleViewInstance(row)">详情</el-button>
-                <el-button type="warning" link @click="handleSuspendInstance(row)">暂停</el-button>
-                <el-button type="success" link @click="handleActivateInstance(row)">激活</el-button>
-                <el-button type="danger" link @click="handleTerminateInstance(row)">终止</el-button>
+                <el-button type="primary" link @click="handleViewInstance(row)"> {{ $t('workflow.messages.detail') }}</el-button>
+                <el-button type="warning" link @click="handleSuspendInstance(row)"> {{ $t('workflow.messages.pause') }}</el-button>
+                <el-button type="success" link @click="handleActivateInstance(row)"> {{ $t('workflow.manage.activate') }}</el-button>
+                <el-button type="danger" link @click="handleTerminateInstance(row)"> {{ $t('workflow.messages.terminate') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -201,13 +201,13 @@
       </el-tab-pane>
 
       <!-- 任务列表 -->
-      <el-tab-pane label="我的任务" name="tasks">
+      <el-tab-pane :label="$t('workflow.manage.myTasks')" name="tasks">
         <div class="tab-content">
           <!-- 搜索栏 -->
           <div class="search-bar">
             <el-input
               v-model="taskSearch"
-              placeholder="搜索任务名称"
+              :placeholder="$t('workflow.manage.searchTaskPlaceholder')"
               clearable
               style="width: 300px"
               @input="handleTaskSearch"
@@ -220,15 +220,15 @@
 
           <!-- 任务表格 -->
           <el-table :data="taskList" v-loading="taskLoading" stripe>
-            <el-table-column prop="name" label="任务名称" min-width="150" />
-            <el-table-column prop="description" label="任务描述" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="assignee" label="处理人" min-width="100" />
-            <el-table-column prop="createTime" label="创建时间" width="180" />
-            <el-table-column prop="dueDate" label="到期时间" width="180" />
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column prop="name" :label="$t('workflow.manage.taskName')" min-width="150" />
+            <el-table-column prop="description" :label="$t('workflow.manage.taskDescription')" min-width="200" show-overflow-tooltip />
+            <el-table-column prop="assignee" :label="$t('workflow.manage.assignee')" min-width="100" />
+            <el-table-column prop="createTime" :label="$t('workflow.manage.createTime')" width="180" />
+            <el-table-column prop="dueDate" :label="$t('workflow.manage.dueDate')" width="180" />
+            <el-table-column :label="$t('workflow.messages.actions')" width="150" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleClaimTask(row)">签收</el-button>
-                <el-button type="success" link @click="handleCompleteTask(row)">办理</el-button>
+                <el-button type="primary" link @click="handleClaimTask(row)"> {{ $t('workflow.manage.claim') }}</el-button>
+                <el-button type="success" link @click="handleCompleteTask(row)"> {{ $t('workflow.manage.handle') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -249,46 +249,46 @@
       </el-tab-pane>
 
       <!-- 流程监控 -->
-      <el-tab-pane label="流程监控" name="monitor">
+      <el-tab-pane :label="$t('workflow.manage.monitor')" name="monitor">
         <div class="tab-content">
           <el-row :gutter="20" class="monitor-stats">
             <el-col :span="6">
               <div class="stat-card">
                 <div class="stat-value">{{ monitorData.runningCount }}</div>
-                <div class="stat-label">运行中</div>
+                <div class="stat-label">{{ $t('workflow.manage.running') }}</div>
               </div>
             </el-col>
             <el-col :span="6">
               <div class="stat-card">
                 <div class="stat-value">{{ monitorData.suspendedCount }}</div>
-                <div class="stat-label">已暂停</div>
+                <div class="stat-label">{{ $t('workflow.manage.paused') }}</div>
               </div>
             </el-col>
             <el-col :span="6">
               <div class="stat-card">
                 <div class="stat-value">{{ monitorData.completedCount }}</div>
-                <div class="stat-label">已完成</div>
+                <div class="stat-label">{{ $t('workflow.manage.completed') }}</div>
               </div>
             </el-col>
             <el-col :span="6">
               <div class="stat-card">
                 <div class="stat-value">{{ monitorData.terminatedCount }}</div>
-                <div class="stat-label">已终止</div>
+                <div class="stat-label">{{ $t('workflow.manage.terminated') }}</div>
               </div>
             </el-col>
           </el-row>
 
           <!-- 运行中的流程实例 -->
-          <h3>运行中的流程</h3>
+          <h3>{{ $t('workflow.manage.runningProcesses') }}</h3>
           <el-table :data="runningInstances" v-loading="runningLoading" stripe>
-            <el-table-column prop="id" label="实例ID" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="processDefinitionKey" label="流程Key" min-width="120" />
-            <el-table-column prop="businessKey" label="业务Key" min-width="100" />
-            <el-table-column prop="name" label="实例名称" min-width="150" />
-            <el-table-column prop="startTime" label="开始时间" width="180" />
-            <el-table-column label="操作" width="100">
+            <el-table-column prop="id" :label="$t('workflow.manage.instanceId')" min-width="200" show-overflow-tooltip />
+            <el-table-column prop="processDefinitionKey" :label="$t('workflow.manage.processKey')" min-width="120" />
+            <el-table-column prop="businessKey" :label="$t('workflow.manage.businessKey')" min-width="100" />
+            <el-table-column prop="name" :label="$t('workflow.manage.instanceName')" min-width="150" />
+            <el-table-column prop="startTime" :label="$t('workflow.manage.startTime')" width="180" />
+            <el-table-column :label="$t('workflow.messages.actions')" width="100">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleViewInstance(row)">详情</el-button>
+                <el-button type="primary" link @click="handleViewInstance(row)"> {{ $t('workflow.messages.detail') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -296,13 +296,13 @@
       </el-tab-pane>
 
       <!-- 历史记录 -->
-      <el-tab-pane label="历史记录" name="history">
+      <el-tab-pane :label="$t('workflow.manage.history')" name="history">
         <div class="tab-content">
           <!-- 搜索栏 -->
           <div class="search-bar">
             <el-input
               v-model="historySearch"
-              placeholder="搜索业务Key"
+              :placeholder="$t('workflow.manage.searchHistoryPlaceholder')"
               clearable
               style="width: 300px"
               @input="handleHistorySearch"
@@ -315,28 +315,28 @@
 
           <!-- 历史记录表格 -->
           <el-table :data="historyList" v-loading="historyLoading" stripe>
-            <el-table-column prop="id" label="实例ID" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="processDefinitionKey" label="流程Key" min-width="120" />
-            <el-table-column prop="businessKey" label="业务Key" min-width="100" />
-            <el-table-column prop="name" label="实例名称" min-width="150" />
-            <el-table-column label="状态" width="100">
+            <el-table-column prop="id" :label="$t('workflow.manage.instanceId')" min-width="200" show-overflow-tooltip />
+            <el-table-column prop="processDefinitionKey" :label="$t('workflow.manage.processKey')" min-width="120" />
+            <el-table-column prop="businessKey" :label="$t('workflow.manage.businessKey')" min-width="100" />
+            <el-table-column prop="name" :label="$t('workflow.manage.instanceName')" min-width="150" />
+            <el-table-column :label="$t('workflow.messages.status')" width="100">
               <template #default="{ row }">
                 <el-tag :type="row.endTime ? 'info' : 'success'" size="small">
-                  {{ row.endTime ? '已完成' : '进行中' }}
+                  {{ row.endTime ? $t('workflow.manage.completed') : $t('workflow.manage.inProgress') }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="startTime" label="开始时间" width="180" />
-            <el-table-column prop="endTime" label="结束时间" width="180" />
-            <el-table-column prop="durationInMillis" label="耗时" width="120">
+            <el-table-column prop="startTime" :label="$t('workflow.manage.startTime')" width="180" />
+            <el-table-column prop="endTime" :label="$t('workflow.manage.endTime')" width="180" />
+            <el-table-column prop="durationInMillis" :label="$t('workflow.manage.duration')" width="120">
               <template #default="{ row }">
                 {{ formatDuration(row.durationInMillis) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column :label="$t('workflow.messages.actions')" width="150" fixed="right">
               <template #default="{ row }">
-                <el-button type="primary" link @click="handleViewHistoryDetail(row)">详情</el-button>
-                <el-button type="info" link @click="handleViewHistoryTasks(row)">任务</el-button>
+                <el-button type="primary" link @click="handleViewHistoryDetail(row)"> {{ $t('workflow.messages.detail') }}</el-button>
+                <el-button type="info" link @click="handleViewHistoryTasks(row)"> {{ $t('workflow.manage.tasks') }}</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -360,24 +360,24 @@
     <!-- 业务编辑对话框 -->
     <el-dialog
       v-model="businessDialogVisible"
-      :title="isBusinessEdit ? '编辑业务配置' : '新增业务配置'"
+      :title="isBusinessEdit ? $t('workflow.businessFlow.editTitle') : $t('workflow.businessFlow.addTitle')"
       width="600px"
     >
       <el-form ref="businessFormRef" :model="businessForm" :rules="businessRules" label-width="100px">
-        <el-form-item label="业务标识" prop="businessKey">
-          <el-input v-model="businessForm.businessKey" placeholder="如: contract_approval" :disabled="isBusinessEdit" />
-          <div class="form-tip">唯一标识，用于代码中调用</div>
+        <el-form-item :label="$t('workflow.businessFlow.businessKey')" prop="businessKey">
+          <el-input v-model="businessForm.businessKey" :placeholder="$t('workflow.businessFlow.businessKeyPlaceholder')" :disabled="isBusinessEdit" />
+          <div class="form-tip">{{ $t('workflow.businessFlow.businessKeyTip') }}</div>
         </el-form-item>
-        <el-form-item label="业务名称" prop="businessName">
-          <el-input v-model="businessForm.businessName" placeholder="如: 合同审批" />
+        <el-form-item :label="$t('workflow.businessFlow.businessName')" prop="businessName">
+          <el-input v-model="businessForm.businessName" :placeholder="$t('workflow.businessFlow.businessNamePlaceholder')" />
         </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input v-model="businessForm.description" type="textarea" :rows="2" placeholder="业务描述" />
+        <el-form-item :label="$t('workflow.messages.description')" prop="description">
+          <el-input v-model="businessForm.description" type="textarea" :rows="2" :placeholder="$t('workflow.businessFlow.descriptionPlaceholder')" />
         </el-form-item>
-        <el-form-item label="关联流程" prop="processDefinitionId">
+        <el-form-item :label="$t('workflow.businessFlow.relatedProcess')" prop="processDefinitionId">
           <el-select
             v-model="businessForm.processDefinitionId"
-            placeholder="请选择流程"
+            :placeholder="$t('workflow.businessFlow.selectProcess')"
             filterable
             style="width: 100%"
           >
@@ -391,84 +391,84 @@
               <span style="color: #999; font-size: 12px; margin-left: 10px">V{{ proc.version }}</span>
             </el-option>
           </el-select>
-          <div class="form-tip">选择该业务对应的审批流程</div>
+          <div class="form-tip">{{ $t('workflow.businessFlow.selectProcessTip') }}</div>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="businessDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleBusinessSubmit" :loading="businessSubmitting">确定</el-button>
+        <el-button @click="businessDialogVisible = false"> {{ $t('workflow.messages.cancel') }}</el-button>
+        <el-button type="primary" @click="handleBusinessSubmit" :loading="businessSubmitting"> {{ $t('workflow.messages.confirm') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 流程详情对话框 -->
-    <el-dialog v-model="instanceDetailVisible" title="流程实例详情" width="70%">
+    <el-dialog v-model="instanceDetailVisible" :title="$t('workflow.manage.instanceDetailTitle')" width="70%">
       <el-descriptions :column="2" border v-if="instanceDetail">
-        <el-descriptions-item label="实例ID">{{ instanceDetail.id }}</el-descriptions-item>
-        <el-descriptions-item label="流程定义ID">{{ instanceDetail.processDefinitionId }}</el-descriptions-item>
-        <el-descriptions-item label="流程Key">{{ instanceDetail.processDefinitionKey }}</el-descriptions-item>
-        <el-descriptions-item label="业务Key">{{ instanceDetail.businessKey }}</el-descriptions-item>
-        <el-descriptions-item label="实例名称">{{ instanceDetail.name }}</el-descriptions-item>
-        <el-descriptions-item label="描述">{{ instanceDetail.description }}</el-descriptions-item>
-        <el-descriptions-item label="开始时间">{{ instanceDetail.startTime }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
+        <el-descriptions-item :label="$t('workflow.manage.instanceId')">{{ instanceDetail.id }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.manage.processDefinitionId')">{{ instanceDetail.processDefinitionId }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.manage.processKey')">{{ instanceDetail.processDefinitionKey }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.manage.businessKey')">{{ instanceDetail.businessKey }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.manage.instanceName')">{{ instanceDetail.name }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.messages.description')">{{ instanceDetail.description }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.manage.startTime')">{{ instanceDetail.startTime }}</el-descriptions-item>
+        <el-descriptions-item :label="$t('workflow.messages.status')">
           <el-tag :type="instanceDetail.suspended ? 'warning' : 'success'">
-            {{ instanceDetail.suspended ? '已暂停' : '运行中' }}
+            {{ instanceDetail.suspended ? $t('workflow.manage.paused') : $t('workflow.manage.running') }}
           </el-tag>
         </el-descriptions-item>
       </el-descriptions>
 
       <!-- 流程变量 -->
-      <el-divider content-position="left">流程变量</el-divider>
+      <el-divider content-position="left">{{ $t('workflow.manage.processVariables') }}</el-divider>
       <el-table :data="instanceVariables" size="small" max-height="300">
-        <el-table-column prop="name" label="变量名" />
-        <el-table-column prop="value" label="变量值" show-overflow-tooltip />
+        <el-table-column prop="name" :label="$t('workflow.manage.variableName')" />
+        <el-table-column prop="value" :label="$t('workflow.manage.variableValue')" show-overflow-tooltip />
       </el-table>
 
       <!-- 当前任务 -->
-      <el-divider content-position="left">当前任务</el-divider>
+      <el-divider content-position="left">{{ $t('workflow.manage.currentTasks') }}</el-divider>
       <el-table :data="instanceTasks" size="small" max-height="200">
-        <el-table-column prop="name" label="任务名称" />
-        <el-table-column prop="assignee" label="处理人" />
-        <el-table-column prop="createTime" label="创建时间" />
+        <el-table-column prop="name" :label="$t('workflow.manage.taskName')" />
+        <el-table-column prop="assignee" :label="$t('workflow.manage.assignee')" />
+        <el-table-column prop="createTime" :label="$t('workflow.manage.createTime')" />
       </el-table>
     </el-dialog>
 
     <!-- 任务办理对话框 -->
-    <el-dialog v-model="taskCompleteVisible" title="办理任务" width="500px">
+    <el-dialog v-model="taskCompleteVisible" :title="$t('workflow.manage.completeTaskTitle')" width="500px">
       <el-form :model="taskForm" label-width="80px">
-        <el-form-item label="任务名称">
+        <el-form-item :label="$t('workflow.manage.taskName')">
           <el-input v-model="taskForm.name" disabled />
         </el-form-item>
-        <el-form-item label="审批意见">
+        <el-form-item :label="$t('workflow.manage.approvalComment')">
           <el-input
             v-model="taskForm.comment"
             type="textarea"
             :rows="3"
-            placeholder="请输入审批意见"
+            :placeholder="$t('workflow.manage.approvalCommentPlaceholder')"
           />
         </el-form-item>
-        <el-form-item label="审批结果">
+        <el-form-item :label="$t('workflow.manage.approvalResult')">
           <el-radio-group v-model="taskForm.approved">
-            <el-radio :value="true">通过</el-radio>
-            <el-radio :value="false">驳回</el-radio>
+            <el-radio :value="true"> {{ $t('workflow.manage.approve') }}</el-radio>
+            <el-radio :value="false"> {{ $t('workflow.manage.reject') }}</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="taskCompleteVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitTaskComplete">提交</el-button>
+        <el-button @click="taskCompleteVisible = false"> {{ $t('workflow.messages.cancel') }}</el-button>
+        <el-button type="primary" @click="submitTaskComplete"> {{ $t('workflow.messages.submit') }}</el-button>
       </template>
     </el-dialog>
 
     <!-- 历史任务对话框 -->
-    <el-dialog v-model="historyTasksVisible" title="历史任务" width="70%">
+    <el-dialog v-model="historyTasksVisible" :title="$t('workflow.manage.historyTasksTitle')" width="70%">
       <el-table :data="historyTaskList" stripe>
-        <el-table-column prop="name" label="任务名称" />
-        <el-table-column prop="assignee" label="处理人" />
-        <el-table-column prop="createTime" label="创建时间" />
-        <el-table-column prop="deleteReason" label="完成状态">
+        <el-table-column prop="name" :label="$t('workflow.manage.taskName')" />
+        <el-table-column prop="assignee" :label="$t('workflow.manage.assignee')" />
+        <el-table-column prop="createTime" :label="$t('workflow.manage.createTime')" />
+        <el-table-column prop="deleteReason" :label="$t('workflow.manage.completionStatus')">
           <template #default="{ row }">
-            {{ row.deleteReason === 'completed' ? '已完成' : '已驳回' }}
+            {{ row.deleteReason === 'completed' ? $t('workflow.manage.completed') : $t('workflow.manage.rejected') }}
           </template>
         </el-table-column>
       </el-table>
@@ -478,6 +478,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
@@ -508,6 +509,7 @@ import {
 } from '../api'
 
 const router = useRouter()
+const { t } = useI18n()
 
 // 当前Tab
 const activeTab = ref('business-flow')
@@ -533,20 +535,20 @@ const businessForm = reactive({
 
 const businessRules = {
   businessKey: [
-    { required: true, message: '请输入业务标识', trigger: 'blur' },
-    { pattern: /^[a-z_][a-z0-9_]*$/, message: '只能包含小写字母、数字、下划线', trigger: 'blur' }
+    { required: true, message: t('workflow.businessFlow.businessKeyRequired'), trigger: 'blur' },
+    { pattern: /^[a-z_][a-z0-9_]*$/, message: t('workflow.businessFlow.businessKeyPattern'), trigger: 'blur' }
   ],
   businessName: [
-    { required: true, message: '请输入业务名称', trigger: 'blur' }
+    { required: true, message: t('workflow.businessFlow.businessNameRequired'), trigger: 'blur' }
   ]
 }
 
 // 预置业务类型
 const defaultBusinessTypes = [
-  { businessKey: 'contract_approval', businessName: '合同审批', description: '合同签订前的审批流程' },
-  { businessKey: 'contract_template_approval', businessName: '合同模板审批', description: '合同模板的审批流程' },
-  { businessKey: 'contract_renewal_approval', businessName: '合同续签审批', description: '合同到期续签的审批流程' },
-  { businessKey: 'contract_termination_approval', businessName: '合同终止审批', description: '合同提前终止的审批流程' }
+  { businessKey: 'contract_approval', businessName: t('workflow.businessFlow.defaultTypes.contractApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractApproval.description') },
+  { businessKey: 'contract_template_approval', businessName: t('workflow.businessFlow.defaultTypes.contractTemplateApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractTemplateApproval.description') },
+  { businessKey: 'contract_renewal_approval', businessName: t('workflow.businessFlow.defaultTypes.contractRenewalApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractRenewalApproval.description') },
+  { businessKey: 'contract_termination_approval', businessName: t('workflow.businessFlow.defaultTypes.contractTerminationApproval.name'), description: t('workflow.businessFlow.defaultTypes.contractTerminationApproval.description') }
 ]
 
 // 加载业务列表
@@ -579,9 +581,9 @@ const loadProcessDefinitionsForBusiness = async () => {
 const handleInitDefaultBusiness = async () => {
   try {
     await ElMessageBox.confirm(
-      '将自动创建系统中常用的业务类型配置（已存在的不影响）。是否继续？',
-      '初始化确认',
-      { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' }
+      t('workflow.businessFlow.initConfirm'),
+      t('workflow.businessFlow.initConfirmTitle'),
+      { confirmButtonText: t('workflow.messages.confirm'), cancelButtonText: t('workflow.messages.cancel'), type: 'info' }
     )
 
     initializing.value = true
@@ -604,7 +606,7 @@ const handleInitDefaultBusiness = async () => {
     }
 
     await loadBusinessList()
-    ElMessage.success(`已添加 ${addedCount} 个业务类型配置`)
+    ElMessage.success(t('workflow.businessFlow.initSuccess', { count: addedCount }))
   } catch (error) {
     if (error !== 'cancel') {
       console.error('初始化失败:', error)
@@ -660,12 +662,12 @@ const handleBusinessSubmit = async () => {
     }
 
     await saveBusinessFlow(businessForm.id, data)
-    ElMessage.success(isBusinessEdit.value ? '保存成功' : '添加成功')
+    ElMessage.success(isBusinessEdit.value ? t('workflow.messages.saveSuccess') : t('workflow.messages.addSuccess'))
     businessDialogVisible.value = false
     loadBusinessList()
   } catch (error) {
     console.error('保存失败:', error)
-    ElMessage.error('保存失败')
+    ElMessage.error(t('workflow.messages.saveFailed'))
   } finally {
     businessSubmitting.value = false
   }
@@ -673,15 +675,19 @@ const handleBusinessSubmit = async () => {
 
 // 切换业务状态
 const handleToggleBusinessStatus = async (row) => {
-  const action = row.status === 1 ? '禁用' : '启用'
+  const disabling = row.status === 1
   try {
-    await ElMessageBox.confirm(`确定要${action}该业务配置吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await toggleBusinessFlowStatus(row.id, row.status === 1 ? 0 : 1)
-    ElMessage.success(`${action}成功`)
+    await ElMessageBox.confirm(
+      disabling ? t('workflow.businessFlow.disableConfirm') : t('workflow.businessFlow.enableConfirm'),
+      t('workflow.messages.prompt'),
+      {
+        confirmButtonText: t('workflow.messages.confirm'),
+        cancelButtonText: t('workflow.messages.cancel'),
+        type: 'warning'
+      }
+    )
+    await toggleBusinessFlowStatus(row.id, disabling ? 0 : 1)
+    ElMessage.success(disabling ? t('workflow.businessFlow.disableSuccess') : t('workflow.businessFlow.enableSuccess'))
     loadBusinessList()
   } catch (error) {
     if (error !== 'cancel') {
@@ -693,13 +699,13 @@ const handleToggleBusinessStatus = async (row) => {
 // 删除业务
 const handleDeleteBusiness = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除该业务配置吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('workflow.businessFlow.deleteConfirm'), t('workflow.messages.prompt'), {
+      confirmButtonText: t('workflow.messages.confirm'),
+      cancelButtonText: t('workflow.messages.cancel'),
       type: 'warning'
     })
     await deleteBusinessFlow(row.id)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('workflow.messages.deleteSuccess'))
     loadBusinessList()
   } catch (error) {
     if (error !== 'cancel') {
@@ -756,17 +762,17 @@ const handleViewProcess = async (row) => {
 
 const handleCopyProcess = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要复制该流程吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('workflow.manage.copyConfirm'), t('workflow.messages.prompt'), {
+      confirmButtonText: t('workflow.messages.confirm'),
+      cancelButtonText: t('workflow.messages.cancel'),
       type: 'info'
     })
     await copyProcess(row.id)
-    ElMessage.success('复制成功')
+    ElMessage.success(t('workflow.manage.copySuccess'))
     loadDefinitions()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('复制失败')
+      ElMessage.error(t('workflow.manage.copyFailed'))
     }
   }
 }
@@ -775,30 +781,30 @@ const handleToggleStatus = async (row) => {
   try {
     if (row.suspended) {
       await activateProcessDefinition(row.id)
-      ElMessage.success('激活成功')
+      ElMessage.success(t('workflow.manage.activateSuccess'))
     } else {
       await suspendProcessDefinition(row.id)
-      ElMessage.success('挂起成功')
+      ElMessage.success(t('workflow.manage.suspendSuccess'))
     }
     loadDefinitions()
   } catch (error) {
-    ElMessage.error('操作失败')
+    ElMessage.error(t('workflow.messages.operationFailed'))
   }
 }
 
 const handleDeleteProcess = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除该流程吗？此操作不可恢复。', '警告', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('workflow.manage.deleteProcessConfirm'), t('workflow.messages.warning'), {
+      confirmButtonText: t('workflow.messages.confirm'),
+      cancelButtonText: t('workflow.messages.cancel'),
       type: 'warning'
     })
     await deleteProcessDefinition(row.id, true)
-    ElMessage.success('删除成功')
+    ElMessage.success(t('workflow.messages.deleteSuccess'))
     loadDefinitions()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      ElMessage.error(t('workflow.messages.deleteFailed'))
     }
   }
 }
@@ -850,44 +856,44 @@ const handleViewInstance = async (row) => {
     instanceVariables.value = []
     instanceDetailVisible.value = true
   } catch (error) {
-    ElMessage.error('加载详情失败')
+    ElMessage.error(t('workflow.manage.loadDetailFailed'))
   }
 }
 
 const handleSuspendInstance = async (row) => {
   try {
     await suspendProcessInstance(row.id)
-    ElMessage.success('暂停成功')
+    ElMessage.success(t('workflow.manage.pauseSuccess'))
     loadInstances()
   } catch (error) {
-    ElMessage.error('暂停失败')
+    ElMessage.error(t('workflow.manage.pauseFailed'))
   }
 }
 
 const handleActivateInstance = async (row) => {
   try {
     await activateProcessInstance(row.id)
-    ElMessage.success('激活成功')
+    ElMessage.success(t('workflow.manage.activateSuccess'))
     loadInstances()
   } catch (error) {
-    ElMessage.error('激活失败')
+    ElMessage.error(t('workflow.manage.activateFailed'))
   }
 }
 
 const handleTerminateInstance = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要终止该流程实例吗？', '警告', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(t('workflow.manage.terminateConfirm'), t('workflow.messages.warning'), {
+      confirmButtonText: t('workflow.messages.confirm'),
+      cancelButtonText: t('workflow.messages.cancel'),
       type: 'warning'
     })
     await terminateProcessInstance(row.id)
-    ElMessage.success('终止成功')
+    ElMessage.success(t('workflow.manage.terminateSuccess'))
     loadInstances()
     loadMonitorData()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('终止失败')
+      ElMessage.error(t('workflow.manage.terminateFailed'))
     }
   }
 }
@@ -999,10 +1005,10 @@ const handleClaimTask = async (row) => {
   try {
     const userId = localStorage.getItem('userId') || 'admin'
     await claimTask(row.id, { userId })
-    ElMessage.success('签收成功')
+    ElMessage.success(t('workflow.manage.claimSuccess'))
     loadTasks()
   } catch (error) {
-    ElMessage.error('签收失败')
+    ElMessage.error(t('workflow.manage.claimFailed'))
   }
 }
 
@@ -1029,12 +1035,12 @@ const submitTaskComplete = async () => {
         comment: taskForm.comment
       })
     }
-    ElMessage.success('提交成功')
+    ElMessage.success(t('workflow.messages.submitSuccess'))
     taskCompleteVisible.value = false
     loadTasks()
     loadMonitorData()
   } catch (error) {
-    ElMessage.error('提交失败')
+    ElMessage.error(t('workflow.messages.submitFailed'))
   }
 }
 
@@ -1107,7 +1113,7 @@ const handleViewHistoryTasks = async (row) => {
     historyTaskList.value = res || res.data || []
     historyTasksVisible.value = true
   } catch (error) {
-    ElMessage.error('加载历史任务失败')
+    ElMessage.error(t('workflow.manage.loadHistoryTasksFailed'))
   }
 }
 
@@ -1119,10 +1125,10 @@ const formatDuration = (millis) => {
   const hours = Math.floor(minutes / 60)
   const days = Math.floor(hours / 24)
 
-  if (days > 0) return `${days}天${hours % 24}小时`
-  if (hours > 0) return `${hours}小时${minutes % 60}分钟`
-  if (minutes > 0) return `${minutes}分钟${seconds % 60}秒`
-  return `${seconds}秒`
+  if (days > 0) return t('workflow.manage.durationDaysHours', { days, hours: hours % 24 })
+  if (hours > 0) return t('workflow.manage.durationHoursMinutes', { hours, minutes: minutes % 60 })
+  if (minutes > 0) return t('workflow.manage.durationMinutesSeconds', { minutes, seconds: seconds % 60 })
+  return t('workflow.manage.durationSeconds', { seconds })
 }
 
 // Tab切换加载数据

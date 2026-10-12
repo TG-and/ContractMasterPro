@@ -3,17 +3,17 @@
     <!-- 顶部操作栏 -->
     <div class="designer-header">
       <div class="header-left">
-        <el-button @click="handleBack" :icon="ArrowLeft">返回</el-button>
+        <el-button @click="handleBack" :icon="ArrowLeft">{{ t('reports.designer.back') }}</el-button>
         <el-input
           v-model="reportName"
-          placeholder="请输入报表名称"
+          :placeholder="t('reports.designer.reportNamePlaceholder')"
           class="report-name-input"
           style="width: 200px"
         />
       </div>
       <div class="header-right">
-        <el-button @click="handlePreview">预览</el-button>
-        <el-button @click="handleSave" type="primary" :icon="Check">保存</el-button>
+        <el-button @click="handlePreview">{{ t('reports.designer.preview') }}</el-button>
+        <el-button @click="handleSave" type="primary" :icon="Check">{{ t('reports.designer.save') }}</el-button>
       </div>
     </div>
 
@@ -21,7 +21,7 @@
     <div class="designer-body">
       <!-- 左侧图表组件库 -->
       <div class="component-palette">
-        <div class="palette-title">图表组件</div>
+        <div class="palette-title">{{ t('reports.designer.chartComponents') }}</div>
         <div class="palette-components">
           <div
             v-for="chartType in chartTypes"
@@ -39,8 +39,8 @@
 
         <!-- 数据源配置 -->
         <div class="palette-section">
-          <div class="section-title">数据源</div>
-          <el-select v-model="selectedDataSource" placeholder="选择数据源" style="width: 100%">
+          <div class="section-title">{{ t('reports.designer.dataSource') }}</div>
+          <el-select v-model="selectedDataSource" :placeholder="t('reports.designer.selectDataSource')" style="width: 100%">
             <el-option
               v-for="ds in dataSources"
               :key="ds.id"
@@ -60,7 +60,7 @@
         @click="handleCanvasClick"
       >
         <div class="canvas-header">
-          <span class="canvas-title">{{ reportName || '未命名报表' }}</span>
+          <span class="canvas-title">{{ reportName || t('reports.designer.untitledReport') }}</span>
         </div>
 
         <!-- 已添加的图表组件 -->
@@ -92,7 +92,7 @@
               />
               <div v-else class="preview-empty">
                 <el-icon :size="40"><DataAnalysis /></el-icon>
-                <span>点击配置数据源</span>
+                <span>{{ t('reports.designer.clickToConfigure') }}</span>
               </div>
             </div>
           </div>
@@ -101,32 +101,32 @@
         <!-- 空状态 -->
         <div v-else class="canvas-empty">
           <el-icon :size="60"><Grid /></el-icon>
-          <p>从左侧拖拽图表组件到此处</p>
-          <p class="empty-hint">支持柱状图、折线图、饼图</p>
+          <p>{{ t('reports.designer.dragHint') }}</p>
+          <p class="empty-hint">{{ t('reports.designer.supportedCharts') }}</p>
         </div>
       </div>
 
       <!-- 右侧属性配置面板 -->
       <div class="property-panel">
         <div class="panel-title">
-          {{ selectedChart ? '图表配置' : '报表属性' }}
+          {{ selectedChart ? t('reports.designer.chartConfig') : t('reports.designer.reportProperties') }}
         </div>
 
         <!-- 图表配置 -->
         <div v-if="selectedChart" class="panel-content">
           <el-form label-width="80px" size="small">
-            <el-form-item label="图表标题">
-              <el-input v-model="selectedChart.title" placeholder="请输入图表标题" />
+            <el-form-item :label="t('reports.designer.chartTitle')">
+              <el-input v-model="selectedChart.title" :placeholder="t('reports.designer.chartTitlePlaceholder')" />
             </el-form-item>
 
-            <el-form-item label="图表类型">
+            <el-form-item :label="t('reports.designer.chartType')">
               <el-tag :type="getChartTypeInfo(selectedChart.type).tagType">
                 {{ getChartTypeInfo(selectedChart.type).label }}
               </el-tag>
             </el-form-item>
 
-            <el-form-item label="数据源">
-              <el-select v-model="selectedChart.dataSourceId" placeholder="选择数据源" style="width: 100%">
+            <el-form-item :label="t('reports.designer.dataSource')">
+              <el-select v-model="selectedChart.dataSourceId" :placeholder="t('reports.designer.selectDataSource')" style="width: 100%">
                 <el-option
                   v-for="ds in dataSources"
                   :key="ds.id"
@@ -136,10 +136,10 @@
               </el-select>
             </el-form-item>
 
-            <el-form-item label="数据字段">
+            <el-form-item :label="t('reports.designer.dataField')">
               <el-select
                 v-model="selectedChart.dataField"
-                placeholder="选择数据字段"
+                :placeholder="t('reports.designer.selectDataField')"
                 style="width: 100%"
               >
                 <el-option
@@ -151,10 +151,10 @@
               </el-select>
             </el-form-item>
 
-            <el-form-item label="标签字段">
+            <el-form-item :label="t('reports.designer.labelField')">
               <el-select
                 v-model="selectedChart.labelField"
-                placeholder="选择标签字段"
+                :placeholder="t('reports.designer.selectLabelField')"
                 style="width: 100%"
               >
                 <el-option
@@ -167,7 +167,7 @@
             </el-form-item>
 
             <el-form-item>
-              <el-button type="primary" @click="handleRefreshData">刷新数据</el-button>
+              <el-button type="primary" @click="handleRefreshData">{{ t('reports.designer.refreshData') }}</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -175,15 +175,15 @@
         <!-- 报表属性 -->
         <div v-else class="panel-content">
           <el-form label-width="80px" size="small">
-            <el-form-item label="报表名称">
-              <el-input v-model="reportName" placeholder="请输入报表名称" />
+            <el-form-item :label="t('reports.designer.reportName')">
+              <el-input v-model="reportName" :placeholder="t('reports.designer.reportNamePlaceholder')" />
             </el-form-item>
 
-            <el-form-item label="创建时间">
+            <el-form-item :label="t('reports.designer.createdAt')">
               <span>{{ currentDate }}</span>
             </el-form-item>
 
-            <el-divider>可用数据源</el-divider>
+            <el-divider>{{ t('reports.designer.availableDataSources') }}</el-divider>
 
             <div class="datasource-list">
               <div
@@ -201,7 +201,7 @@
     </div>
 
     <!-- 预览对话框 -->
-    <el-dialog v-model="previewVisible" title="报表预览" width="90%" top="5vh">
+    <el-dialog v-model="previewVisible" :title="t('reports.designer.previewTitle')" width="90%" top="5vh">
       <div class="preview-container">
         <div class="preview-header">
           <h2>{{ reportName }}</h2>
@@ -225,12 +225,12 @@
     </el-dialog>
 
     <!-- 图表编辑对话框 -->
-    <el-dialog v-model="editDialogVisible" :title="editingChart ? '编辑图表' : '添加图表'" width="500px">
+    <el-dialog v-model="editDialogVisible" :title="editingChart ? t('reports.designer.editChart') : t('reports.designer.addChart')" width="500px">
       <el-form :model="editingChart" label-width="100px">
-        <el-form-item label="图表标题">
-          <el-input v-model="editingChart.title" placeholder="请输入图表标题" />
+        <el-form-item :label="t('reports.designer.chartTitle')">
+          <el-input v-model="editingChart.title" :placeholder="t('reports.designer.chartTitlePlaceholder')" />
         </el-form-item>
-        <el-form-item label="图表类型">
+        <el-form-item :label="t('reports.designer.chartType')">
           <el-select v-model="editingChart.type" style="width: 100%">
             <el-option
               v-for="ct in chartTypes"
@@ -240,7 +240,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="数据源">
+        <el-form-item :label="t('reports.designer.dataSource')">
           <el-select v-model="editingChart.dataSourceId" style="width: 100%">
             <el-option
               v-for="ds in dataSources"
@@ -250,7 +250,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="数据字段">
+        <el-form-item :label="t('reports.designer.dataField')">
           <el-select v-model="editingChart.dataField" style="width: 100%">
             <el-option
               v-for="field in getDataSourceFields(editingChart.dataSourceId)"
@@ -260,7 +260,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="标签字段">
+        <el-form-item :label="t('reports.designer.labelField')">
           <el-select v-model="editingChart.labelField" style="width: 100%">
             <el-option
               v-for="field in getDataSourceFields(editingChart.dataSourceId)"
@@ -272,15 +272,15 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmEditChart">确定</el-button>
+        <el-button @click="editDialogVisible = false">{{ t('reports.designer.cancel') }}</el-button>
+        <el-button type="primary" @click="confirmEditChart">{{ t('reports.designer.confirm') }}</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -315,77 +315,77 @@ use([
   GridComponent
 ])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
-// 图表类型配置
-const chartTypes = [
+// 图表类型配置（依赖 locale 重新计算）
+const chartTypes = computed(() => [
   {
     type: 'bar',
-    label: '柱状图',
+    label: t('reports.designer.chartTypes.bar'),
     color: '#409EFF',
     icon: 'Grid'
   },
   {
     type: 'line',
-    label: '折线图',
+    label: t('reports.designer.chartTypes.line'),
     color: '#67C23A',
     icon: 'TrendCharts'
   },
   {
     type: 'pie',
-    label: '饼图',
+    label: t('reports.designer.chartTypes.pie'),
     color: '#E6A23C',
     icon: 'PieChart'
   }
-]
+])
 
-// 数据源配置
-const dataSources = ref([
+// 数据源配置（依赖 locale 重新计算）
+const dataSources = computed(() => [
   {
     id: 'contract_status',
-    name: '合同状态分布',
-    description: '按合同状态统计数量',
+    name: t('reports.designer.dataSourceNames.contractStatus'),
+    description: t('reports.designer.dataSourceDesc.contractStatus'),
     fields: [
-      { label: '状态', value: 'status' },
-      { label: '数量', value: 'count' }
+      { label: t('reports.designer.field.status'), value: 'status' },
+      { label: t('reports.designer.field.count'), value: 'count' }
     ]
   },
   {
     id: 'contract_type',
-    name: '合同类型分布',
-    description: '按合同类型统计数量',
+    name: t('reports.designer.dataSourceNames.contractType'),
+    description: t('reports.designer.dataSourceDesc.contractType'),
     fields: [
-      { label: '类型', value: 'type' },
-      { label: '数量', value: 'count' }
+      { label: t('reports.designer.field.type'), value: 'type' },
+      { label: t('reports.designer.field.count'), value: 'count' }
     ]
   },
   {
     id: 'contract_trend',
-    name: '合同趋势',
-    description: '合同数量月度趋势',
+    name: t('reports.designer.dataSourceNames.contractTrend'),
+    description: t('reports.designer.dataSourceDesc.contractTrend'),
     fields: [
-      { label: '月份', value: 'month' },
-      { label: '草稿', value: 'draft' },
-      { label: '待审批', value: 'pending' },
-      { label: '已完成', value: 'completed' }
+      { label: t('reports.designer.field.month'), value: 'month' },
+      { label: t('reports.status.draft'), value: 'draft' },
+      { label: t('reports.status.pending'), value: 'pending' },
+      { label: t('reports.status.completed'), value: 'completed' }
     ]
   },
   {
     id: 'department_stat',
-    name: '部门统计',
-    description: '各部门合同数量',
+    name: t('reports.designer.dataSourceNames.departmentStat'),
+    description: t('reports.designer.dataSourceDesc.departmentStat'),
     fields: [
-      { label: '部门', value: 'department' },
-      { label: '数量', value: 'count' }
+      { label: t('reports.designer.field.department'), value: 'department' },
+      { label: t('reports.designer.field.count'), value: 'count' }
     ]
   },
   {
     id: 'contract_amount',
-    name: '合同金额统计',
-    description: '合同金额统计',
+    name: t('reports.designer.dataSourceNames.contractAmount'),
+    description: t('reports.designer.dataSourceDesc.contractAmount'),
     fields: [
-      { label: '类型', value: 'type' },
-      { label: '金额', value: 'amount' }
+      { label: t('reports.designer.field.type'), value: 'type' },
+      { label: t('reports.designer.field.amount'), value: 'amount' }
     ]
   }
 ])
@@ -396,15 +396,15 @@ const router = useRouter()
 const reportId = route.params.id || route.query.id
 
 // 报表数据
-const reportName = ref('新报表')
+const reportName = ref(t('reports.designer.newReport'))
 const selectedDataSource = ref('')
 const chartComponents = ref([])
 const selectedChart = ref(null)
 const canvasContainer = ref(null)
 
-// 当前日期
+// 当前日期（按当前语言本地化）
 const currentDate = computed(() => {
-  return new Date().toLocaleDateString('zh-CN')
+  return new Date().toLocaleDateString(locale.value)
 })
 
 // 预览
@@ -423,8 +423,8 @@ const getDataSourceFields = (dataSourceId) => {
 
 // 获取图表类型信息
 const getChartTypeInfo = (type) => {
-  const info = chartTypes.find(c => c.type === type)
-  return info || { label: '未知', color: '#999', tagType: 'info' }
+  const info = chartTypes.value.find(c => c.type === type)
+  return info || { label: t('reports.designer.unknown'), color: '#999', tagType: 'info' }
 }
 
 // 初始化报表
@@ -440,6 +440,48 @@ onMounted(async () => {
   // 预加载所有图表数据
   await loadAllChartData()
 })
+
+// 内置模拟数据（依赖 locale 重新计算）
+const mockChartData = computed(() => ({
+  'contract_status': [
+    { status: t('reports.status.completed'), count: 89 },
+    { status: t('reports.status.pending'), count: 23 },
+    { status: t('reports.status.reviewing'), count: 15 },
+    { status: t('reports.status.draft'), count: 18 },
+    { status: t('reports.status.rejected'), count: 11 }
+  ],
+  'contract_type': [
+    { type: t('reports.type.purchase'), count: 45 },
+    { type: t('reports.type.service'), count: 52 },
+    { type: t('reports.type.rent'), count: 28 },
+    { type: t('reports.type.labor'), count: 20 },
+    { type: t('reports.type.other'), count: 11 }
+  ],
+  'contract_trend': [
+    { month: t('reports.chart.months.m8'), draft: 5, pending: 8, completed: 15 },
+    { month: t('reports.chart.months.m9'), draft: 3, pending: 12, completed: 18 },
+    { month: t('reports.chart.months.m10'), draft: 8, pending: 6, completed: 22 },
+    { month: t('reports.chart.months.m11'), draft: 4, pending: 10, completed: 20 },
+    { month: t('reports.chart.months.m12'), draft: 6, pending: 15, completed: 25 }
+  ],
+  'department_stat': [
+    { department: t('dept.tech'), count: 45 },
+    { department: t('dept.legal'), count: 38 },
+    { department: t('dept.finance'), count: 32 },
+    { department: t('dept.hr'), count: 25 },
+    { department: t('dept.marketing'), count: 16 }
+  ],
+  'contract_amount': [
+    { type: t('reports.type.purchase'), amount: 8500000 },
+    { type: t('reports.type.service'), amount: 6200000 },
+    { type: t('reports.type.rent'), amount: 3800000 },
+    { type: t('reports.type.labor'), amount: 1500000 },
+    { type: t('reports.type.other'), amount: 900000 }
+  ]
+}))
+
+// 是否使用了内置模拟数据（接口不可用时）
+const usingMockData = ref(false)
 
 // 加载所有图表数据
 const loadAllChartData = async () => {
@@ -460,54 +502,29 @@ const loadAllChartData = async () => {
     const deptRes = await getDepartmentStatistics()
     chartDataCache['department_stat'] = deptRes.data || deptRes || []
 
-    // 合同金额统计
-    chartDataCache['contract_amount'] = [
-      { type: '采购合同', amount: 8500000 },
-      { type: '服务合同', amount: 6200000 },
-      { type: '租赁合同', amount: 3800000 },
-      { type: '劳动合同', amount: 1500000 },
-      { type: '其他合同', amount: 900000 }
-    ]
+    // 合同金额统计（内置示例数据）
+    chartDataCache['contract_amount'] = mockChartData.value['contract_amount']
   } catch (error) {
     console.error('加载图表数据失败:', error)
     // 使用模拟数据
-    chartDataCache['contract_status'] = [
-      { status: '已完成', count: 89 },
-      { status: '待审批', count: 23 },
-      { status: '审核中', count: 15 },
-      { status: '草稿', count: 18 },
-      { status: '已拒绝', count: 11 }
-    ]
-    chartDataCache['contract_type'] = [
-      { type: '采购合同', count: 45 },
-      { type: '服务合同', count: 52 },
-      { type: '租赁合同', count: 28 },
-      { type: '劳动合同', count: 20 },
-      { type: '其他合同', count: 11 }
-    ]
-    chartDataCache['contract_trend'] = [
-      { month: '8月', draft: 5, pending: 8, completed: 15 },
-      { month: '9月', draft: 3, pending: 12, completed: 18 },
-      { month: '10月', draft: 8, pending: 6, completed: 22 },
-      { month: '11月', draft: 4, pending: 10, completed: 20 },
-      { month: '12月', draft: 6, pending: 15, completed: 25 }
-    ]
-    chartDataCache['department_stat'] = [
-      { department: '技术部', count: 45 },
-      { department: '法务部', count: 38 },
-      { department: '财务部', count: 32 },
-      { department: '人事部', count: 25 },
-      { department: '市场部', count: 16 }
-    ]
-    chartDataCache['contract_amount'] = [
-      { type: '采购合同', amount: 8500000 },
-      { type: '服务合同', amount: 6200000 },
-      { type: '租赁合同', amount: 3800000 },
-      { type: '劳动合同', amount: 1500000 },
-      { type: '其他合同', amount: 900000 }
-    ]
+    usingMockData.value = true
+    Object.assign(chartDataCache, mockChartData.value)
   }
 }
+
+// 语言切换时刷新内置/示例数据的展示文案
+watch(locale, () => {
+  chartDataCache['contract_amount'] = mockChartData.value['contract_amount']
+  if (usingMockData.value) {
+    Object.assign(chartDataCache, mockChartData.value)
+  }
+  chartComponents.value.forEach(chart => {
+    chart.data = chartDataCache[chart.dataSourceId] || chart.data
+  })
+  if (selectedChart.value) {
+    selectedChart.value.data = chartDataCache[selectedChart.value.dataSourceId] || selectedChart.value.data
+  }
+})
 
 // 刷新单个图表数据
 const handleRefreshData = async () => {
@@ -541,10 +558,10 @@ const handleRefreshData = async () => {
     // 更新选中的图表数据
     selectedChart.value.data = chartDataCache[dataSourceId] || []
 
-    ElMessage.success('数据刷新成功')
+    ElMessage.success(t('reports.designer.refreshSuccess'))
   } catch (error) {
     console.error('刷新数据失败:', error)
-    ElMessage.error('刷新数据失败')
+    ElMessage.error(t('reports.designer.refreshError'))
   }
 }
 
@@ -619,14 +636,14 @@ const confirmEditChart = () => {
 
 // 删除图表
 const handleDeleteChart = (index) => {
-  ElMessageBox.confirm('确定要删除该图表吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  ElMessageBox.confirm(t('reports.designer.deleteConfirm'), t('reports.designer.tip'), {
+    confirmButtonText: t('reports.designer.confirm'),
+    cancelButtonText: t('reports.designer.cancel'),
     type: 'warning'
   }).then(() => {
     chartComponents.value.splice(index, 1)
     selectedChart.value = null
-    ElMessage.success('删除成功')
+    ElMessage.success(t('reports.designer.deleteSuccess'))
   }).catch(() => {})
 }
 
@@ -698,7 +715,7 @@ const getLineOption = (data, dataField, labelField, title) => {
     return {
       tooltip: { trigger: 'axis' },
       legend: {
-        data: ['草稿', '待审批', '已完成'],
+        data: [t('reports.status.draft'), t('reports.status.pending'), t('reports.status.completed')],
         top: 0,
         textStyle: { color: '#64748b' }
       },
@@ -723,21 +740,21 @@ const getLineOption = (data, dataField, labelField, title) => {
       },
       series: [
         {
-          name: '草稿',
+          name: t('reports.status.draft'),
           type: 'line',
           smooth: true,
           data: data.map(item => item.draft),
           itemStyle: { color: '#94a3b8' }
         },
         {
-          name: '待审批',
+          name: t('reports.status.pending'),
           type: 'line',
           smooth: true,
           data: data.map(item => item.pending),
           itemStyle: { color: '#f59e0b' }
         },
         {
-          name: '已完成',
+          name: t('reports.status.completed'),
           type: 'line',
           smooth: true,
           data: data.map(item => item.completed),
@@ -849,7 +866,7 @@ const handleBack = () => {
 // 预览
 const handlePreview = () => {
   if (chartComponents.value.length === 0) {
-    ElMessage.warning('请先添加图表组件')
+    ElMessage.warning(t('reports.designer.addChartFirst'))
     return
   }
   previewVisible.value = true
@@ -858,7 +875,7 @@ const handlePreview = () => {
 // 保存
 const handleSave = async () => {
   if (!reportName.value) {
-    ElMessage.warning('请输入报表名称')
+    ElMessage.warning(t('reports.designer.reportNameRequired'))
     return
   }
 
@@ -875,10 +892,10 @@ const handleSave = async () => {
     //   await createReport(data)
     // }
 
-    ElMessage.success('保存成功')
+    ElMessage.success(t('reports.designer.saveSuccess'))
   } catch (error) {
     console.error('保存失败:', error)
-    ElMessage.error('保存失败')
+    ElMessage.error(t('reports.designer.saveError'))
   }
 }
 </script>

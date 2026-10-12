@@ -1,0 +1,35 @@
+// en-US - currency (currency master data, platform-wide)
+export default {
+  "currency": {
+    "title": "Currencies",
+    "desc": "Configure supported currencies (code / symbol / decimal places / status)",
+    "code": "Currency Code",
+    "name": "Currency Name",
+    "symbol": "Symbol",
+    "decimals": "Decimal Places",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "sortOrder": "Order",
+    "add": "Add Currency",
+    "edit": "Edit Currency",
+    "codePlaceholder": "e.g. USD, EUR (ISO 4217)",
+    "namePlaceholder": "Enter the currency name",
+    "symbolPlaceholder": "e.g. $, €, ¥",
+    "decimalsPlaceholder": "0-4",
+    "enabledTip": "Only enabled currencies can be selected for contracts",
+    "codeRequired": "Please enter the currency code",
+    "codeFormat": "Currency code must be 3 uppercase letters (ISO 4217)",
+    "nameRequired": "Please enter the currency name",
+    "decimalsRequired": "Please enter the number of decimal places",
+    "decimalsRange": "Decimal places must be between 0 and 4",
+    "deleteConfirm": "Are you sure you want to delete the currency \"{code}\"?",
+    "deleteInUse": "This currency is in use and cannot be deleted",
+    "createSuccess": "Currency created successfully",
+    "updateSuccess": "Currency updated successfully",
+    "deleteSuccess": "Currency deleted successfully",
+    "loadFailed": "Failed to load currencies",
+    "defaultCurrency": "Default currency",
+    "selectCurrency": "Select a currency",
+    "currency": "Currency"
+  }
+}

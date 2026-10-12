@@ -5,6 +5,7 @@ import com.contract.repository.ContractRepository;
 import com.platform.system.entity.SysDept;
 import com.platform.system.entity.SysDictData;
 import com.platform.system.entity.SysDictType;
+import com.platform.system.entity.SysCurrency;
 import com.platform.system.entity.SysMenu;
 import com.platform.system.entity.SysRole;
 import com.platform.system.entity.SysRoleMenu;
@@ -12,6 +13,7 @@ import com.platform.system.entity.SysUser;
 import com.platform.system.repository.SysDeptRepository;
 import com.platform.system.repository.SysDictDataRepository;
 import com.platform.system.repository.SysDictTypeRepository;
+import com.platform.system.repository.SysCurrencyRepository;
 import com.platform.system.repository.SysMenuRepository;
 import com.platform.system.repository.SysRoleMenuRepository;
 import com.platform.system.repository.SysRoleRepository;
@@ -49,12 +51,16 @@ public class DataInitializer implements CommandLineRunner {
     private final SysDictTypeRepository dictTypeRepository;
     private final SysDictDataRepository dictDataRepository;
     private final BusinessFlowRepository businessFlowRepository;
+    private final SysCurrencyRepository sysCurrencyRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         // 初始化角色
         initRoles();
+
+        // 初始化币种主数据
+        initCurrencies();
 
         // 初始化菜单
         initMenus();
@@ -119,6 +125,35 @@ public class DataInitializer implements CommandLineRunner {
 
             log.info("默认角色已创建: admin, legal, business, finance");
         }
+    }
+
+    /**
+     * 初始化币种主数据（幂等，兼容已存在的文件库）。
+     */
+    private void initCurrencies() {
+        if (sysCurrencyRepository.count() > 0) {
+            return;
+        }
+        saveCurrency("CNY", "人民币", "¥", 2, 1);
+        saveCurrency("USD", "美元", "$", 2, 2);
+        saveCurrency("EUR", "欧元", "€", 2, 3);
+        saveCurrency("GBP", "英镑", "£", 2, 4);
+        saveCurrency("JPY", "日元", "¥", 0, 5);
+        saveCurrency("HKD", "港币", "HK$", 2, 6);
+        saveCurrency("SGD", "新加坡元", "S$", 2, 7);
+        saveCurrency("AUD", "澳元", "A$", 2, 8);
+        log.info("默认币种已创建: CNY, USD, EUR, GBP, JPY, HKD, SGD, AUD");
+    }
+
+    private void saveCurrency(String code, String name, String symbol, int decimals, int sortOrder) {
+        SysCurrency currency = new SysCurrency();
+        currency.setCode(code);
+        currency.setName(name);
+        currency.setSymbol(symbol);
+        currency.setDecimals(decimals);
+        currency.setEnabled(true);
+        currency.setSortOrder(sortOrder);
+        sysCurrencyRepository.save(currency);
     }
 
     private void initMenus() {
@@ -653,8 +688,14 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void initRoleMenus() {
-        // 如果角色菜单关系为空，则初始化
-        if (sysRoleMenuRepository.count() == 0) {
+        // 幂等自愈：只要管理员角色缺少菜单绑定就补齐，而不是仅在「整表为空」时才播种。
+        // 原实现用 count()==0 守卫，一旦绑定被部分删除（例如 e2e 的菜单/角色管理用例
+        // 跑在持久化 H2 库上），角色还在、绑定已丢，初始化永远跳过 → 登录后菜单/权限全空。
+        SysRole adminForCheck = sysRoleRepository.findByCode("admin").orElse(null);
+        boolean adminBindingsMissing = adminForCheck == null
+                || sysRoleMenuRepository.findByRoleId(adminForCheck.getId()).isEmpty();
+
+        if (sysRoleMenuRepository.count() == 0 || adminBindingsMissing) {
             // 获取所有菜单
             List<SysMenu> allMenus = sysMenuRepository.findAll();
 
@@ -662,6 +703,10 @@ public class DataInitializer implements CommandLineRunner {
             SysRole adminRole = sysRoleRepository.findByCode("admin").orElse(null);
             if (adminRole != null) {
                 for (SysMenu menu : allMenus) {
+                    // 幂等：已存在的绑定不重复插入（自愈重跑时不会产生重复行）
+                    if (sysRoleMenuRepository.findByRoleIdAndMenuId(adminRole.getId(), menu.getId()) != null) {
+                        continue;
+                    }
                     SysRoleMenu rm = new SysRoleMenu();
                     rm.setRoleId(adminRole.getId());
                     rm.setMenuId(menu.getId());

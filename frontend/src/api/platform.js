@@ -25,3 +25,24 @@ export const deleteCurrency = (id) => request.delete('/system/currencies/' + id)
 
 /** 更新当前用户语言/时区/默认币种偏好 */
 export const updateUserPreferences = (data) => request.put('/system/profile/preferences', data)
+
+// ==================== 审批矩阵（sys_approval_matrix_rule） ====================
+
+/** 规则列表（含有序审批链） */
+export const getApprovalMatrixRules = (params) => request.get('/platform/approval-matrix', { params })
+
+/** 规则详情 */
+export const getApprovalMatrixRule = (id) => request.get('/platform/approval-matrix/' + id)
+
+/** 新增规则 */
+export const createApprovalMatrixRule = (data) => request.post('/platform/approval-matrix', data)
+
+/** 修改规则 */
+export const updateApprovalMatrixRule = (id, data) => request.put('/platform/approval-matrix/' + id, data)
+
+/** 启用/停用规则 */
+export const updateApprovalMatrixStatus = (id, status) =>
+  request.put('/platform/approval-matrix/' + id + '/status', { status })
+
+/** 删除规则 */
+export const deleteApprovalMatrixRule = (id) => request.delete('/platform/approval-matrix/' + id)

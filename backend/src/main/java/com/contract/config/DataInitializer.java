@@ -461,8 +461,57 @@ public class DataInitializer implements CommandLineRunner {
             formDesigner.setSort(2);
             sysMenuRepository.save(formDesigner);
 
+            // 9.3 审批矩阵（可配置审批链）
+            SysMenu approvalMatrix = new SysMenu();
+            approvalMatrix.setName("审批矩阵");
+            approvalMatrix.setPath("/platform/approval-matrix");
+            approvalMatrix.setIcon("Grid");
+            approvalMatrix.setType("page");
+            approvalMatrix.setPermission("platform:matrix");
+            approvalMatrix.setParentId(platform.getId());
+            approvalMatrix.setSort(3);
+            sysMenuRepository.save(approvalMatrix);
+
             log.info("默认菜单已创建");
         }
+
+        // 增量补齐：数据库已存在时，为后续新增的菜单补种。
+        // 原实现整段被 count()==0 守卫包住，导致后来新增的菜单在既有库上永远不会出现
+        // （症状：功能代码已上线，但侧边栏看不到入口）。
+        ensureMenu("/platform/approval-matrix", "审批矩阵", "Grid", "page", "platform:matrix", "/platform", 3);
+    }
+
+    /**
+     * 幂等补种单个菜单：按 path 判重，父菜单按 path 解析。
+     * 供 initMenus 在既有数据库上补齐后续新增的菜单。
+     */
+    private void ensureMenu(String path, String name, String icon, String type,
+                            String permission, String parentPath, Integer sort) {
+        List<SysMenu> all = sysMenuRepository.findAll();
+        if (all.stream().anyMatch(m -> path.equals(m.getPath()))) {
+            return; // 已存在，无需补种
+        }
+        Long parentId = 0L;
+        if (parentPath != null) {
+            SysMenu parent = all.stream()
+                    .filter(m -> parentPath.equals(m.getPath()))
+                    .findFirst().orElse(null);
+            if (parent == null) {
+                log.warn("补种菜单 {} 失败：未找到父菜单 {}", path, parentPath);
+                return;
+            }
+            parentId = parent.getId();
+        }
+        SysMenu menu = new SysMenu();
+        menu.setName(name);
+        menu.setPath(path);
+        menu.setIcon(icon);
+        menu.setType(type);
+        menu.setPermission(permission);
+        menu.setParentId(parentId);
+        menu.setSort(sort);
+        sysMenuRepository.save(menu);
+        log.info("已补种菜单: {} ({})", name, path);
     }
 
     /**
@@ -688,17 +737,15 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void initRoleMenus() {
-        // 幂等自愈：只要管理员角色缺少菜单绑定就补齐，而不是仅在「整表为空」时才播种。
+        // 幂等自愈：不再用「整表为空」守卫，改为每次启动都执行。
         // 原实现用 count()==0 守卫，一旦绑定被部分删除（例如 e2e 的菜单/角色管理用例
         // 跑在持久化 H2 库上），角色还在、绑定已丢，初始化永远跳过 → 登录后菜单/权限全空。
-        SysRole adminForCheck = sysRoleRepository.findByCode("admin").orElse(null);
-        boolean adminBindingsMissing = adminForCheck == null
-                || sysRoleMenuRepository.findByRoleId(adminForCheck.getId()).isEmpty();
-
-        if (sysRoleMenuRepository.count() == 0 || adminBindingsMissing) {
-            // 获取所有菜单
-            List<SysMenu> allMenus = sysMenuRepository.findAll();
-
+        //  - 绑定被误删 → 自动补回
+        //  - 后续新增菜单 → 管理员自动获得授权
+        // 之所以能安全反复执行：本块内所有写入都已幂等（addRoleMenu 与管理员的绑定循环
+        // 都会先做存在性检查），不会产生重复行。
+        List<SysMenu> allMenus = sysMenuRepository.findAll();
+        if (!allMenus.isEmpty()) {
             // 管理员角色拥有所有菜单权限
             SysRole adminRole = sysRoleRepository.findByCode("admin").orElse(null);
             if (adminRole != null) {
@@ -807,6 +854,11 @@ public class DataInitializer implements CommandLineRunner {
     private void addRoleMenu(Long roleId, List<SysMenu> menus, String menuName, String permissions) {
         for (SysMenu menu : menus) {
             if (menuName.equals(menu.getName())) {
+                // 幂等：已绑定则跳过。这样 initRoleMenus 可以每次启动安全重跑，
+                // 用于自愈被误删的绑定、并为后续新增菜单补授权，而不会插入重复行。
+                if (sysRoleMenuRepository.findByRoleIdAndMenuId(roleId, menu.getId()) != null) {
+                    return;
+                }
                 SysRoleMenu rm = new SysRoleMenu();
                 rm.setRoleId(roleId);
                 rm.setMenuId(menu.getId());

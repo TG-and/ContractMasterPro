@@ -38,6 +38,7 @@ export default {
     "config": "System Settings",
     "platform": "Platform",
     "dict": "Data Dictionary",
+    "approvalMatrix": "Approval Matrix",
     "formDesigner": "Form Designer",
     "listConfigurator": "List Configurator",
     "profile": "My Profile",

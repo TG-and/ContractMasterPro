@@ -1,0 +1,58 @@
+
+.approval-matrix[data-v-42afff81] {
+  padding: 4px 0;
+}
+.approval-matrix__header[data-v-42afff81] {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.approval-matrix__title[data-v-42afff81] {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.approval-matrix__desc[data-v-42afff81] {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  max-width: 720px;
+}
+.approval-matrix__actions[data-v-42afff81] {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.approval-matrix__conditions[data-v-42afff81] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.approval-matrix__tip[data-v-42afff81] {
+  margin-left: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.approval-matrix__nodes[data-v-42afff81] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.approval-matrix__node-row[data-v-42afff81] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.approval-matrix__node-value[data-v-42afff81] {
+  flex: 1;
+  min-width: 140px;
+}
+.approval-matrix__seq[data-v-42afff81] {
+  width: 22px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+}

@@ -38,6 +38,7 @@ export default {
     "config": "系统设置",
     "platform": "平台管理",
     "dict": "数据字典",
+    "approvalMatrix": "审批矩阵",
     "formDesigner": "表单设计器",
     "listConfigurator": "列表配置",
     "profile": "个人中心",

@@ -255,6 +255,12 @@ const routes = [
         name: 'PlatformFormDesigner',
         component: () => import('@/modules/platform/views/form-designer.vue'),
         meta: { title: 'menu.formDesigner' }
+      },
+      {
+        path: 'platform/approval-matrix',
+        name: 'PlatformApprovalMatrix',
+        component: () => import('@/@platform/components/approval-matrix/ApprovalMatrixManager.vue'),
+        meta: { title: 'menu.approvalMatrix' }
       }
     ]
   }

@@ -3,6 +3,8 @@ package com.contract.service;
 import com.platform.workflow.entity.BusinessFlow;
 import com.contract.entity.Contract;
 import com.contract.entity.WorkflowInstance;
+import com.platform.system.entity.SysUser;
+import com.platform.system.repository.UserRepository;
 import com.platform.workflow.repository.BusinessFlowRepository;
 import com.contract.repository.ContractRepository;
 import com.contract.repository.WorkflowInstanceRepository;
@@ -36,12 +38,19 @@ public class ContractApprovalService {
     private final BusinessFlowRepository businessFlowRepository;
     private final FlowableWorkflowService flowableWorkflowService;
     private final org.flowable.engine.TaskService taskService;
+    private final UserRepository userRepository;
 
     // 合同审批对应的业务流程标识（BusinessFlow.businessKey）
     private static final String CONTRACT_APPROVAL_BUSINESS_KEY = "contract_approval";
 
     // 兜底流程定义Key（BusinessFlow 未配置时使用）
     private static final String DEFAULT_CONTRACT_PROCESS_KEY = "contractApproval";
+
+    /**
+     * 业务类型标识：写入流程变量 {@code bizType}，供平台审批矩阵按业务类型匹配。
+     * <p>由业务模块自己声明，底座只认变量名不认具体值。</p>
+     */
+    private static final String BIZ_TYPE_CONTRACT = "CONTRACT";
 
     /**
      * 提交合同审批
@@ -122,8 +131,11 @@ public class ContractApprovalService {
 
     /**
      * 构建流程变量（null 值不写入，避免 Flowable 变量校验失败）。
+     * <p>其中 {@code bizType} / {@code deptId} / {@code jurisdiction} 是平台审批矩阵
+     * （{@code MatrixApproverResolver}）的匹配变量：缺失即视为该条件「不限」。
+     * 合同实体暂无辖区/区域字段，故 {@code jurisdiction} 不写入（不为此新建字段）。</p>
      */
-    private Map<String, Object> buildVariables(Contract contract, Long userId) {
+    Map<String, Object> buildVariables(Contract contract, Long userId) {
         Map<String, Object> variables = new HashMap<>();
         variables.put("contractId", contract.getId());
         // 通用业务标识，供平台 TaskAssignListener 设置任务描述（保持 contractId 不变，避免影响流程网关条件）
@@ -132,14 +144,38 @@ public class ContractApprovalService {
         putIfNotNull(variables, "contractNo", contract.getContractNo());
         putIfNotNull(variables, "contractAmount",
                 contract.getAmount() != null ? contract.getAmount().toString() : "0");
-        // 网关条件表达式可用的数值变量
+        // 网关条件表达式可用的数值变量；同时供审批矩阵按金额区间匹配（必须是数值，不能是字符串）
         putIfNotNull(variables, "amount",
                 contract.getAmount() != null ? contract.getAmount() : java.math.BigDecimal.ZERO);
+        // 审批矩阵匹配变量：业务类型 + 发起人所属部门
+        putIfNotNull(variables, "bizType", BIZ_TYPE_CONTRACT);
+        putIfNotNull(variables, "deptId", resolveInitiatorDeptId(contract, userId));
         putIfNotNull(variables, "type", contract.getType());
         putIfNotNull(variables, "initiator", userId);
         putIfNotNull(variables, "contract_applicant", getApplicantUserId(contract));
         putIfNotNull(variables, "submitTime", LocalDateTime.now().toString());
         return variables;
+    }
+
+    /**
+     * 解析发起人所属部门ID：合同自带部门优先，其次取发起人用户所属部门。
+     * <p>任何解析失败都返回 null（矩阵按「不限」处理），绝不抛异常影响审批发起。</p>
+     */
+    private Long resolveInitiatorDeptId(Contract contract, Long userId) {
+        if (contract.getDeptId() != null) {
+            return contract.getDeptId();
+        }
+        if (userId == null || userRepository == null) {
+            return null;
+        }
+        try {
+            return userRepository.findById(userId)
+                    .map(SysUser::getDeptId)
+                    .orElse(null);
+        } catch (Exception e) {
+            log.warn("解析发起人部门失败，deptId 变量将被忽略: userId={}, error={}", userId, e.getMessage());
+            return null;
+        }
     }
 
     private void putIfNotNull(Map<String, Object> variables, String name, Object value) {

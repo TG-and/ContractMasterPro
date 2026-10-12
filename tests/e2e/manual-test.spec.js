@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3005';
-const BACKEND_URL = 'http://localhost:8080';
+// 端口必须由环境变量注入：run-e2e.sh 会自动挑选空闲端口以避免并发抢占，
+// 硬编码会让整批用例在非默认端口下全挂（ERR_CONNECTION_REFUSED）。
+const BASE_URL = process.env.BASE_URL || 'http://localhost:3005';
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
 
 // 测试账号
 const testAccounts = [

@@ -9,15 +9,25 @@
 # 用法：
 #   bash scripts/run-e2e.sh                 # 跑全部 e2e
 #   bash scripts/run-e2e.sh i18n            # 只跑匹配 i18n 的用例
-#   PORT=3005 bash scripts/run-e2e.sh       # 指定端口（默认 3005）
+#   PORT=3099 bash scripts/run-e2e.sh       # 指定端口（不指定则在 3005 起自动找空闲端口）
 #
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-PORT="${PORT:-3005}"
+# 端口：未显式指定时自动挑选空闲端口。
+# 为什么：默认 3005 若被别的实例（例如另一次并行的 e2e）占用，新实例会绑不上端口，
+# 而就绪检查却可能打到「别人起的服务」上 → 测试实际跑在旧服务上，产生完全误导性的假失败。
 FILTER="${1:-}"
+if [ -z "${PORT:-}" ]; then
+  for _p in $(seq 3005 3060); do
+    if ! lsof -nP -iTCP:"$_p" -sTCP:LISTEN >/dev/null 2>&1; then
+      PORT="$_p"; break
+    fi
+  done
+fi
+PORT="${PORT:-3005}"
 JAR="$ROOT_DIR/backend/target/contract-management-1.0.0.jar"
 LOG_DIR="${E2E_LOG_DIR:-$ROOT_DIR/target/e2e-logs}"
 mkdir -p "$LOG_DIR"
@@ -64,7 +74,16 @@ if [ "$READY" != "yes" ]; then
   tail -30 "$APP_LOG" >&2
   exit 1
 fi
-echo "==> 应用就绪：http://localhost:$PORT"
+# 关键校验：确认监听该端口的就是我们刚启动的进程。
+# 否则说明端口被别人占着，测试会打到旧服务上（曾因此产生过完全误导性的假失败）。
+if command -v lsof >/dev/null 2>&1; then
+  OWNER_PID="$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1)"
+  if [ -n "$OWNER_PID" ] && [ "$OWNER_PID" != "$APP_PID" ]; then
+    echo "端口 $PORT 由 pid $OWNER_PID 占用，而非本次启动的 pid $APP_PID；测试会打到错误的服务上，已中止。" >&2
+    exit 1
+  fi
+fi
+echo "==> 应用就绪：http://localhost:$PORT (pid $APP_PID)"
 
 cd "$ROOT_DIR/tests" || exit 1
 export npm_config_offline=true

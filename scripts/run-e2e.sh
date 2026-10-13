@@ -13,6 +13,14 @@
 #
 set -uo pipefail
 
+# 防止 macOS 空闲睡眠把测试冻结：笔记本睡眠时进程被挂起，但 wall-clock 照走，
+# 会集中爆发出大量超时假失败（曾出现：整套 e2e 跑 9.3 小时、42 个假失败、
+# 单个用例"耗时 16 分钟"）。用 caffeinate 自我包裹，再以阻止睡眠的方式重跑本脚本。
+if command -v caffeinate >/dev/null 2>&1 && [ -z "${CAFFEINATED:-}" ]; then
+  export CAFFEINATED=1
+  exec caffeinate -dims "$0" "$@"
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 

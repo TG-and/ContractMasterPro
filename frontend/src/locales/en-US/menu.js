@@ -39,6 +39,7 @@ export default {
     "platform": "Platform",
     "dict": "Data Dictionary",
     "approvalMatrix": "Approval Matrix",
+    "processMapping": "Process Mapping",
     "formDesigner": "Form Designer",
     "listConfigurator": "List Configurator",
     "settingsCenter": "Settings Center",

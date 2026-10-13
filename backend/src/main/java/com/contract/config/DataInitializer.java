@@ -500,6 +500,9 @@ public class DataInitializer implements CommandLineRunner {
                 "platform:settings:template:update", "/platform/settings", 5);
         ensureMenu("/platform/settings/template/delete", "删除通知模板", null, "button",
                 "platform:settings:template:delete", "/platform/settings", 6);
+
+        // 流程映射（业务类型 -> 已部署流程定义，UI 可配）
+        ensureMenu("/platform/process-mapping", "流程映射", "Connection", "page", "platform:process", "/platform", 4);
     }
 
     /**

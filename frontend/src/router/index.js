@@ -267,6 +267,12 @@ const routes = [
         name: 'PlatformApprovalMatrix',
         component: () => import('@/@platform/components/approval-matrix/ApprovalMatrixManager.vue'),
         meta: { title: 'menu.approvalMatrix' }
+      },
+      {
+        path: 'platform/process-mapping',
+        name: 'PlatformProcessMapping',
+        component: () => import('@/@platform/components/process-mapping/ProcessMappingManager.vue'),
+        meta: { title: 'menu.processMapping' }
       }
     ]
   }

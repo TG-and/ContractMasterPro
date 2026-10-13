@@ -80,3 +80,49 @@ export const deleteNotificationTemplate = (id) => request.delete('/platform/sett
 
 /** 渲染预览任意模板内容（占位符替换） */
 export const renderNotificationTemplate = (data) => request.post('/platform/settings/templates/render', data)
+
+// ==================== 流程映射（/api/platform/process） ====================
+
+/** 已部署流程定义列表（key/名称/版本/部署ID/挂起状态/部署时间） */
+export const getProcessDefinitions = () => request.get('/platform/process/definitions')
+
+/** 按流程定义 ID 查看 BPMN XML（只读预览） */
+export const getProcessDefinitionBpmnXml = (processDefinitionId) =>
+  request.get('/platform/process/definitions/' + encodeURIComponent(processDefinitionId) + '/bpmn-xml')
+
+/** 部署 BPMN XML（后端会先做合法性校验） */
+export const deployProcessDefinition = (data) => request.post('/platform/process/definitions/deploy', data)
+
+/** 挂起流程定义 */
+export const suspendProcessDefinition = (processDefinitionId) =>
+  request.post('/platform/process/definitions/' + encodeURIComponent(processDefinitionId) + '/suspend')
+
+/** 激活流程定义 */
+export const activateProcessDefinition = (processDefinitionId) =>
+  request.post('/platform/process/definitions/' + encodeURIComponent(processDefinitionId) + '/activate')
+
+/** 业务映射列表 */
+export const getProcessMappings = () => request.get('/platform/process/mappings')
+
+/** 新增业务映射 */
+export const createProcessMapping = (data) => request.post('/platform/process/mappings', data)
+
+/** 修改业务映射 */
+export const updateProcessMapping = (id, data) => request.put('/platform/process/mappings/' + id, data)
+
+/** 删除业务映射 */
+export const deleteProcessMapping = (id) => request.delete('/platform/process/mappings/' + id)
+
+/** 启用/停用业务映射 */
+export const updateProcessMappingStatus = (id, status) =>
+  request.put('/platform/process/mappings/' + id + '/status', { status })
+
+/** 设为默认映射（同 bizType 已有默认映射时后端明确报错） */
+export const setProcessMappingDefault = (id) => request.put('/platform/process/mappings/' + id + '/default')
+
+/** 取消默认标记 */
+export const clearProcessMappingDefault = (id) => request.delete('/platform/process/mappings/' + id + '/default')
+
+/** 按业务类型解析应使用的流程定义 Key */
+export const resolveProcessMapping = (bizType) =>
+  request.get('/platform/process/resolve', { params: { bizType } })

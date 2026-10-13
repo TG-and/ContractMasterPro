@@ -39,6 +39,7 @@ export default {
     "platform": "平台管理",
     "dict": "数据字典",
     "approvalMatrix": "审批矩阵",
+    "processMapping": "流程映射",
     "formDesigner": "表单设计器",
     "listConfigurator": "列表配置",
     "settingsCenter": "设置中心",

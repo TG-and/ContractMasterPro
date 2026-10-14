@@ -162,3 +162,59 @@ export const updateClauseCategory = (id, data) => request.put('/platform/clause-
 
 /** 删除条款分类（被引用时后端拒绝） */
 export const deleteClauseCategory = (id) => request.delete('/platform/clause-categories/' + id)
+
+// ==================== 主模板 + locale 变体（/api/platform/templates + /template-variants） ====================
+
+/** 主模板分页查询（keyword/category/status） */
+export const getTemplateMasters = (params) => request.get('/platform/templates', { params })
+
+/** 主模板详情 */
+export const getTemplateMaster = (id) => request.get('/platform/templates/' + id)
+
+/** 新增主模板 */
+export const createTemplateMaster = (data) => request.post('/platform/templates', data)
+
+/** 修改主模板 */
+export const updateTemplateMaster = (id, data) => request.put('/platform/templates/' + id, data)
+
+/** 启用/停用主模板 */
+export const updateTemplateMasterStatus = (id, status) =>
+  request.put('/platform/templates/' + id + '/status', { status })
+
+/** 删除主模板（逻辑删除并级联其下变体） */
+export const deleteTemplateMaster = (id) => request.delete('/platform/templates/' + id)
+
+/** 某主模板下的 locale 变体列表 */
+export const getTemplateVariants = (templateId) =>
+  request.get('/platform/templates/' + templateId + '/variants')
+
+/** 新增 locale 变体 */
+export const createTemplateVariant = (templateId, data) =>
+  request.post('/platform/templates/' + templateId + '/variants', data)
+
+/** 解析：给定主模板 + locale，返回最终使用的内容（含 fallback 标识） */
+export const resolveTemplate = (templateId, locale) =>
+  request.get('/platform/templates/' + templateId + '/resolve', { params: { locale } })
+
+/** 修改变体（保存即生成历史快照并递增版本号） */
+export const updateTemplateVariant = (id, data) =>
+  request.put('/platform/template-variants/' + id, data)
+
+/** 启用/停用/置草稿 */
+export const updateTemplateVariantStatus = (id, status) =>
+  request.put('/platform/template-variants/' + id + '/status', { status })
+
+/** 删除变体（逻辑删除） */
+export const deleteTemplateVariant = (id) => request.delete('/platform/template-variants/' + id)
+
+/** 变体历史版本列表（版本号倒序） */
+export const getTemplateVariantVersions = (id) =>
+  request.get('/platform/template-variants/' + id + '/versions')
+
+/** 查看指定历史版本内容 */
+export const getTemplateVariantVersion = (id, versionNo) =>
+  request.get('/platform/template-variants/' + id + '/versions/' + versionNo)
+
+/** 回滚到指定历史版本（生成新版本，历史不变） */
+export const rollbackTemplateVariant = (id, versionNo) =>
+  request.post('/platform/template-variants/' + id + '/versions/' + versionNo + '/rollback')

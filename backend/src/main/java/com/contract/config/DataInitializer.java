@@ -520,6 +520,25 @@ public class DataInitializer implements CommandLineRunner {
                 "platform:clause:category:update", "/platform/clauses", 6);
         ensureMenu("/platform/clauses/category/delete", "删除分类", null, "button",
                 "platform:clause:category:delete", "/platform/clauses", 7);
+
+        // 模板管理（平台底座：主模板 + locale 变体，多语言模板治理）
+        ensureMenu("/platform/templates", "模板管理", "Document", "page", "platform:template", "/platform", 6);
+        ensureMenu("/platform/templates/create", "新增主模板", null, "button",
+                "platform:template:create", "/platform/templates", 1);
+        ensureMenu("/platform/templates/update", "编辑主模板", null, "button",
+                "platform:template:update", "/platform/templates", 2);
+        ensureMenu("/platform/templates/delete", "删除主模板", null, "button",
+                "platform:template:delete", "/platform/templates", 3);
+        ensureMenu("/platform/templates/variant/create", "新增变体", null, "button",
+                "platform:template:variant:create", "/platform/templates", 4);
+        ensureMenu("/platform/templates/variant/update", "编辑变体", null, "button",
+                "platform:template:variant:update", "/platform/templates", 5);
+        ensureMenu("/platform/templates/variant/status", "启用停用变体", null, "button",
+                "platform:template:variant:status", "/platform/templates", 6);
+        ensureMenu("/platform/templates/variant/delete", "删除变体", null, "button",
+                "platform:template:variant:delete", "/platform/templates", 7);
+        ensureMenu("/platform/templates/variant/rollback", "回滚变体", null, "button",
+                "platform:template:variant:rollback", "/platform/templates", 8);
     }
 
     /**

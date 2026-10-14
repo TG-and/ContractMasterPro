@@ -44,6 +44,7 @@ export default {
     "listConfigurator": "List Configurator",
     "settingsCenter": "Settings Center",
     "clauses": "Clause Library",
+    "templateMgmt": "Template Management",
     "profile": "My Profile",
     "messages": "Messages",
     "support": "Help & Support",

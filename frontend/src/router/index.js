@@ -279,6 +279,12 @@ const routes = [
         name: 'PlatformClauses',
         component: () => import('@/@platform/components/clause-library/ClauseLibrary.vue'),
         meta: { title: 'menu.clauses' }
+      },
+      {
+        path: 'platform/templates',
+        name: 'PlatformTemplates',
+        component: () => import('@/@platform/components/template-management/TemplateManagement.vue'),
+        meta: { title: 'menu.templateMgmt' }
       }
     ]
   }

@@ -44,6 +44,10 @@
         </dependency>
         <dependency>
             <groupId>com.contract</groupId>
+            <artifactId>platform-template</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
             <artifactId>platform-report</artifactId>
         </dependency>
 

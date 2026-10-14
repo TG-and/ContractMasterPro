@@ -1,0 +1,144 @@
+
+.template-mgmt[data-v-b8665ad7] {
+  padding: 4px 0;
+}
+.template-mgmt__header[data-v-b8665ad7] {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.template-mgmt__title[data-v-b8665ad7] {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.template-mgmt__desc[data-v-b8665ad7] {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  max-width: 760px;
+}
+.template-mgmt__actions[data-v-b8665ad7] {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.template-mgmt__body[data-v-b8665ad7] {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.template-mgmt__aside[data-v-b8665ad7] {
+  flex: 0 0 46%;
+  min-width: 0;
+}
+.template-mgmt__main[data-v-b8665ad7] {
+  flex: 1;
+  min-width: 0;
+}
+.template-master-filters[data-v-b8665ad7] {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.template-mgmt__pagination[data-v-b8665ad7] {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.template-mgmt__placeholder[data-v-b8665ad7] {
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 60px 0;
+  background: #fff;
+}
+.template-variant__head[data-v-b8665ad7] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.template-variant__title[data-v-b8665ad7] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+.template-resolver[data-v-b8665ad7] {
+  margin-top: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fff;
+}
+.template-resolver__head[data-v-b8665ad7] {
+  margin-bottom: 10px;
+}
+.template-resolver__title[data-v-b8665ad7] {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  margin-right: 8px;
+}
+.template-resolver__desc[data-v-b8665ad7] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.template-resolver__controls[data-v-b8665ad7] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.template-resolver__result[data-v-b8665ad7] {
+  margin-top: 12px;
+}
+.template-resolver__meta[data-v-b8665ad7] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 10px 0;
+  font-size: 13px;
+  color: #475569;
+}
+.template-resolver__content[data-v-b8665ad7] {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 10px;
+  background: #f8fafc;
+}
+.template-resolver__content-label[data-v-b8665ad7] {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+.template-resolver__content-title[data-v-b8665ad7] {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+.template-resolver__content-body[data-v-b8665ad7],
+.template-history-preview__body[data-v-b8665ad7] {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 13px;
+  color: #334155;
+}
+.template-history-preview__meta[data-v-b8665ad7] {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.template-history-preview__title[data-v-b8665ad7] {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 8px;
+}

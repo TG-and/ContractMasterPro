@@ -126,3 +126,39 @@ export const clearProcessMappingDefault = (id) => request.delete('/platform/proc
 /** 按业务类型解析应使用的流程定义 Key */
 export const resolveProcessMapping = (bizType) =>
   request.get('/platform/process/resolve', { params: { bizType } })
+
+// ==================== 条款库（/api/platform/clauses + /clause-categories） ====================
+
+/** 条款分页查询（keyword/categoryId/locale/jurisdiction/status） */
+export const getClauses = (params) => request.get('/platform/clauses', { params })
+
+/** 条款详情 */
+export const getClause = (id) => request.get('/platform/clauses/' + id)
+
+/** 新增条款 */
+export const createClause = (data) => request.post('/platform/clauses', data)
+
+/** 修改条款 */
+export const updateClause = (id, data) => request.put('/platform/clauses/' + id, data)
+
+/** 启用/停用条款 */
+export const updateClauseStatus = (id, status) =>
+  request.put('/platform/clauses/' + id + '/status', { status })
+
+/** 复制条款为新版本 */
+export const copyClause = (id) => request.post('/platform/clauses/' + id + '/copy')
+
+/** 删除条款（逻辑删除） */
+export const deleteClause = (id) => request.delete('/platform/clauses/' + id)
+
+/** 条款分类列表（扁平，前端组装树） */
+export const getClauseCategories = () => request.get('/platform/clause-categories')
+
+/** 新增条款分类 */
+export const createClauseCategory = (data) => request.post('/platform/clause-categories', data)
+
+/** 修改条款分类 */
+export const updateClauseCategory = (id, data) => request.put('/platform/clause-categories/' + id, data)
+
+/** 删除条款分类（被引用时后端拒绝） */
+export const deleteClauseCategory = (id) => request.delete('/platform/clause-categories/' + id)

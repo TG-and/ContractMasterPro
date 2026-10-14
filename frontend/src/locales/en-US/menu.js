@@ -43,6 +43,7 @@ export default {
     "formDesigner": "Form Designer",
     "listConfigurator": "List Configurator",
     "settingsCenter": "Settings Center",
+    "clauses": "Clause Library",
     "profile": "My Profile",
     "messages": "Messages",
     "support": "Help & Support",

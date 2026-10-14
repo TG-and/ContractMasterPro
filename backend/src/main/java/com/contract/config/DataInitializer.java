@@ -503,6 +503,23 @@ public class DataInitializer implements CommandLineRunner {
 
         // 流程映射（业务类型 -> 已部署流程定义，UI 可配）
         ensureMenu("/platform/process-mapping", "流程映射", "Connection", "page", "platform:process", "/platform", 4);
+
+        // 条款库（平台可复用条款资产：多语言 / 辖区标签 / 分类）
+        ensureMenu("/platform/clauses", "条款库", "Files", "page", "platform:clause", "/platform", 5);
+        ensureMenu("/platform/clauses/create", "新增条款", null, "button",
+                "platform:clause:create", "/platform/clauses", 1);
+        ensureMenu("/platform/clauses/update", "编辑条款", null, "button",
+                "platform:clause:update", "/platform/clauses", 2);
+        ensureMenu("/platform/clauses/delete", "删除条款", null, "button",
+                "platform:clause:delete", "/platform/clauses", 3);
+        ensureMenu("/platform/clauses/copy", "复制新版本", null, "button",
+                "platform:clause:copy", "/platform/clauses", 4);
+        ensureMenu("/platform/clauses/category/create", "新增分类", null, "button",
+                "platform:clause:category:create", "/platform/clauses", 5);
+        ensureMenu("/platform/clauses/category/update", "编辑分类", null, "button",
+                "platform:clause:category:update", "/platform/clauses", 6);
+        ensureMenu("/platform/clauses/category/delete", "删除分类", null, "button",
+                "platform:clause:category:delete", "/platform/clauses", 7);
     }
 
     /**

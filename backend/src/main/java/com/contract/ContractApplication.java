@@ -15,12 +15,14 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @EntityScan(basePackages = {
         "com.contract.entity",
         "com.platform.system.entity",
-        "com.platform.workflow.entity"
+        "com.platform.workflow.entity",
+        "com.platform.clause.entity"
 })
 @EnableJpaRepositories(basePackages = {
         "com.contract.repository",
         "com.platform.system.repository",
-        "com.platform.workflow.repository"
+        "com.platform.workflow.repository",
+        "com.platform.clause.repository"
 })
 public class ContractApplication {
     public static void main(String[] args) {

@@ -40,6 +40,10 @@
         </dependency>
         <dependency>
             <groupId>com.contract</groupId>
+            <artifactId>platform-clause</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.contract</groupId>
             <artifactId>platform-report</artifactId>
         </dependency>
 

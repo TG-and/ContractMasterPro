@@ -43,6 +43,7 @@ export default {
     "formDesigner": "表单设计器",
     "listConfigurator": "列表配置",
     "settingsCenter": "设置中心",
+    "clauses": "条款库",
     "profile": "个人中心",
     "messages": "消息中心",
     "support": "帮助支持",

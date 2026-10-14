@@ -29,6 +29,7 @@
         <module>platform-system</module>
         <module>platform-security</module>
         <module>platform-workflow</module>
+        <module>platform-clause</module>
         <module>platform-report</module>
         <module>contract-application</module>
         <module>backend</module>
@@ -65,6 +66,11 @@
             <dependency>
                 <groupId>com.contract</groupId>
                 <artifactId>platform-workflow</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.contract</groupId>
+                <artifactId>platform-clause</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

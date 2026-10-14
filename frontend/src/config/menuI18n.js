@@ -40,6 +40,7 @@ export const MENU_I18N = {
   '/platform/settings': 'menu.settingsCenter',
   '/platform/approval-matrix': 'menu.approvalMatrix',
   '/platform/process-mapping': 'menu.processMapping',
+  '/platform/clauses': 'menu.clauses',
   '/platform/form-designer': 'menu.formDesigner',
   '/platform/list-configurator': 'menu.listConfigurator',
   '/profile': 'menu.profile',

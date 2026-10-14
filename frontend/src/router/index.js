@@ -273,6 +273,12 @@ const routes = [
         name: 'PlatformProcessMapping',
         component: () => import('@/@platform/components/process-mapping/ProcessMappingManager.vue'),
         meta: { title: 'menu.processMapping' }
+      },
+      {
+        path: 'platform/clauses',
+        name: 'PlatformClauses',
+        component: () => import('@/@platform/components/clause-library/ClauseLibrary.vue'),
+        meta: { title: 'menu.clauses' }
       }
     ]
   }

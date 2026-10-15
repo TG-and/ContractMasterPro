@@ -75,6 +75,13 @@ else
   fi
 fi
 
+# 把 jar 复制到稳定路径再启动：运行中的 JVM 会按需从 jar 惰性读取静态资源，
+# 若期间执行 mvn package 就地重写同一个 jar，后续静态资源读取会失败/挂死
+# （已实测症状：登录等 API 照常返回 200，但首页 30 秒无响应、浏览器白屏）。
+# 复制后启动可让构建不再击穿运行中的应用。
+RUN_JAR="$(mktemp -t contractmasterpro-XXXXXX).jar"
+cp -f "$JAR" "$RUN_JAR"
+
 cat <<EOF
 ============================================================
   ContractMasterPro 单端口部署
@@ -85,4 +92,4 @@ cat <<EOF
 ============================================================
 EOF
 
-exec java -jar "$JAR" --server.port="${PORT}"
+exec java -jar "$RUN_JAR" --server.port="${PORT}"

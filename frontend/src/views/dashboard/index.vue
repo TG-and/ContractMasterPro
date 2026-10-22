@@ -209,6 +209,76 @@
         </div>
       </div>
 
+      <!-- 合同待办（即将到期义务 / 已逾期义务 / 即将到期合同） -->
+      <div class="card contract-todo-card" v-if="widgets.contractTodo.visible" data-testid="contract-todo-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-icon">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            {{ $t('obligation.todo.title') }}
+          </h3>
+          <router-link to="/contracts" class="card-link">{{ $t('dashboard.viewAll') }}</router-link>
+        </div>
+        <el-tabs v-model="contractTodoTab" class="contract-todo-tabs">
+          <el-tab-pane
+            :label="`${$t('obligation.todo.upcomingObligations')} (${contractTodo.upcomingObligations.length})`"
+            name="obligations"
+          >
+            <div class="todo-mini-list">
+              <div
+                class="todo-mini-item"
+                v-for="item in contractTodo.upcomingObligations"
+                :key="'uo-' + item.id"
+              >
+                <span class="mini-title">{{ item.title }}</span>
+                <span class="mini-meta">{{ item.dueDate }}</span>
+              </div>
+              <div class="empty-state" v-if="contractTodo.upcomingObligations.length === 0">
+                <p>{{ $t('obligation.todo.empty') }}</p>
+              </div>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane
+            :label="`${$t('obligation.todo.overdueObligations')} (${contractTodo.overdueObligations.length})`"
+            name="overdue"
+          >
+            <div class="todo-mini-list">
+              <div
+                class="todo-mini-item overdue"
+                v-for="item in contractTodo.overdueObligations"
+                :key="'oo-' + item.id"
+              >
+                <span class="mini-title">{{ item.title }}</span>
+                <span class="mini-meta">{{ item.dueDate }}</span>
+              </div>
+              <div class="empty-state" v-if="contractTodo.overdueObligations.length === 0">
+                <p>{{ $t('obligation.todo.empty') }}</p>
+              </div>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane
+            :label="`${$t('obligation.todo.upcomingRenewals')} (${contractTodo.upcomingRenewals.length})`"
+            name="renewals"
+          >
+            <div class="todo-mini-list">
+              <div
+                class="todo-mini-item"
+                v-for="item in contractTodo.upcomingRenewals"
+                :key="'ur-' + item.id"
+              >
+                <span class="mini-title">{{ $t('contract.no') }} #{{ item.contractId }}</span>
+                <span class="mini-meta">{{ item.expiryDate }}</span>
+              </div>
+              <div class="empty-state" v-if="contractTodo.upcomingRenewals.length === 0">
+                <p>{{ $t('obligation.todo.empty') }}</p>
+              </div>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
       <!-- 最近操作 -->
       <div class="card activity-card" v-if="widgets.activity.visible">
         <div class="card-header">
@@ -240,6 +310,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { ElMessage } from 'element-plus'
 import { getContractStats, getContractTypeDistribution, getExpiringContracts } from '@/modules/contract/api'
+import { getUpcomingObligations, getOverdueObligations, getUpcomingRenewals } from '@/modules/contract/api'
 import { getTodoList } from '@/modules/approval/api'
 import request from '@/utils/request'
 
@@ -260,7 +331,8 @@ const defaultWidgets = {
   chart: { visible: true },
   shortcuts: { visible: true },
   reminder: { visible: true },
-  activity: { visible: true }
+  activity: { visible: true },
+  contractTodo: { visible: true }
 }
 
 const widgets = ref({ ...defaultWidgets })
@@ -345,6 +417,38 @@ const expiringContracts = ref([
   { id: 2, title: t('dashboard.mock.expiring2'), endDate: '2026-03-15', daysLeft: 15 },
   { id: 3, title: t('dashboard.mock.expiring3'), endDate: '2026-03-20', daysLeft: 20 }
 ])
+
+// 合同待办（即将到期义务 / 已逾期义务 / 即将到期合同）
+const contractTodoTab = ref('obligations')
+const contractTodo = ref({
+  upcomingObligations: [],
+  overdueObligations: [],
+  upcomingRenewals: []
+})
+
+function asList(res) {
+  if (Array.isArray(res)) return res
+  if (Array.isArray(res?.content)) return res.content
+  if (Array.isArray(res?.data)) return res.data
+  return []
+}
+
+async function loadContractTodo() {
+  try {
+    const [upcomingObligations, overdueObligations, upcomingRenewals] = await Promise.all([
+      getUpcomingObligations(30),
+      getOverdueObligations(),
+      getUpcomingRenewals()
+    ])
+    contractTodo.value = {
+      upcomingObligations: asList(upcomingObligations),
+      overdueObligations: asList(overdueObligations),
+      upcomingRenewals: asList(upcomingRenewals)
+    }
+  } catch (error) {
+    console.error('加载合同待办失败:', error)
+  }
+}
 
 // 最近操作
 const recentActivities = ref([])
@@ -517,7 +621,8 @@ onMounted(async () => {
     loadRecentContracts(),
     loadTypeStats(),
     loadExpiringContracts(),
-    loadRecentActivities()
+    loadRecentActivities(),
+    loadContractTodo()
   ])
 })
 </script>
@@ -1022,6 +1127,49 @@ onMounted(async () => {
   text-align: center;
   padding: 30px;
   color: var(--color-text-secondary);
+}
+
+/* 合同待办卡片 */
+.contract-todo-tabs :deep(.el-tabs__header) {
+  margin: 0 0 8px;
+  padding: 0 16px;
+}
+
+.todo-mini-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0 16px 12px;
+}
+
+.todo-mini-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--color-border);
+  font-size: 13px;
+}
+
+.todo-mini-item:last-child {
+  border-bottom: none;
+}
+
+.todo-mini-item .mini-title {
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-mini-item.overdue .mini-title {
+  color: #ef4444;
+}
+
+.todo-mini-item .mini-meta {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  flex-shrink: 0;
 }
 
 /* 响应式 */

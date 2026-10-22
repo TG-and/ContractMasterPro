@@ -1,0 +1,264 @@
+
+.profile-page[data-v-fbb50587] {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.page-header[data-v-fbb50587] {
+  margin-bottom: 24px;
+}
+.page-title[data-v-fbb50587] {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+.page-desc[data-v-fbb50587] {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+.content-wrapper[data-v-fbb50587] {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+}
+
+/* 标签页样式 */
+.profile-tabs[data-v-fbb50587] .el-tabs__header {
+  margin-bottom: 20px;
+}
+.profile-tabs[data-v-fbb50587] .el-tabs__item {
+  font-size: 15px;
+  font-weight: 500;
+}
+.section-card[data-v-fbb50587] {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+.card-header[data-v-fbb50587] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.card-title[data-v-fbb50587] {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+.header-actions[data-v-fbb50587] {
+  display: flex;
+  gap: 8px;
+}
+
+/* 头像区域 */
+.avatar-section[data-v-fbb50587] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.avatar-large[data-v-fbb50587] {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #135bec, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  color: white;
+  overflow: hidden;
+}
+.avatar-large img[data-v-fbb50587] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 信息表单 */
+.info-form[data-v-fbb50587] {
+  padding: 20px;
+  max-width: 500px;
+}
+
+/* 信息网格 */
+.info-grid[data-v-fbb50587] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+.info-item[data-v-fbb50587] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.info-item .label[data-v-fbb50587] {
+  font-size: 13px;
+  color: #64748b;
+}
+.info-item .value[data-v-fbb50587] {
+  font-size: 14px;
+  color: #1e293b;
+}
+
+/* 密码表单 */
+.password-form[data-v-fbb50587] {
+  padding: 20px;
+  max-width: 500px;
+}
+
+/* 头像选择器 */
+.avatar-picker[data-v-fbb50587] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 10px;
+}
+.avatar-option[data-v-fbb50587] {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s;
+}
+.avatar-option[data-v-fbb50587]:hover {
+  border-color: #93c5fd;
+  transform: scale(1.05);
+}
+.avatar-option.selected[data-v-fbb50587] {
+  border-color: #135bec;
+}
+.avatar-option img[data-v-fbb50587] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 登录日志表格 */
+.logs-table[data-v-fbb50587] {
+  padding: 0 20px 20px;
+}
+
+/* 分页 */
+.pagination-wrapper[data-v-fbb50587] {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* 个人设置 */
+.settings-list[data-v-fbb50587] {
+  padding: 8px 0;
+}
+.setting-item[data-v-fbb50587] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.setting-item[data-v-fbb50587]:last-child {
+  border-bottom: none;
+}
+.setting-info[data-v-fbb50587] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.setting-info .el-icon[data-v-fbb50587] {
+  font-size: 20px;
+  color: #64748b;
+}
+.setting-label[data-v-fbb50587] {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+}
+.setting-desc[data-v-fbb50587] {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* 工作统计 */
+.stats-grid[data-v-fbb50587] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+.stat-item[data-v-fbb50587] {
+  text-align: center;
+}
+.stat-value[data-v-fbb50587] {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.stat-label[data-v-fbb50587] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* 最近操作 */
+.activity-list[data-v-fbb50587] {
+  padding: 16px 20px;
+}
+.activity-item[data-v-fbb50587] {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.activity-item[data-v-fbb50587]:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  width: 2px;
+  height: calc(100% - 16px);
+  background: #f1f5f9;
+}
+.activity-dot[data-v-fbb50587] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #135bec;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.activity-content[data-v-fbb50587] {
+  display: flex;
+  flex-direction: column;
+}
+.activity-text[data-v-fbb50587] {
+  font-size: 13px;
+  color: #1e293b;
+}
+.activity-time[data-v-fbb50587] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* 响应式 */
+@media (max-width: 1200px) {
+.content-wrapper[data-v-fbb50587] {
+    grid-template-columns: 1fr;
+}
+.profile-side[data-v-fbb50587] {
+    order: -1;
+}
+}

@@ -291,3 +291,81 @@ export const deleteMilestone = async (contractId, id) => {
  * @returns {Promise} 返回法务部成员列表
  */
 export const getLegalMembers = () => request.get('/users/legal-members')
+
+// ==================== 合同义务台账 API ====================
+
+/**
+ * 获取合同下的义务列表
+ * @param {string|number} contractId - 合同ID
+ * @param {Object} params - 过滤参数 { status, type, overdue }
+ */
+export const getObligations = (contractId, params) =>
+  request.get(`/contracts/${contractId}/obligations`, { params })
+
+/** 新增义务 */
+export const createObligation = (contractId, data) =>
+  request.post(`/contracts/${contractId}/obligations`, data)
+
+/** 义务详情 */
+export const getObligationById = (id) => request.get(`/contracts/obligations/${id}`)
+
+/** 修改义务 */
+export const updateObligation = (id, data) => request.put(`/contracts/obligations/${id}`, data)
+
+/** 删除义务 */
+export const deleteObligation = (id) => request.delete(`/contracts/obligations/${id}`)
+
+/** 标记义务完成（周期性义务会返回下一期） */
+export const completeObligation = (id, data) =>
+  request.post(`/contracts/obligations/${id}/complete`, data || {})
+
+/** 取消义务 */
+export const cancelObligation = (id) => request.post(`/contracts/obligations/${id}/cancel`)
+
+/** 重新打开义务 */
+export const reopenObligation = (id) => request.post(`/contracts/obligations/${id}/reopen`)
+
+/** 即将到期义务（默认 30 天） */
+export const getUpcomingObligations = (days = 30) =>
+  request.get('/contracts/obligations/upcoming', { params: { days } })
+
+/** 已逾期义务 */
+export const getOverdueObligations = () => request.get('/contracts/obligations/overdue')
+
+/** 义务统计 */
+export const getObligationStats = (days = 30) =>
+  request.get('/contracts/obligations/stats', { params: { days } })
+
+/** 按需刷新逾期状态 */
+export const refreshOverdueObligations = () => request.post('/contracts/obligations/refresh-overdue')
+
+// ==================== 合同续约管理 API ====================
+
+/** 获取合同下的续约记录 */
+export const getRenewals = (contractId, params) =>
+  request.get(`/contracts/${contractId}/renewals`, { params })
+
+/** 新增续约配置 */
+export const createRenewal = (contractId, data) =>
+  request.post(`/contracts/${contractId}/renewals`, data)
+
+/** 续约详情 */
+export const getRenewalById = (id) => request.get(`/contracts/renewals/${id}`)
+
+/** 修改续约配置 */
+export const updateRenewal = (id, data) => request.put(`/contracts/renewals/${id}`, data)
+
+/** 删除续约配置 */
+export const deleteRenewal = (id) => request.delete(`/contracts/renewals/${id}`)
+
+/** 执行续约 */
+export const executeRenewal = (id, data) => request.post(`/contracts/renewals/${id}/execute`, data)
+
+/** 续约历史 */
+export const getRenewalHistory = (id) => request.get(`/contracts/renewals/${id}/history`)
+
+/** 即将到期合同（已进入提醒窗口） */
+export const getUpcomingRenewals = () => request.get('/contracts/renewals/upcoming')
+
+/** 续约统计 */
+export const getRenewalStats = () => request.get('/contracts/renewals/stats')

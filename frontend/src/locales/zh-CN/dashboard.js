@@ -48,7 +48,8 @@ export default {
       "chart": "类型分布图",
       "shortcuts": "快捷入口",
       "reminder": "到期提醒",
-      "activity": "最近操作"
+      "activity": "最近操作",
+      "contractTodo": "合同待办"
     },
     "status": {
       "draft": "草稿",

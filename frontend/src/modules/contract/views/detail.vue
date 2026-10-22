@@ -141,6 +141,28 @@
                 </svg>
                 {{ t('contract.detail.aiReview') }}
               </div>
+              <div
+                :class="['tab-item', { active: activeTab === 'obligation' }]"
+                data-testid="tab-obligation"
+                @click="activeTab = 'obligation'"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                {{ t('obligation.tab') }}
+              </div>
+              <div
+                :class="['tab-item', { active: activeTab === 'renewal' }]"
+                data-testid="tab-renewal"
+                @click="activeTab = 'renewal'"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+                {{ t('renewal.tab') }}
+              </div>
             </div>
           </div>
         </div>
@@ -492,6 +514,16 @@
             <el-button type="primary" size="small" @click="goToAIReview">{{ t('contract.detail.startAIReview') }}</el-button>
           </div>
         </div>
+
+        <!-- 义务台账 -->
+        <div v-if="activeTab === 'obligation' && contract.id" class="section-card">
+          <ObligationPanel :contract-id="contract.id" />
+        </div>
+
+        <!-- 续约信息 -->
+        <div v-if="activeTab === 'renewal' && contract.id" class="section-card">
+          <RenewalPanel :contract-id="contract.id" />
+        </div>
       </div>
 
       <!-- 右侧：附件和操作记录 -->
@@ -561,6 +593,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import ContractLifecycle from '@/components/lifecycle/ContractLifecycle.vue'
+import ObligationPanel from '@/modules/contract/components/ObligationPanel.vue'
+import RenewalPanel from '@/modules/contract/components/RenewalPanel.vue'
 import { getContractById, submitContract, cancelContractApproval, getMilestones, createMilestone, updateMilestone, deleteMilestone } from '@/modules/contract/api'
 import { getContractReviewHistory } from '@/modules/ai-assistant/api'
 import { getTodoList, approve, reject } from '@/modules/approval/api'

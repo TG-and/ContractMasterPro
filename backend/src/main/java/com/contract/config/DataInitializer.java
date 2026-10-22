@@ -539,6 +539,24 @@ public class DataInitializer implements CommandLineRunner {
                 "platform:template:variant:delete", "/platform/templates", 7);
         ensureMenu("/platform/templates/variant/rollback", "回滚变体", null, "button",
                 "platform:template:variant:rollback", "/platform/templates", 8);
+
+        // 合同业务：义务台账 / 续约管理按钮权限（挂在「合同库」菜单下，仅作权限来源，不新增页面）
+        ensureMenu("/contracts/obligation/view", "查看义务", null, "button",
+                "obligation:view", "/contracts", 20);
+        ensureMenu("/contracts/obligation/create", "新增义务", null, "button",
+                "obligation:create", "/contracts", 21);
+        ensureMenu("/contracts/obligation/update", "编辑义务", null, "button",
+                "obligation:update", "/contracts", 22);
+        ensureMenu("/contracts/obligation/delete", "删除义务", null, "button",
+                "obligation:delete", "/contracts", 23);
+        ensureMenu("/contracts/renewal/view", "查看续约", null, "button",
+                "renewal:view", "/contracts", 24);
+        ensureMenu("/contracts/renewal/create", "新增续约", null, "button",
+                "renewal:create", "/contracts", 25);
+        ensureMenu("/contracts/renewal/update", "编辑续约", null, "button",
+                "renewal:update", "/contracts", 26);
+        ensureMenu("/contracts/renewal/delete", "删除续约", null, "button",
+                "renewal:delete", "/contracts", 27);
     }
 
     /**

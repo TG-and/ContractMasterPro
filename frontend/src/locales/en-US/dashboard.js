@@ -48,7 +48,8 @@ export default {
       "chart": "Type Distribution Chart",
       "shortcuts": "Quick Access",
       "reminder": "Expiry Reminders",
-      "activity": "Recent Activity"
+      "activity": "Recent Activity",
+      "contractTodo": "Contract To-dos"
     },
     "status": {
       "draft": "Draft",

@@ -386,6 +386,39 @@ public class ContractService {
         };
     }
 
+    /**
+     * 当前用户可访问的合同ID集合，供合同子资源（义务 / 续约）做数据权限过滤。
+     *
+     * @return {@code null} 表示数据权限为「全部」，无需限定；否则返回可访问合同ID列表
+     *         （可能为空列表，表示无任何可见合同）
+     */
+    public List<Long> accessibleContractIds() {
+        if (dataScopeCalculator.isAllDataScope()) {
+            return null;
+        }
+        return contractRepository.findAll(buildDataScopeSpecification())
+                .stream()
+                .map(Contract::getId)
+                .toList();
+    }
+
+    /**
+     * 当前用户是否有权访问指定合同。
+     */
+    public boolean canAccessContract(Long contractId) {
+        if (contractId == null) {
+            return false;
+        }
+        if (!contractRepository.existsById(contractId)) {
+            return false;
+        }
+        if (dataScopeCalculator.isAllDataScope()) {
+            return true;
+        }
+        return contractRepository.exists(buildDataScopeSpecification()
+                .and((root, query, cb) -> cb.equal(root.get("id"), contractId)));
+    }
+
     private Long extractLong(Object value) {
         if (value instanceof Number number) {
             return number.longValue();

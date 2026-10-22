@@ -1,0 +1,360 @@
+
+/* 页面容器 */
+.login-page[data-v-3d874c96] {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  background: #f8fafc;
+}
+
+/* 背景 */
+.bg-layer[data-v-3d874c96] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.bg-gradient[data-v-3d874c96] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
+}
+.bg-pattern[data-v-3d874c96] {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 主容器 */
+.login-container[data-v-3d874c96] {
+  display: flex;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* 左侧品牌区 */
+.brand-section[data-v-3d874c96] {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+.brand-content[data-v-3d874c96] {
+  max-width: 440px;
+  color: white;
+}
+.logo-wrapper[data-v-3d874c96] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.logo-icon[data-v-3d874c96] {
+  width: 56px;
+  height: 56px;
+}
+.logo-icon svg[data-v-3d874c96] {
+  width: 100%;
+  height: 100%;
+}
+.logo-text-wrapper[data-v-3d874c96] {
+  display: flex;
+  flex-direction: column;
+}
+.logo-text[data-v-3d874c96] {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-tagline[data-v-3d874c96] {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.brand-title[data-v-3d874c96] {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  line-height: 1.2;
+}
+.brand-desc[data-v-3d874c96] {
+  font-size: 16px;
+  margin: 0 0 48px 0;
+  opacity: 0.85;
+}
+.feature-list[data-v-3d874c96] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.feature-item[data-v-3d874c96] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+.feature-check[data-v-3d874c96] {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.feature-check svg[data-v-3d874c96] {
+  width: 14px;
+  height: 14px;
+}
+
+/* 右侧登录区 */
+.login-section[data-v-3d874c96] {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: white;
+}
+.login-card[data-v-3d874c96] {
+  width: 100%;
+  max-width: 400px;
+}
+.login-header[data-v-3d874c96] {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.login-header h2[data-v-3d874c96] {
+  font-size: 28px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+.login-header p[data-v-3d874c96] {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* 表单 */
+.login-form[data-v-3d874c96] {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.form-group[data-v-3d874c96] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-group label[data-v-3d874c96] {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+.input-wrapper[data-v-3d874c96] {
+  position: relative;
+}
+.form-input[data-v-3d874c96] {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #f8fafc;
+  transition: all 0.2s;
+  outline: none;
+}
+.form-input[data-v-3d874c96]:focus {
+  border-color: #135bec;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+.form-input[data-v-3d874c96]::placeholder {
+  color: #94a3b8;
+}
+
+/* 验证码 */
+.captcha-wrapper[data-v-3d874c96] {
+  display: flex;
+  gap: 12px;
+}
+.captcha-input[data-v-3d874c96] {
+  flex: 1;
+}
+.captcha-image[data-v-3d874c96] {
+  width: 120px;
+  height: 48px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.captcha-image[data-v-3d874c96]:hover {
+  border-color: #135bec;
+}
+.captcha-image img[data-v-3d874c96] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.captcha-loading[data-v-3d874c96] {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* 表单选项 */
+.form-options[data-v-3d874c96] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.checkbox-wrapper[data-v-3d874c96] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #64748b;
+}
+.checkbox-wrapper input[data-v-3d874c96] {
+  display: none;
+}
+.checkbox-box[data-v-3d874c96] {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #cbd5e1;
+  border-radius: 4px;
+  transition: all 0.2s;
+  position: relative;
+}
+.checkbox-wrapper input:checked + .checkbox-box[data-v-3d874c96] {
+  background: #135bec;
+  border-color: #135bec;
+}
+.checkbox-wrapper input:checked + .checkbox-box[data-v-3d874c96]::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.forgot-link[data-v-3d874c96] {
+  font-size: 13px;
+  color: #135bec;
+  text-decoration: none;
+}
+.forgot-link[data-v-3d874c96]:hover {
+  text-decoration: underline;
+}
+
+/* 登录按钮 */
+.login-btn[data-v-3d874c96] {
+  height: 48px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  background: #1e40af;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.login-btn[data-v-3d874c96]:hover:not(:disabled) {
+  background: #1e3a8a;
+}
+.login-btn[data-v-3d874c96]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.loading-text[data-v-3d874c96] {
+  font-size: 14px;
+}
+
+/* 演示按钮 */
+.demo-btn[data-v-3d874c96] {
+  height: 44px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.demo-btn[data-v-3d874c96]:hover {
+  border-color: #135bec;
+  color: #135bec;
+}
+
+/* 登录页脚 */
+.login-footer[data-v-3d874c96] {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: center;
+}
+.lang-switch[data-v-3d874c96] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lang-btn[data-v-3d874c96] {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #64748b;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-btn[data-v-3d874c96]:hover {
+  color: #1e293b;
+}
+.lang-btn.active[data-v-3d874c96] {
+  color: #135bec;
+  font-weight: 500;
+}
+.lang-divider[data-v-3d874c96] {
+  color: #cbd5e1;
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+.login-container[data-v-3d874c96] {
+    flex-direction: column;
+}
+.brand-section[data-v-3d874c96] {
+    padding: 48px 32px 32px;
+}
+.brand-title[data-v-3d874c96] {
+    font-size: 28px;
+}
+.login-section[data-v-3d874c96] {
+    padding: 32px 24px 48px;
+}
+}

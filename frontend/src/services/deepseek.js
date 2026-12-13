@@ -132,28 +132,46 @@ async function extractImagesFromWord(arrayBuffer) {
  * @returns {Promise<string>} - 识别出的文字
  */
 async function recognizeImagesWithOCR(images) {
-  const Tesseract = await import('tesseract.js')
+  // tesseract.js v6 只导出 createWorker，已不再提供顶层 recognize，
+  // 因此改为复用一个 worker，顺带避免每张图重复初始化
+  const { createWorker } = await import('tesseract.js')
 
   let allText = ''
+  let worker = null
 
-  for (let i = 0; i < images.length; i++) {
-    const img = images[i]
-    console.log(`识别图片 ${i + 1}/${images.length}...`)
-
-    try {
-      // 创建图片URL
-      const imageUrl = `data:${img.mimeType};base64,${img.data}`
-
-      const result = await Tesseract.recognize(imageUrl, 'chi_sim+eng', {
-        logger: m => console.log(`OCR进度: ${Math.round(m.progress * 100)}%`)
-      })
-
-      const text = result.data.text.trim()
-      if (text) {
-        allText += `[图片${i + 1}识别结果]\n${text}\n\n`
+  try {
+    worker = await createWorker('chi_sim+eng', 1, {
+      logger: m => {
+        if (m && m.status === 'recognizing text') {
+          console.log(`OCR进度: ${Math.round((m.progress || 0) * 100)}%`)
+        }
       }
-    } catch (error) {
-      console.warn(`图片${i + 1} OCR识别失败:`, error)
+    })
+
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i]
+      console.log(`识别图片 ${i + 1}/${images.length}...`)
+
+      try {
+        // 创建图片URL
+        const imageUrl = `data:${img.mimeType};base64,${img.data}`
+
+        const { data } = await worker.recognize(imageUrl)
+        const text = (data && data.text ? data.text : '').trim()
+        if (text) {
+          allText += `[图片${i + 1}识别结果]\n${text}\n\n`
+        }
+      } catch (error) {
+        console.warn(`图片${i + 1} OCR识别失败:`, error)
+      }
+    }
+  } finally {
+    if (worker) {
+      try {
+        await worker.terminate()
+      } catch (e) {
+        // 忽略销毁异常
+      }
     }
   }
 

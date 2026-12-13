@@ -53,16 +53,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                 "/api/auth/login",
                 "/api/auth/logout",
                 "/api/auth/register",
-                "/api/auth/captcha",
-                "/api/contracts/stats/**",
-                "/api/contracts/type-distribution",
-                "/api/contracts/expiring",
-                "/api/contracts/amount-stats",
-                "/api/contracts/monthly-stats",
-                "/api/contracts/status-type-stats",
-                "/api/contracts/amount-range-distribution",
-                "/api/contracts/dashboard",
-                "/api/statistics/**"
+                "/api/auth/captcha"
             );
     }
 
@@ -103,16 +94,9 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                 .requestMatchers("/api/auth/logout").permitAll()
                 .requestMatchers("/api/auth/captcha").permitAll()
-                // 公开统计接口 - 免认证（可调整）
-                .requestMatchers("/api/contracts/stats/**").permitAll()
-                .requestMatchers("/api/contracts/type-distribution").permitAll()
-                .requestMatchers("/api/contracts/expiring").permitAll()
-                .requestMatchers("/api/contracts/amount-stats").permitAll()
-                .requestMatchers("/api/contracts/monthly-stats").permitAll()
-                .requestMatchers("/api/contracts/status-type-stats").permitAll()
-                .requestMatchers("/api/contracts/amount-range-distribution").permitAll()
-                .requestMatchers("/api/contracts/dashboard").permitAll()
-                .requestMatchers("/api/statistics/**").permitAll()
+                // 合同统计类接口涉及合同金额、到期时间等敏感信息，必须登录后访问
+                // 原实现将 /api/contracts/stats/** 等 9 个接口设为 permitAll，
+                // 导致未登录即可读取全公司合同金额与到期清单，此处已收回
                 // 其他所有API都需要认证
                 .anyRequest().authenticated()
             )

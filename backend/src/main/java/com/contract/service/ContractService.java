@@ -428,6 +428,11 @@ public class ContractService {
                 }
             }
 
+            // Fail-Closed：命中数据权限分支但未能解析出任何过滤条件时，
+            // 不能返回 all()（等价于放开全量数据），应收窄为空结果集
+            if (predicates.isEmpty()) {
+                return cb.disjunction();
+            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

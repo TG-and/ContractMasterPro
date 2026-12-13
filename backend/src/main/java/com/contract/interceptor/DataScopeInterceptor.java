@@ -9,6 +9,9 @@ import com.contract.service.SysRoleService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -37,13 +40,56 @@ public class DataScopeInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        // 从请求头获取当前用户ID (由JWT过滤器设置)
-        String userId = request.getHeader("X-User-Id");
+        // 注意：userId 只能来自 JwtAuthenticationFilter 认证成功后写入的请求属性，
+        // 不能读取客户端可控的请求头（例如 X-User-Id），否则等于把数据权限范围交给调用方决定。
+        Long userId = resolveUserId(request);
+
         if (userId != null) {
-            Map<String, Object> dataScope = calculateDataScope(Long.parseLong(userId));
-            DATA_SCOPE_HOLDER.set(dataScope);
+            DATA_SCOPE_HOLDER.set(calculateDataScope(userId));
+        } else if (isAuthenticated()) {
+            // 已认证但解析不出 userId：Fail-Closed，按“仅本人”处理而不是退化成全部数据
+            Map<String, Object> fallback = new HashMap<>();
+            fallback.put("dataScope", DATA_SCOPE_SELF);
+            fallback.put("userId", null);
+            fallback.put("deptId", null);
+            fallback.put("deptIds", Collections.emptyList());
+            DATA_SCOPE_HOLDER.set(fallback);
         }
         return true;
+    }
+
+    /**
+     * 从请求属性中解析当前登录用户 ID
+     */
+    private Long resolveUserId(HttpServletRequest request) {
+        Object attr = request.getAttribute("userId");
+        if (attr instanceof Long) {
+            return (Long) attr;
+        }
+        if (attr instanceof Integer) {
+            return ((Integer) attr).longValue();
+        }
+        if (attr instanceof Number) {
+            return ((Number) attr).longValue();
+        }
+        if (attr instanceof String && !((String) attr).isEmpty()) {
+            try {
+                return Long.parseLong((String) attr);
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 当前请求是否已通过认证
+     */
+    private boolean isAuthenticated() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     @Override

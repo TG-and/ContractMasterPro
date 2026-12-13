@@ -39,6 +39,7 @@
     "pinia": "^2.1.7",
     "pizzip": "^3.2.0",
     "sortablejs": "^1.15.7",
+    "tesseract.js": "^6.0.1",
     "vform3-builds": "^3.0.10",
     "vue": "^3.4.0",
     "vue-echarts": "^8.0.1",

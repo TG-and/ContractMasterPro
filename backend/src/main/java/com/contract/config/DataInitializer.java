@@ -36,6 +36,10 @@ public class DataInitializer implements CommandLineRunner {
     private final SysDictDataRepository dictDataRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /** 初始管理员密码；未配置时生成随机密码并在日志中输出一次，禁止再使用硬编码弱口令 */
+    @org.springframework.beans.factory.annotation.Value("${init.admin.password:}")
+    private String initialAdminPassword;
+
     @Override
     public void run(String... args) {
         // 初始化角色
@@ -463,6 +467,27 @@ public class DataInitializer implements CommandLineRunner {
         sysMenuRepository.save(importBtn);
     }
 
+    /**
+     * 解析初始管理员密码：优先读取 INIT_ADMIN_PASSWORD，缺失时生成随机密码并在日志中提示一次。
+     */
+    private String resolveInitialAdminPassword() {
+        if (initialAdminPassword != null && !initialAdminPassword.isBlank()) {
+            return initialAdminPassword.trim();
+        }
+        final String charset = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#%";
+        java.security.SecureRandom random = new java.security.SecureRandom();
+        StringBuilder builder = new StringBuilder(16);
+        for (int i = 0; i < 16; i++) {
+            builder.append(charset.charAt(random.nextInt(charset.length())));
+        }
+        String generated = builder.toString();
+        log.warn("============================================================");
+        log.warn("未配置 INIT_ADMIN_PASSWORD，已生成初始管理员密码：{}", generated);
+        log.warn("请立即使用 admin / 上述密码登录并修改密码，该密码仅在初始化时输出");
+        log.warn("============================================================");
+        return generated;
+    }
+
     private void initUsers() {
         if (userRepository.count() == 0) {
             // 获取角色ID
@@ -471,10 +496,11 @@ public class DataInitializer implements CommandLineRunner {
             Long businessRoleId = sysRoleRepository.findByCode("business").map(SysRole::getId).orElse(3L);
             Long financeRoleId = sysRoleRepository.findByCode("finance").map(SysRole::getId).orElse(4L);
 
-            // 1. 创建管理员账号
+            // 1. 创建管理员账号（密码来自 INIT_ADMIN_PASSWORD，未配置则随机生成）
+            String adminPassword = resolveInitialAdminPassword();
             SysUser admin = new SysUser();
             admin.setUsername("admin");
-            admin.setPasswordHash(passwordEncoder.encode("admin123"));
+            admin.setPasswordHash(passwordEncoder.encode(adminPassword));
             admin.setRealName("系统管理员");
             admin.setEmail("admin@company.com");
             admin.setMobile("13800138000");

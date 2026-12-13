@@ -139,9 +139,6 @@
               <span v-else class="loading-text">登录中...</span>
             </button>
 
-            <button type="button" class="demo-btn" @click="handleMockLogin">
-              快速预览体验
-            </button>
           </form>
 
           <div class="login-footer">
@@ -241,13 +238,6 @@ async function handleLogin() {
   } finally {
     loading.value = false
   }
-}
-
-function handleMockLogin() {
-  authStore.enableMockMode()
-  authStore.mockLogin('demo', 'demo123')
-  ElMessage.success('已进入预览模式')
-  router.push('/')
 }
 
 function switchLang(lang) {

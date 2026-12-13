@@ -1,0 +1,45 @@
+# 生产环境配置 - 通过 SPRING_PROFILES_ACTIVE=prod 激活
+# 所有敏感项都必须来自环境变量，不要在本文件写入任何明文口令或密钥
+server:
+  port: ${SERVER_PORT:8080}
+  # 部署在 Nginx 之后时，转发头用于还原真实客户端 IP
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/contract_db}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:contract}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+  jpa:
+    hibernate:
+      # 生产环境不要用 create-drop/create；正式上线前应切换为 validate 并引入 Flyway
+      ddl-auto: ${DDL_AUTO:update}
+    show-sql: false
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+
+flowable:
+  database-schema-update: ${FLOWABLE_SCHEMA_UPDATE:true}
+
+jwt:
+  # 必须由环境变量提供，缺失或过短时应用拒绝启动
+  secret: ${JWT_SECRET:}
+  expiration: ${JWT_EXPIRATION:7200000}
+
+security:
+  ip:
+    whitelist: ${IP_WHITELIST:127.0.0.1,localhost}
+  login:
+    max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+    lock-duration: ${LOGIN_LOCK_DURATION:300000}
+
+logging:
+  level:
+    root: INFO
+    com.contract: INFO
